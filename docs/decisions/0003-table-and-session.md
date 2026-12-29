@@ -22,6 +22,8 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 
 - Valid cards are highlighted. Invalid cards cannot be selected.
 - A single click or tap plays a card. There is no dragging.
+- On a keyboard, the left and right arrows move between valid cards and Enter plays the selected one. The selected card is highlighted.
+- When there is no valid card, the Knock button is selected instead, and Enter knocks.
 - The player presses a Knock button to end their turn when they have no valid card. The button is disabled whenever they hold one.
 - There is no turn timer.
 
