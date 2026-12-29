@@ -9,6 +9,11 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 
 ## Decision
 
+### Devices and hosting
+
+- The game works on mobile as well as desktop. The layout is designed for phones first.
+- It is hosted as a static website, so people can play it anywhere. There is no game server.
+
 ### Seating
 
 - Clockwise from the human: Rusty, Cog, Vector. The order is the same every game.
@@ -16,6 +21,7 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 ### The human's turn
 
 - Valid cards are highlighted. Invalid cards cannot be selected.
+- A single click or tap plays a card. There is no dragging.
 - The player presses a Knock button to end their turn when they have no valid card. The button is disabled whenever they hold one.
 - There is no turn timer.
 
@@ -30,6 +36,11 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 ### Starting a new game
 
 - The player is offered a "fast" option, which shortens the bots' thinking time (see [0001](0001-bots.md)). It is off by default.
+
+### End of the game
+
+- The player sees the results: who won, and the cards everyone else had left.
+- They can start a new game from there, with the same "fast" option.
 
 ### Games in progress
 
