@@ -21,8 +21,9 @@ Run `npm install` first. Requires Node 24 or later.
 ## Where things are
 
 - `docs/decisions/`: the game's rules, bots, UI, stack and visual design. Read the relevant one before changing behaviour.
-- `src/`: the game's code, with unit tests alongside it as `*.test.ts` or `*.test.tsx`.
-- `tests/e2e/`: browser tests.
+- `src/`: the game's code. No tests go here.
+- `tests/`: unit tests, named `*.test.ts` or `*.test.tsx`, in the same folder structure as `src/`. For example, `tests/engine/game.test.ts` tests `src/engine/game.ts`.
+- `tests/e2e/`: browser tests, named `*.spec.ts`.
 - `scripts/`: development scripts.
 
 Work test-first: write a failing test before the code that makes it pass.
