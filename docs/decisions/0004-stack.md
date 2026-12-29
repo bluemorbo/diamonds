@@ -20,9 +20,36 @@ The game runs entirely in the browser and is hosted as a static website, with mo
 
 - TypeScript in strict mode, with type errors failing the build.
 - The game engine (rules and bots) is plain TypeScript with no dependencies and no knowledge of the UI.
-- Randomness is passed into the engine, so shuffles and bot choices are repeatable in tests.
+- Randomness is passed into the engine as a seed. Each use returns a value and the next seed, so shuffles and bot choices are repeatable in tests.
 - Vite to build the static files.
 - Plain CSS, with no CSS framework and system fonts only.
+
+### Functional style
+
+- Data is never mutated. A move takes a game state and returns a new one, leaving the old one untouched.
+- All data types are `readonly`, including arrays and nested values, so the compiler rejects most mutations.
+- Use `const`, never `let` or `var`. Use `map`, `filter`, `reduce` and `toSorted` instead of loops that build up a result, `push` or `sort`.
+- Use plain functions and data, not classes. The exception is where a library requires a class.
+- The engine is made only of pure functions: the same input always gives the same output, with no side effects.
+- Side effects (drawing the screen, timers, saving, choosing the first seed) stay in a thin layer at the edge of the UI.
+- Where a browser or library API can only work by mutation, it is wrapped in one small function so it can't spread.
+
+### Strictness
+
+- The compiler's strictest practical settings are on. Code is fixed to satisfy them, never the other way round.
+- No `any`, no non-null assertions (`!`), no `@ts-ignore`, and no type assertions (`as`), apart from `as const`.
+- Invalid states should be impossible to write down. For example, a suit is one of four named values, not any string.
+- Every case of a union is handled, so adding a new one fails the type check until it is dealt with.
+- Expected failures, such as an illegal move or a damaged save, are returned as typed results that the caller has to handle.
+- Broken assumptions, which mean there is a bug, throw an error with a clear message. Errors are never silently swallowed.
+- Anything from outside the code, such as a saved game, is treated as `unknown` and checked before use.
+- If the UI does crash, the player sees a message and a way to start a new game, not a blank page.
+
+### Enforcement
+
+- `npm run check` runs the type check, linter, tests and build, and fails on any error or warning.
+- Oxlint is the linter, because typescript-eslint doesn't support TypeScript 7 yet. It has no rules against `let`, loops, classes or reassignment, so ours are in `scripts/lint-functional.ts`.
+- Turning off a lint rule needs a comment giving the reason, and only for the line concerned.
 
 ### Tests
 

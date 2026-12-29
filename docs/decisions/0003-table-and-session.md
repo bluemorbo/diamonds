@@ -39,6 +39,14 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 
 - The player is offered a "fast" option, which shortens the bots' thinking time (see [0001](0001-bots.md)). It is off by default.
 
+### Learning the rules
+
+- A "How to play" button is available when starting a new game and at any point during one.
+- It opens a short, plain-English version of the rules in [0002](0002-game-rules.md), with a small picture of cards being played either side of a 7.
+- The game pauses while it is open, and carries on from the same point when it is closed.
+- It never opens by itself, so returning players aren't interrupted.
+- It works with a keyboard and screen reader, and Escape closes it.
+
 ### End of the game
 
 - The player sees the results: who won, and the cards everyone else had left.

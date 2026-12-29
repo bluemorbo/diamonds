@@ -1,3 +1,28 @@
 # Diamonds
 
 A browser-based card game that takes the concept of Solitaire and adds a competitive element for four players.
+
+All code must follow the functional style and strictness rules in [docs/decisions/0004-stack.md](docs/decisions/0004-stack.md).
+
+## Commands
+
+Run `npm install` first. Requires Node 24 or later.
+
+- `npm run check`: type check, lint, unit tests, build and size report. Run this before calling any work finished.
+- `npm run test:e2e`: builds the game, then runs the Playwright browser tests at desktop and phone sizes. Not part of `check`, so run it after UI changes. If the browser is missing, run `npx playwright install chromium`.
+- `npm run dev`: starts the game locally and reloads on changes.
+- `npm test`: runs the unit tests once. Use `npm run test:watch` to rerun them on changes.
+- `npm run typecheck`: runs the TypeScript compiler without building.
+- `npm run lint`: runs Oxlint, including our own rules in `scripts/lint-functional.ts`.
+- `npm run build`: builds the static site into `dist/`.
+- `npm run size`: reports the compressed size of `dist/`. Needs a build first.
+- `npm run preview`: serves the built site from `dist/`.
+
+## Where things are
+
+- `docs/decisions/`: the game's rules, bots, UI, stack and visual design. Read the relevant one before changing behaviour.
+- `src/`: the game's code, with unit tests alongside it as `*.test.ts` or `*.test.tsx`.
+- `tests/e2e/`: browser tests.
+- `scripts/`: development scripts.
+
+Work test-first: write a failing test before the code that makes it pass.
