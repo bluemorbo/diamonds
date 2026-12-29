@@ -24,6 +24,13 @@ The game runs entirely in the browser and is hosted as a static website, with mo
 - Vite to build the static files.
 - Plain CSS, with no CSS framework and system fonts only.
 
+### Readability
+
+- Code is written to be understood on a first read. Clear beats short.
+- No inline `if` statements. The body always goes in braces on its own lines, even for a single `return`.
+- No ternaries (`a ? b : c`). Use an `if` block with an early return, or a small named function.
+- Give conditions and intermediate steps a name instead of packing them into one expression.
+
 ### Functional style
 
 - Data is never mutated. A move takes a game state and returns a new one, leaving the old one untouched.
@@ -48,13 +55,14 @@ The game runs entirely in the browser and is hosted as a static website, with mo
 ### Enforcement
 
 - `npm run check` runs the type check, linter, tests and build, and fails on any error or warning.
-- Oxlint is the linter, because typescript-eslint doesn't support TypeScript 7 yet. It has no rules against `let`, loops, classes or reassignment, so ours are in `scripts/lint-functional.ts`.
+- Oxlint is the linter, because typescript-eslint doesn't support TypeScript 7 yet. Rules it doesn't include, such as banning `let`, loops, classes, reassignment and `if` bodies on one line, are in `scripts/lint-functional.ts`.
 - Turning off a lint rule needs a comment giving the reason, and only for the line concerned.
 
 ### Tests
 
 - Vitest for the engine, including full bot-only games that check the rules always hold.
 - Testing Library for UI components, testing what the player sees and does.
+- Effort goes where mistakes would hurt most: the rules, the bots, playing a card, knocking, keyboard control and saving. There is no coverage target, and no tests for states that can't happen.
 - Playwright for a few complete games in a real browser, at phone and desktop sizes. It also compares screenshots, to catch accidental changes to the look.
 - None of these are included in the download.
 

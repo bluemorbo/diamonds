@@ -7,5 +7,8 @@ export type Rank = (typeof RANKS)[number];
 
 export type Card = Readonly<{ suit: Suit; rank: Rank }>;
 
-// Not implemented yet: should hold all 52 cards.
-export const DECK: readonly Card[] = [];
+export const DECK: readonly Card[] = SUITS.flatMap((suit) => RANKS.map((rank) => ({ suit, rank })));
+
+export const isSameCard = (a: Card, b: Card): boolean => a.suit === b.suit && a.rank === b.rank;
+
+export const hasCard = (cards: readonly Card[], card: Card): boolean => cards.some((held) => isSameCard(held, card));

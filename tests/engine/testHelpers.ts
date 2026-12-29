@@ -49,7 +49,10 @@ export const gameWith = ({
 
 /** The value of a successful result. Fails the test if the result is an error. */
 export const unwrap = <T, E>(result: Result<T, E>): T => {
-  if (!result.ok) throw new Error(`Expected success but got the error ${JSON.stringify(result.error)}`);
+  if (!result.ok) {
+    throw new Error(`Expected success but got the error ${JSON.stringify(result.error)}`);
+  }
+
   return result.value;
 };
 
@@ -58,20 +61,33 @@ const RUN_SUITS: readonly Suit[] = ['spades', 'hearts', 'diamonds', 'clubs'];
 export const cardsOnTable = (table: Table): readonly string[] =>
   RUN_SUITS.flatMap((suit) => {
     const suitRun = table[suit];
-    return suitRun === null
-      ? []
-      : Array.from({ length: suitRun.high - suitRun.low + 1 }, (_, index) => `${suitRun.low + index} of ${suit}`);
+
+    if (suitRun === null) {
+      return [];
+    }
+
+    const cardCount = suitRun.high - suitRun.low + 1;
+
+    return Array.from({ length: cardCount }, (_, index) => `${suitRun.low + index} of ${suit}`);
   });
 
-export const applyMove = (game: Game, player: Player, move: Move): Game =>
-  move.type === 'play' ? unwrap(play(game, player, move.card)) : unwrap(knock(game, player));
+export const applyMove = (game: Game, player: Player, move: Move): Game => {
+  if (move.type === 'play') {
+    return unwrap(play(game, player, move.card));
+  }
+
+  return unwrap(knock(game, player));
+};
 
 /** Which bot's logic plays each seat, so bots can also play the human's hand. */
 export type Lineup = Readonly<Record<Player, Bot>>;
 
 /** Every state of a game played entirely by bots, from the deal to the last turn. */
 export const playOut = (game: Game, seed: Seed, lineup: Lineup, maxTurns: number): readonly Game[] => {
-  if (game.status === 'won' || maxTurns === 0) return [game];
+  if (game.status === 'won' || maxTurns === 0) {
+    return [game];
+  }
+
   const { value: move, seed: nextSeed } = chooseMove(lineup[game.turn], viewFor(game, game.turn), seed);
   return [game, ...playOut(applyMove(game, game.turn, move), nextSeed, lineup, maxTurns - 1)];
 };

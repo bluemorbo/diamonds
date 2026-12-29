@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { Bot, BotView } from '../../src/engine/bots';
+import type { Bot, BotView, Move } from '../../src/engine/bots';
 import { BOTS, chooseMove, vectorScore, viewFor } from '../../src/engine/bots';
 import type { Card } from '../../src/engine/cards';
 import type { Table } from '../../src/engine/game';
@@ -8,11 +8,19 @@ import { cardName, clubs, deepFreeze, diamonds, gameWith, hearts, run, seeds, sp
 const view = (hand: readonly Card[], table: Table): BotView =>
   deepFreeze({ hand, table, cardCounts: { human: 5, rusty: 5, cog: 5, vector: 5 } });
 
+const moveName = (move: Move): string => {
+  if (move.type === 'knock') {
+    return 'knock';
+  }
+
+  return cardName(move.card);
+};
+
 /** How often a bot makes each move from the same position, over many seeds. */
 const countMoves = (bot: Bot, position: BotView, games = 300): Readonly<Record<string, number>> =>
   seeds(games)
     .map((seed) => chooseMove(bot, position, seed).value)
-    .map((move) => (move.type === 'play' ? cardName(move.card) : 'knock'))
+    .map((move) => moveName(move))
     .reduce<Readonly<Record<string, number>>>(
       (counts, name) => ({ ...counts, [name]: (counts[name] ?? 0) + 1 }),
       {},

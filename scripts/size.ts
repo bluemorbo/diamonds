@@ -11,7 +11,9 @@ const files: readonly FileSize[] = readdirSync('dist', { recursive: true, withFi
   .map((entry) => join(entry.parentPath, entry.name))
   .map((path) => ({ path, bytes: gzipSync(readFileSync(path)).length }));
 
-if (files.length === 0) throw new Error('dist is empty: run "npm run build" first');
+if (files.length === 0) {
+  throw new Error('dist is empty: run "npm run build" first');
+}
 
 const total: FileSize = {
   path: 'total (gzip)',

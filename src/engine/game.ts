@@ -1,6 +1,7 @@
 import type { Card, Rank, Suit } from './cards';
-import { notImplemented } from './notImplemented';
+import { DECK, hasCard, isSameCard, SUITS } from './cards';
 import type { Random, Seed } from './random';
+import { shuffle } from './random';
 import type { Result } from './result';
 
 /** In clockwise order. */
@@ -20,12 +21,125 @@ export type Game = PlayingGame | WonGame;
 export type PlayError = 'game-over' | 'not-your-turn' | 'card-not-in-hand' | 'card-not-valid';
 export type KnockError = 'game-over' | 'not-your-turn' | 'has-valid-card';
 
-export const newGame = (_seed: Seed): Random<PlayingGame> => notImplemented('newGame');
+const HAND_SIZE = DECK.length / PLAYERS.length;
+const OPENING_CARD: Card = { suit: 'diamonds', rank: 7 };
+const EMPTY_TABLE: Table = { spades: null, hearts: null, diamonds: null, clubs: null };
 
-export const validCards = (_game: Game): readonly Card[] => notImplemented('validCards');
+const PLAYER_TO_LEFT: Readonly<Record<Player, Player>> = {
+  human: 'rusty',
+  rusty: 'cog',
+  cog: 'vector',
+  vector: 'human',
+};
 
-export const canKnock = (_game: Game): boolean => notImplemented('canKnock');
+const deal = (cards: readonly Card[]): Hands => {
+  const handAt = (seat: number): readonly Card[] => cards.slice(seat * HAND_SIZE, (seat + 1) * HAND_SIZE);
 
-export const play = (_game: Game, _player: Player, _card: Card): Result<Game, PlayError> => notImplemented('play');
+  return { human: handAt(0), rusty: handAt(1), cog: handAt(2), vector: handAt(3) };
+};
 
-export const knock = (_game: Game, _player: Player): Result<Game, KnockError> => notImplemented('knock');
+export const newGame = (seed: Seed): Random<PlayingGame> => {
+  const { value: cards, seed: nextSeed } = shuffle(seed, DECK);
+  const hands = deal(cards);
+  const turn = PLAYERS.find((player) => hasCard(hands[player], OPENING_CARD));
+
+  if (turn === undefined) {
+    throw new Error('Nobody was dealt the 7 of Diamonds');
+  }
+
+  return { value: { status: 'playing', hands, table: EMPTY_TABLE, turn }, seed: nextSeed };
+};
+
+export const isValidCard = (table: Table, card: Card): boolean => {
+  const isFirstTurn = SUITS.every((suit) => table[suit] === null);
+
+  if (isFirstTurn) {
+    return isSameCard(card, OPENING_CARD);
+  }
+
+  const run = table[card.suit];
+
+  if (run === null) {
+    return card.rank === 7;
+  }
+
+  const isNextBelow = card.rank === run.low - 1;
+  const isNextAbove = card.rank === run.high + 1;
+
+  return isNextBelow || isNextAbove;
+};
+
+/** The cards the current player could play, in the order they are held. */
+export const validCards = (game: Game): readonly Card[] => {
+  if (game.status === 'won') {
+    return [];
+  }
+
+  const hand = game.hands[game.turn];
+
+  return hand.filter((card) => isValidCard(game.table, card));
+};
+
+export const canKnock = (game: Game): boolean => {
+  if (game.status === 'won') {
+    return false;
+  }
+
+  return validCards(game).length === 0;
+};
+
+const extendRun = (run: Run, rank: Rank): Run => {
+  if (run === null) {
+    return { low: rank, high: rank };
+  }
+
+  if (rank < run.low) {
+    return { low: rank, high: run.high };
+  }
+
+  return { low: run.low, high: rank };
+};
+
+export const play = (game: Game, player: Player, card: Card): Result<Game, PlayError> => {
+  if (game.status === 'won') {
+    return { ok: false, error: 'game-over' };
+  }
+
+  if (game.turn !== player) {
+    return { ok: false, error: 'not-your-turn' };
+  }
+
+  if (!hasCard(game.hands[player], card)) {
+    return { ok: false, error: 'card-not-in-hand' };
+  }
+
+  if (!isValidCard(game.table, card)) {
+    return { ok: false, error: 'card-not-valid' };
+  }
+
+  const hand = game.hands[player].filter((held) => !isSameCard(held, card));
+  const hands: Hands = { ...game.hands, [player]: hand };
+  const table: Table = { ...game.table, [card.suit]: extendRun(game.table[card.suit], card.rank) };
+
+  if (hand.length === 0) {
+    return { ok: true, value: { status: 'won', hands, table, winner: player } };
+  }
+
+  return { ok: true, value: { status: 'playing', hands, table, turn: PLAYER_TO_LEFT[player] } };
+};
+
+export const knock = (game: Game, player: Player): Result<Game, KnockError> => {
+  if (game.status === 'won') {
+    return { ok: false, error: 'game-over' };
+  }
+
+  if (game.turn !== player) {
+    return { ok: false, error: 'not-your-turn' };
+  }
+
+  if (!canKnock(game)) {
+    return { ok: false, error: 'has-valid-card' };
+  }
+
+  return { ok: true, value: { ...game, turn: PLAYER_TO_LEFT[player] } };
+};

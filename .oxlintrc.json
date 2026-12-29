@@ -6,6 +6,9 @@
   "options": { "typeAware": true, "denyWarnings": true, "reportUnusedDisableDirectives": "error" },
   "ignorePatterns": ["dist", "test-results", "playwright-report"],
   "rules": {
+    "eslint/curly": ["error", "all"],
+    "eslint/no-ternary": "error",
+    "functional/no-inline-if": "error",
     "functional/no-let": "error",
     "functional/no-mutation": "error",
     "functional/no-loops": "error",

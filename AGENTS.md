@@ -2,7 +2,7 @@
 
 A browser-based card game that takes the concept of Solitaire and adds a competitive element for four players.
 
-All code must follow the functional style and strictness rules in [docs/decisions/0004-stack.md](docs/decisions/0004-stack.md).
+All code must follow the readability, functional style and strictness rules in [docs/decisions/0004-stack.md](docs/decisions/0004-stack.md). In particular, prefer readable code over short code: no inline `if` statements and no ternaries.
 
 ## Commands
 
@@ -26,4 +26,4 @@ Run `npm install` first. Requires Node 24 or later.
 - `tests/e2e/`: browser tests, named `*.spec.ts`.
 - `scripts/`: development scripts.
 
-Work test-first: write a failing test before the code that makes it pass.
+Work test-first: write a failing test before the code that makes it pass. Focus tests on important behaviour, such as the rules and the bots, not on a coverage number.
