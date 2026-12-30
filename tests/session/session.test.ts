@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { Player } from '../../src/engine/game';
 import { PLAYERS } from '../../src/engine/game';
 import type { Session } from '../../src/session/session';
-import { newSession, nextBotTurn, update } from '../../src/session/session';
+import { isHinting, newSession, nextBotTurn, update } from '../../src/session/session';
 import { thinkingTime } from '../../src/session/thinkingTime';
 import { diamonds, gameWith, seeds, spades } from '../engine/testHelpers';
 import { act, playingWith, playToResults } from './testHelpers';
@@ -386,4 +386,59 @@ describe('whole games', () => {
 
 test('a new session can start with settings kept from before', () => {
   expect(newSession(1, { sound: false })).toEqual({ ...newSession(1), sound: false });
+});
+
+describe('offering a hint', () => {
+  const withoutHints = playingWith({ hints: false });
+  const wrongCard = { type: 'play-card', card: spades(2) } as const;
+  const refusal = { ok: false, error: 'not-available' };
+
+  test('happens when the player has taken a long time, and shows once they accept', () => {
+    const offered = act(withoutHints, { type: 'offer-hint' });
+
+    expect(offered).toEqual({ ...withoutHints, turnHint: 'offered' });
+    expect(isHinting(offered)).toBe(false);
+
+    const shown = act(offered, { type: 'show-hint' });
+
+    expect(shown).toEqual({ ...withoutHints, turnHint: 'shown' });
+    expect(isHinting(shown)).toBe(true);
+  });
+
+  test('happens straight after the second wrong move of a turn, but not the first', () => {
+    const once = act(withoutHints, wrongCard);
+    const twice = act(once, { type: 'knock' });
+
+    expect(once).toMatchObject({ turnHint: 'none' });
+    expect(twice).toMatchObject({ turnHint: 'offered', mistake: { attempt: 2 } });
+  });
+
+  test('stays offered after more wrong moves, which are forgotten when it is accepted', () => {
+    const offered = act(withoutHints, { type: 'offer-hint' }, wrongCard);
+
+    expect(offered).toMatchObject({ turnHint: 'offered', mistake: { attempt: 1 } });
+    expect(act(offered, { type: 'show-hint' })).toMatchObject({ turnHint: 'shown', mistake: null });
+  });
+
+  test.each(['offered', 'shown'] as const)('lasts for one turn when it is %s', (turnHint) => {
+    const session = act(playingWith({ hints: false, turnHint }), { type: 'play-card', card: diamonds(8) });
+
+    expect(session).toMatchObject({ screen: 'playing', turnHint: 'none', hints: false });
+  });
+
+  test('is refused when hints are always on', () => {
+    expect(update(playingWith(), { type: 'offer-hint' })).toEqual(refusal);
+    expect(act(playingWith(), wrongCard, wrongCard)).toMatchObject({ turnHint: 'none' });
+  });
+
+  test("is refused on a bot's turn, when no game is being played, or twice in one turn", () => {
+    expect(update({ ...botsTurn, hints: false }, { type: 'offer-hint' })).toEqual(refusal);
+    expect(update(newSession(1), { type: 'offer-hint' })).toEqual(refusal);
+    expect(update(playingWith({ hints: false, turnHint: 'shown' }), { type: 'offer-hint' })).toEqual(refusal);
+  });
+
+  test('has to come before showing one', () => {
+    expect(update(withoutHints, { type: 'show-hint' })).toEqual(refusal);
+    expect(update(newSession(1), { type: 'show-hint' })).toEqual(refusal);
+  });
 });

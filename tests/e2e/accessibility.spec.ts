@@ -122,6 +122,15 @@ test.describe('contrast', () => {
     await expectGoodContrast(page, ['.badge.knocked', '.empty-place', SHADED_RED_CARD]);
   });
 
+  test('is good on the offer of a hint', async ({ page }) => {
+    await openGame(page);
+    await page.getByRole('button', { name: 'Deal the cards' }).click();
+    await page.clock.runFor(ROUND_OF_BOTS + 20_000);
+    await expect(page.locator('.hint-button')).toHaveCSS('opacity', '1');
+
+    await expectGoodContrast(page, ['.hint-button']);
+  });
+
   test('is good on the results', async ({ page }) => {
     await openGame(page);
     await turnOnHints(page);

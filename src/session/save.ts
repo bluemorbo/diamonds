@@ -10,10 +10,10 @@ const SAVE_VERSION = 3;
 
 export type SaveError = 'damaged' | 'outdated';
 
-/** Leaves out dialogs and mistakes, so that neither is showing when the player comes back. */
+/** Leaves out dialogs, mistakes and hints for one turn, so that none are showing when the player comes back. */
 const withoutInterruptions = (session: Session): Session => {
   if (session.screen === 'playing') {
-    return { ...session, dialog: null, mistake: null };
+    return { ...session, dialog: null, mistake: null, turnHint: 'none' };
   }
 
   return { ...session, dialog: null };
@@ -125,7 +125,8 @@ const isSession = (value: unknown): value is Session => {
     return false;
   }
 
-  const { screen, dialog, hints, fasterBots, sound, animations, seed, game, lastMove, knocked, mistake } = value;
+  const { screen, dialog, hints, fasterBots, sound, animations, seed, game, lastMove, knocked, mistake, turnHint } =
+    value;
   const hasSettings = [hints, fasterBots, sound, animations].every((setting) => typeof setting === 'boolean');
 
   if (!hasSettings || !Number.isInteger(seed) || dialog !== null) {
@@ -140,7 +141,8 @@ const isSession = (value: unknown): value is Session => {
         isPlayingGame(game) &&
         (lastMove === null || isLastMove(lastMove)) &&
         isListOfPlayers(knocked) &&
-        mistake === null
+        mistake === null &&
+        turnHint === 'none'
       );
     case 'results':
       return isWonGame(game) && isLastMove(lastMove);
@@ -159,6 +161,15 @@ const parseJson = (text: string): Result<unknown, 'damaged'> => {
   }
 };
 
+/** Games saved before hints could be offered don't say whether one was. */
+const addTurnHint = (session: unknown): unknown => {
+  if (!isFields(session) || session['screen'] !== 'playing' || session['turnHint'] !== undefined) {
+    return session;
+  }
+
+  return { ...session, turnHint: 'none' };
+};
+
 /** The session in a save, or why it can't be used. */
 export const readSave = (text: string): Result<Session, SaveError> => {
   const save = parseJson(text);
@@ -171,7 +182,8 @@ export const readSave = (text: string): Result<Session, SaveError> => {
     return { ok: false, error: 'damaged' };
   }
 
-  const { version, session } = save.value;
+  const { version } = save.value;
+  const session = addTurnHint(save.value['session']);
 
   if (version !== SAVE_VERSION) {
     return { ok: false, error: 'outdated' };

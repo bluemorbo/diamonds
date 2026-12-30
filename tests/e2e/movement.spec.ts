@@ -27,6 +27,7 @@ const almostCompleteSuit = (): PlayingSession => {
     lastMove: { player: 'vector', move: { type: 'play', card: { suit: 'spades', rank: 12 } } },
     knocked: [],
     mistake: null,
+    turnHint: 'none',
     game: {
       status: 'playing',
       turn: 'human',

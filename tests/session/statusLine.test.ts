@@ -58,7 +58,7 @@ describe('status line without hints', () => {
   });
 
   test('explains the rule if the first card is wrong', () => {
-    expect(statusLine(firstTurn, { hints: false, mistake: wrongCard })).toBe('The 7 of Diamonds goes first');
+    expect(statusLine(firstTurn, { hints: false, mistake: wrongCard })).toBe('7 of Diamonds goes first');
   });
 
   test('says the same whether or not the player has a valid card', () => {

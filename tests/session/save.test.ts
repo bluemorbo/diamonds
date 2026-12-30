@@ -56,6 +56,17 @@ test('a save does not bring back a mistake', () => {
   expect(readSave(writeSave(act(session, { type: 'knock' })))).toMatchObject(readSave(writeSave(session)));
 });
 
+test('a save does not bring back a hint', () => {
+  const offered = act(midGame, { type: 'set-hints', hints: false });
+  const withHint = { ...offered, turnHint: 'shown' } as const;
+
+  expect(readSave(writeSave({ ...offered, ...withHint }))).toEqual({ ok: true, value: offered });
+});
+
+test('games saved before hints could be offered still open', () => {
+  expect(readSave(saveWith(midGame, { turnHint: undefined }))).toEqual({ ok: true, value: midGame });
+});
+
 describe('a save that cannot be used', () => {
   test.each([
     ['empty text', ''],
@@ -77,6 +88,7 @@ describe('a save that cannot be used', () => {
     ['a last move by a stranger', saveWith(midGame, { lastMove: { player: 'bob', move: { type: 'knock' } } })],
     ['a last move that is not a move', saveWith(midGame, { lastMove: { player: 'cog', move: { type: 'fly' } } })],
     ['a last move with nothing in it', saveWith(midGame, { lastMove: { player: 'cog', move: null } })],
+    ['a hint that makes no sense', saveWith(midGame, { turnHint: 'maybe' })],
     ['a knock by a stranger', saveWith(midGame, { knocked: ['bob'] })],
     ['results with no game', saveWith(results, { game: null })],
     ['results won by a stranger', saveWith(results, { game: { ...gameIn(results), winner: 'bob' } })],

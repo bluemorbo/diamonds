@@ -3,7 +3,7 @@ import { useEffect } from 'preact/hooks';
 
 /** With hints on, only valid cards are enabled, or Knock when there are none. With hints off, everything is. */
 const choicesOn = (rail: HTMLElement): readonly HTMLButtonElement[] =>
-  Array.from(rail.querySelectorAll<HTMLButtonElement>('button:enabled'));
+  Array.from(rail.querySelectorAll<HTMLButtonElement>('.hand button:enabled, .knock-button:enabled'));
 
 const focusChoice = (choice: HTMLButtonElement | undefined): void => {
   choice?.focus({ preventScroll: true });
@@ -35,10 +35,10 @@ const moveSelection = (rail: HTMLElement, step: -1 | 1): void => {
 };
 
 /**
- * Selects the first choice whenever `turn` changes to a new turn for the human, and lets the
+ * Selects the first choice whenever `turn` changes to a new turn for the human, or hints change what can be chosen. Lets the
  * arrow keys move between them from anywhere on the page. A null turn means the human can't play at the moment.
  */
-export const useCardKeys = (railRef: RefObject<HTMLElement | null>, turn: unknown): void => {
+export const useCardKeys = (railRef: RefObject<HTMLElement | null>, turn: unknown, hints: boolean): void => {
   useEffect(() => {
     const rail = railRef.current;
 
@@ -69,5 +69,5 @@ export const useCardKeys = (railRef: RefObject<HTMLElement | null>, turn: unknow
     return () => {
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [railRef, turn]);
+  }, [railRef, turn, hints]);
 };

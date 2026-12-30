@@ -7,10 +7,12 @@ import type { Game, Player } from '../engine/game';
 import { canKnock, validCards, whoseTurn } from '../engine/game';
 import { sortHand } from '../session/hands';
 import type { LastMove, Mistake, PlayingSession, ResultsSession } from '../session/session';
+import { isHinting } from '../session/session';
 import { statusLine } from '../session/statusLine';
 import { cardName, cardTip, knockTip, moveText } from '../session/wording';
 import { BotSeat } from './BotSeat';
 import { CardFace } from './CardFace';
+import { HintOffer } from './HintOffer';
 import { SmallLogo } from './Logo';
 import { Menu } from './Menu';
 import { SuitRow } from './SuitRow';
@@ -141,12 +143,14 @@ const mistakeIn = (session: GameSession): Mistake | null => {
 };
 
 /** Bumps the hand when the human knocks, just as a bot's box bumps. Hints only show on the human's turn. */
-const railClass = ({ game, lastMove, hints }: GameSession): string => {
+const railClass = (session: GameSession): string => {
+  const { game, lastMove } = session;
+
   if (lastMove?.player === 'human' && lastMove.move.type === 'knock') {
     return 'rail knocking';
   }
 
-  if (hints && whoseTurn(game) === 'human') {
+  if (isHinting(session) && whoseTurn(game) === 'human') {
     return 'rail hinting';
   }
 
@@ -154,7 +158,8 @@ const railClass = ({ game, lastMove, hints }: GameSession): string => {
 };
 
 export function GameScreen({ session, dispatch }: Props): JSX.Element {
-  const { game, lastMove, hints } = session;
+  const { game, lastMove } = session;
+  const hints = isHinting(session);
   const mistake = mistakeIn(session);
   const knocked = knockedIn(session);
   const railRef = useRef<HTMLElement>(null);
@@ -166,7 +171,7 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
     dispatch({ type: 'play-card', card });
   };
 
-  useCardKeys(railRef, humansTurn(session));
+  useCardKeys(railRef, humansTurn(session), hints);
 
   return (
     <main class="game">
@@ -194,10 +199,13 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
       </section>
       <section class={railClass(session)} aria-label="Your turn" ref={railRef}>
         <MoveAnnouncement lastMove={lastMove} />
-        <p class="status" role="status">
-          {/* Screen readers only speak when something is added, so each mistake adds its words again. */}
-          <span key={mistake?.attempt}>{statusLine(game, { hints, mistake })}</span>
-        </p>
+        <div class="prompt">
+          <p class="status" role="status">
+            {/* Screen readers only speak when something is added, so each mistake adds its words again. */}
+            <span key={mistake?.attempt}>{statusLine(game, { hints, mistake })}</span>
+          </p>
+          <HintOffer session={session} dispatch={dispatch} />
+        </div>
         <Hand game={game} hints={hints} mistake={mistake} playCard={playCard} />
         <KnockButton game={game} hints={hints} mistake={mistake} onClick={() => dispatch({ type: 'knock' })} />
       </section>

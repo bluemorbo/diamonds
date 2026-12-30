@@ -38,6 +38,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 - The wooden rail is the richest part: visible grain, a brass edge and a brass Knock button.
 - The felt and wood are two small repeating images, about 3 KB and 4 KB. They were generated from random noise, so there is no artist's licence to follow. They are grey, and darken the colour behind them, so the colours can be changed in the CSS.
 - Bots sit in flat, plain boxes. Card backs are blue with a muted border, not red or white.
+- "Need a hint?" is a small paper label that fades in on the rail. It is plainer than the brass Knock button, so it doesn't look like the next thing to press.
 - Whose turn it is shows in the status line. On a bot's turn, that bot also has a gold outline and three dots.
 - Buttons, switches and cards that can be chosen get lighter under the cursor. When pressed, buttons and cards shrink and darken, as if pushed away from the player. Switches slide instead.
 

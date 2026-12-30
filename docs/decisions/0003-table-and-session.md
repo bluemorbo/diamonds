@@ -27,7 +27,7 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 - A single click or tap plays a card. There is no dragging.
 - On a keyboard, the left and right arrows move between the cards and the Knock button, and Enter plays the selected one. The selected card is highlighted.
 - The player presses a Knock button to end their turn when they have no valid card. If they do have one, the button shakes and the status line tells them so, but not which card.
-- There is no turn timer.
+- There is no limit on how long a turn can take.
 - The hand is grouped by suit, each from Ace to King. The suits are always in the same order as the table: Spades, Hearts, Clubs, then Diamonds. This alternates black and red, so Hearts and Diamonds are easy to tell apart. When a suit runs out the others stay where they are, even if two of the same colour end up side by side, because cards switching places is confusing.
 
 ### Hints
@@ -38,6 +38,17 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 - The Knock button is disabled whenever there is a valid card, and lights up when it is needed.
 - The arrow keys only move between valid cards. When there are none, Knock is selected instead.
 - The status line and tooltips say what to do next, such as "Play the 7 of Diamonds" and "Next: 4 or 10 of Spades".
+
+### Offering a hint
+
+With "Show hints" off, a player who seems stuck is offered a hint, so that nobody is left staring at the table.
+
+- A small "Need a hint?" button appears beside the status line after 15 seconds of the player's turn, or straight after their second wrong move in the same turn.
+- Pressing it shows the same hints as above, with every card that can be played, for the rest of that turn. It doesn't pick out the best one, because choosing is the player's job.
+- It appears whether or not there is a card to play, so it doesn't give anything away.
+- The 15 seconds stop while a dialog is open or the player is looking at another tab. A wrong move doesn't start them again.
+- Nothing that can be tapped moves when it appears. It never takes the keyboard's focus, the arrow keys skip it, and screen readers mention it once.
+- It is gone by the next turn, or when the page is refreshed. There is no setting for it, because it is easy to ignore.
 
 ### What the human can see
 
@@ -53,7 +64,7 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 A short line beside the player's hand says what is happening or what to do next. Screen readers announce it when it changes.
 
 - The human's turn: "Your turn", or "You go first" at the start of a game
-- After a card that isn't valid: "That card doesn't fit yet", or "The 7 of Diamonds goes first" at the start of a game
+- After a card that isn't valid: "That card doesn't fit yet", or "7 of Diamonds goes first" at the start of a game
 - After a knock with a valid card in hand: "You have a card to play"
 - The human's turn with hints on: "Play the 7 of Diamonds", "Play a card" or "No card to play, so knock"
 - A bot's turn: "Waiting for Vector…"
@@ -88,7 +99,8 @@ A short line beside the player's hand says what is happening or what to do next.
 ### Games in progress
 
 - The game and the settings are saved in the browser after every change, and resume after a page refresh. Any open dialog is closed.
-- A save is checked before it is used. If it is damaged, or from a version of the game that is too different, the player goes to the start screen.
+- An offer of a hint, or a hint that was showing, is not saved.
+- A save is checked before it is used. If it is damaged, or from a version of the game that is too different, the player goes to the start screen, with their settings kept.
 - If the browser refuses to save, the game still works but doesn't resume.
-- If the game crashes, a message offers a new game, which clears the save.
+- If the game crashes, a message offers a new game, which clears the save apart from the settings.
 - "New game" is in the menu. It abandons the current game, after asking for confirmation. The game pauses while it asks, then returns to the start screen.

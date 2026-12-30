@@ -16,6 +16,7 @@ export const playingWith = (changes: Partial<PlayingSession> = {}): PlayingSessi
     lastMove: null,
     knocked: [],
     mistake: null,
+    turnHint: 'none',
     dialog: null,
     hints: true,
     fasterBots: false,

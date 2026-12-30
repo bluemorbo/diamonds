@@ -33,7 +33,7 @@ const mistakeText = (game: Game, { move }: Mistake): string => {
   }
 
   if (isFirstTurn(game.table)) {
-    return 'The 7 of Diamonds goes first';
+    return '7 of Diamonds goes first';
   }
 
   return "That card doesn't fit yet";

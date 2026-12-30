@@ -2,7 +2,7 @@ import type { Bot, Move } from '../engine/bots';
 import { chooseMove, viewFor } from '../engine/bots';
 import type { Card } from '../engine/cards';
 import type { Game, KnockError, PlayError, Player, PlayingGame, WonGame } from '../engine/game';
-import { knock, newGame, play } from '../engine/game';
+import { knock, newGame, play, whoseTurn } from '../engine/game';
 import type { Seed } from '../engine/random';
 import type { Result } from '../engine/result';
 import { thinkingTime } from './thinkingTime';
@@ -11,6 +11,9 @@ export type LastMove = Readonly<{ player: Player; move: Move }>;
 
 /** A move the human tried that the rules don't allow. The attempts are counted, so that each one can be shown. */
 export type Mistake = Readonly<{ move: Move; attempt: number }>;
+
+/** Help for a player who seems stuck, for one turn only. It is offered first, and shown if they accept. */
+export type TurnHint = 'none' | 'offered' | 'shown';
 
 export type Settings = Readonly<{ hints: boolean; fasterBots: boolean; sound: boolean; animations: boolean }>;
 
@@ -31,6 +34,7 @@ export type PlayingSession = Shared &
     knocked: readonly Player[];
     /** Since the last valid move. */
     mistake: Mistake | null;
+    turnHint: TurnHint;
     dialog: InfoDialog | 'confirm-new-game' | null;
   }>;
 
@@ -48,6 +52,8 @@ export type Action =
   | Readonly<{ type: 'deal' }>
   | Readonly<{ type: 'play-card'; card: Card }>
   | Readonly<{ type: 'knock' }>
+  | Readonly<{ type: 'offer-hint' }>
+  | Readonly<{ type: 'show-hint' }>
   | Readonly<{ type: 'take-bot-turn'; bot: Bot }>
   | Readonly<{ type: 'open-how-to-play' }>
   | Readonly<{ type: 'open-settings' }>
@@ -96,6 +102,7 @@ const deal = (session: Session): Update => {
       lastMove: null,
       knocked: [],
       mistake: null,
+      turnHint: 'none',
       dialog: null,
       seed,
     },
@@ -143,9 +150,39 @@ const makeMove = (session: Session, lastMove: LastMove): Update => {
 
   return {
     ok: true,
-    value: { ...session, game, lastMove, knocked: updateKnocked(session.knocked, lastMove), mistake: null },
+    value: {
+      ...session,
+      game,
+      lastMove,
+      knocked: updateKnocked(session.knocked, lastMove),
+      mistake: null,
+      turnHint: 'none',
+    },
   };
 };
+
+/** Whether the cards that can be played are pointed out, either always or just for this turn. */
+export const isHinting = (session: Session): boolean =>
+  session.hints || (session.screen === 'playing' && session.turnHint === 'shown');
+
+const offerHint = (session: Session): Update => {
+  if (session.screen !== 'playing' || session.hints || session.turnHint !== 'none' || whoseTurn(session.game) !== 'human') {
+    return NOT_AVAILABLE;
+  }
+
+  return { ok: true, value: { ...session, turnHint: 'offered' } };
+};
+
+const showHint = (session: Session): Update => {
+  if (session.screen !== 'playing' || session.turnHint !== 'offered') {
+    return NOT_AVAILABLE;
+  }
+
+  return { ok: true, value: { ...session, turnHint: 'shown', mistake: null } };
+};
+
+/** How many wrong moves in one turn suggest that the player is stuck. */
+const MISTAKES_BEFORE_OFFER = 2;
 
 /** Without hints the human can try any move, so one the rules don't allow is remembered instead of refused. */
 const makeHumanMove = (session: Session, move: Move): Update => {
@@ -158,7 +195,14 @@ const makeHumanMove = (session: Session, move: Move): Update => {
 
   const attempt = (session.mistake?.attempt ?? 0) + 1;
 
-  return { ok: true, value: { ...session, mistake: { move, attempt } } };
+  const mistaken: PlayingSession = { ...session, mistake: { move, attempt } };
+  const offered = offerHint(mistaken);
+
+  if (attempt >= MISTAKES_BEFORE_OFFER && offered.ok) {
+    return offered;
+  }
+
+  return { ok: true, value: mistaken };
 };
 
 const takeBotTurn = (session: Session, bot: Bot): Update => {
@@ -207,6 +251,10 @@ export const update = (session: Session, action: Action): Update => {
       return makeHumanMove(session, { type: 'play', card: action.card });
     case 'knock':
       return makeHumanMove(session, { type: 'knock' });
+    case 'offer-hint':
+      return offerHint(session);
+    case 'show-hint':
+      return showHint(session);
     case 'take-bot-turn':
       return takeBotTurn(session, action.bot);
     case 'open-how-to-play':
