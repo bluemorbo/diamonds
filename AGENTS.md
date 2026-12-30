@@ -4,6 +4,8 @@ A browser-based card game that takes the concept of Solitaire and adds a competi
 
 All code must follow the readability, functional style and strictness rules in [docs/decisions/0004-stack.md](docs/decisions/0004-stack.md). In particular, prefer readable code over short code: no inline `if` statements and no ternaries.
 
+Aim for 100 in all four [Lighthouse](https://developer.chrome.com/docs/lighthouse/overview) scores (performance, accessibility, best practices and SEO), on both mobile and desktop. See [docs/decisions/0004-stack.md](docs/decisions/0004-stack.md#lighthouse) for when and how to check.
+
 ## Commands
 
 Run `npm install` first. Requires Node 24 or later.
@@ -27,12 +29,13 @@ Run `npm install` first. Requires Node 24 or later.
   - `src/session/`: which screen the player is on, turns, pauses and wording. Like the engine, it is pure functions and knows nothing about the UI.
   - `src/ui/`: the screens, timers and keyboard focus.
   - `src/main.tsx`: starts the game and connects it to the browser. Sound is in `src/knockSound.ts`, saving is in `src/savedSession.ts` and downloading the illustrated cards is in `src/courtArt.ts`.
+  - `src/notFound.tsx`: starts the page for addresses that don't exist. Its HTML is `404.html`, beside `index.html`.
   - `src/courts/`: the pictures for the Jacks, Queens and Kings. `src/styles.css` places them.
 
   If you change the shape of a session, update the checks in `src/session/save.ts`. If older saves would no longer work, increase `SAVE_VERSION` there too. That ends everyone's current game, but keeps their settings.
 - `tests/`: unit tests, named `*.test.ts` or `*.test.tsx`, in the same folder structure as `src/`. For example, `tests/engine/game.test.ts` tests `src/engine/game.ts`.
 - `tests/e2e/`: browser tests, named `*.spec.ts`.
-- `public/`: files copied into the site as they are, such as the tab icons and the picture for shared links.
+- `public/`: files copied into the site as they are, such as the tab icons, the picture for shared links and `robots.txt`.
 - `.env`: the site's address, used in shared links. It has no secrets, and is committed.
 - `scripts/`: development scripts.
 - `.github/workflows/checks.yml`: runs `check` and the browser tests on every push to `main` and every pull request.

@@ -50,10 +50,14 @@ Run `npm run check` before you finish. It checks the types and code style, runs 
 
 `npm run build` makes a `dist` folder that any static web host can serve. Set the address in [.env](.env) first, so that links to the game show a picture when they're shared.
 
+We aim for 100 in every Lighthouse score, on mobile and desktop. [0004](docs/decisions/0004-stack.md#lighthouse) explains how we check.
+
 We use [Cloudflare Pages](https://pages.cloudflare.com), which publishes the game whenever `main` is pushed to GitHub. Its settings are:
 
 - Build command: `npm run check`, so that nothing is published if the types, lint or unit tests fail
 - Output folder: `dist`
+
+Cloudflare shows `404.html` for any address that doesn't exist. That page expects the game to be at the top of the site, not in a folder.
 
 The browser tests run separately, in [GitHub Actions](.github/workflows/checks.yml). They report problems, but don't stop the game being published.
 

@@ -62,12 +62,3 @@ When a bot wins:
 The behind-the-scenes part is useful alone, so it can be built first.
 
 This would change [0002](decisions/0002-game-rules.md), which says that the game ends as soon as someone wins and the other players are not ranked. Games that were already saved must still open.
-
-## Lighthouse check
-
-Test the live site with Lighthouse, to find technical improvements we haven't thought of.
-
-- Test both the phone and desktop settings, a few times each, because the performance score varies between runs.
-- Look at all four scores: performance, accessibility, best practices and search engines (SEO).
-- Write down the scores and the suggestions, then choose which are worth doing. A higher score isn't a goal in itself: a change should make the game better for players, and keep the download small.
-- Afterwards, consider running it with the other checks on GitHub, so that we notice if a score drops.

@@ -75,6 +75,14 @@ The game runs entirely in the browser and is hosted as a static website, with mo
 - Playwright will also compare screenshots, to catch accidental changes to the look. These will be added once the cards' movement is finished.
 - None of these are included in the download.
 
+### Lighthouse
+
+- The target is 100 in all four Lighthouse scores: performance, accessibility, best practices and search engines (SEO). It applies to both the mobile and desktop settings.
+- It is checked by hand on the live site, after publishing a change that could affect a score. Examples are changes to what is downloaded, the HTML pages, colours, or the files in `public/`.
+- Run each setting a few times, because the performance score varies between runs.
+- If a score is below 100 in most runs, find out why and fix it, or write down here why not.
+- It isn't part of `npm run check` or the checks on GitHub, because of that variation and to avoid another dependency.
+
 ### Keeping it small
 
 - Cards are drawn with HTML and CSS, using four small SVG suit shapes that are reused, instead of 52 separate images.

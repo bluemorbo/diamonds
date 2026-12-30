@@ -22,3 +22,10 @@ test('the browser tab icons and the picture for shared links all exist', async (
     expect(type).toMatch(/^image\//);
   });
 });
+
+test('search engines are told that they can visit every page', async ({ request }) => {
+  const response = await request.get('/robots.txt');
+
+  expect(response.headers()['content-type']).toMatch(/^text\/plain/);
+  expect(await response.text()).toBe('User-agent: *\nAllow: /\n');
+});

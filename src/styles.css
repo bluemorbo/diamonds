@@ -147,6 +147,12 @@ h1 {
   font-weight: 700;
 }
 
+a.main-button {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
 .knock-button:disabled {
   border-color: #a98a4a;
   background: #1f120a;
@@ -343,6 +349,22 @@ h1 {
 
 .title-cards .card:last-child {
   transform: translateY(16%) rotate(13deg);
+}
+
+/* Rusty is the zero in 404. The cards are further apart than on the start screen, so that they don't cover its face. */
+.title-cards .card:has(.bot-face) {
+  display: grid;
+  place-items: center;
+  margin: 0 calc(var(--card-width) * 0.06);
+}
+
+.title-cards .bot-face {
+  width: 76%;
+}
+
+/* The usual cream can't be seen against the card. */
+.title-cards :is(.left-antenna, .right-antenna) {
+  stroke: #6f6a5e;
 }
 
 /* Bot faces. BotFace.tsx places the parts for each mood, and these move them there. */
@@ -1250,7 +1272,8 @@ button,
   }
 }
 
-button:enabled:active {
+button:enabled:active,
+a.main-button:active {
   scale: 0.95;
   filter: brightness(0.88);
 }
@@ -1584,8 +1607,9 @@ button:enabled:active::after {
     gap: 4px;
   }
 
-  /* On the start screen the panel is on the right. On the results, the leftover cards are, as they need more room. */
-  .opponents + .panel {
+  /* On the start and missing page screens the panel is on the right. On the results, the leftover cards are, as they need more room. */
+  .opponents + .panel,
+  .not-found .panel {
     grid-area: 1 / 2 / span 4;
     align-self: center;
   }

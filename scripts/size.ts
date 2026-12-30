@@ -4,8 +4,9 @@ import { gzipSync } from 'node:zlib';
 
 type FileSize = Readonly<{ path: string; bytes: number }>;
 
-/** Only downloaded for a shared link or a phone's home screen, so players don't wait for them. */
-const NOT_FOR_PLAYING: readonly string[] = ['share.jpg', 'apple-touch-icon.png'];
+/** Only downloaded for a shared link, a phone's home screen, a search engine or a missing page, so players don't wait for them. */
+const isForPlaying = (name: string): boolean =>
+  !/^(share\.jpg|apple-touch-icon\.png|robots\.txt|404\.html|404-.*\.js)$/.test(name);
 
 /** The illustrated cards, which phones never download. */
 const isForLargeScreens = ({ path }: FileSize): boolean => /(jack|queen|king)-.*\.svg$/.test(path);
@@ -13,7 +14,7 @@ const isForLargeScreens = ({ path }: FileSize): boolean => /(jack|queen|king)-.*
 const formatLine = ({ path, bytes }: FileSize): string => `${(bytes / 1024).toFixed(2)} KB`.padStart(10) + `  ${path}`;
 
 const files: readonly FileSize[] = readdirSync('dist', { recursive: true, withFileTypes: true })
-  .filter((entry) => entry.isFile() && !NOT_FOR_PLAYING.includes(entry.name))
+  .filter((entry) => entry.isFile() && isForPlaying(entry.name))
   .map((entry) => join(entry.parentPath, entry.name))
   .map((path) => ({ path, bytes: gzipSync(readFileSync(path)).length }));
 

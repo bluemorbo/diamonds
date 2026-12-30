@@ -31,6 +31,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 - The desktop layout is designed for a laptop, 1280 by 800. On larger screens everything grows in proportion, except the dialogs, menu and settings switches. On very wide screens, the status line and Knock stay near the hand.
 - Tablets held upright use the phone layout, with a bigger table.
 - On desktop, the start, how to play and results screens use the same content as on phones, in the middle of the table.
+- The page for addresses that don't exist looks like the start screen. The fan of cards spells out 404, with a tearful Rusty as the zero, and the wooden panel has one button, which goes to the game. Nothing on it moves.
 
 ### Look
 
