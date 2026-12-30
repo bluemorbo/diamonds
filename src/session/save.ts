@@ -1,0 +1,171 @@
+import { DECK, hasCard, RANKS, SUITS } from '../engine/cards';
+import type { Card } from '../engine/cards';
+import type { Hands, Player, Table } from '../engine/game';
+import { OPENING_CARD, PLAYERS } from '../engine/game';
+import type { Result } from '../engine/result';
+import type { Session } from './session';
+
+/** Increase this whenever a change to the game means older saves no longer make sense. */
+const SAVE_VERSION = 1;
+
+export type SaveError = 'damaged' | 'outdated';
+
+/** The session as text. Dialogs are left out, so none are open when the player comes back. */
+export const writeSave = (session: Session): string =>
+  JSON.stringify({ version: SAVE_VERSION, session: { ...session, dialog: null } });
+
+// Saves come from outside the code, so nothing about them is trusted until it has been checked.
+
+type Fields = Readonly<Record<string, unknown>>;
+
+const isFields = (value: unknown): value is Fields =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isOneOf = <T>(options: readonly T[], value: unknown): value is T => options.some((option) => option === value);
+
+const isPlayer = (value: unknown): value is Player => isOneOf(PLAYERS, value);
+
+const isCard = (value: unknown): value is Card =>
+  isFields(value) && isOneOf(SUITS, value['suit']) && isOneOf(RANKS, value['rank']);
+
+const isHand = (value: unknown): value is readonly Card[] =>
+  Array.isArray(value) && value.every((card) => isCard(card));
+
+const isHands = (value: unknown): value is Hands =>
+  isFields(value) && PLAYERS.every((player) => isHand(value[player]));
+
+/** Every run includes its 7, because that is always the first card played. */
+const isRun = (value: unknown): boolean => {
+  if (value === null) {
+    return true;
+  }
+
+  if (!isFields(value)) {
+    return false;
+  }
+
+  const { low, high } = value;
+
+  return isOneOf(RANKS, low) && isOneOf(RANKS, high) && low <= 7 && high >= 7;
+};
+
+const isTable = (value: unknown): value is Table => isFields(value) && SUITS.every((suit) => isRun(value[suit]));
+
+const isOnTable = (table: Table, { suit, rank }: Card): boolean => {
+  const run = table[suit];
+
+  return run !== null && rank >= run.low && rank <= run.high;
+};
+
+/** Every card in the deck is either in one hand or on the table, and never both. */
+const hasWholeDeck = (hands: Hands, table: Table): boolean => {
+  const cardsInHands = PLAYERS.flatMap((player) => hands[player]);
+  const cardsOnTable = DECK.filter((card) => isOnTable(table, card));
+  const allCards = [...cardsInHands, ...cardsOnTable];
+
+  return allCards.length === DECK.length && DECK.every((card) => hasCard(allCards, card));
+};
+
+const isPlayingGame = (value: unknown): boolean => {
+  if (!isFields(value)) {
+    return false;
+  }
+
+  const { status, hands, table, turn } = value;
+
+  if (status !== 'playing' || !isHands(hands) || !isTable(table) || !isPlayer(turn)) {
+    return false;
+  }
+
+  const everyoneHasCards = PLAYERS.every((player) => hands[player].length > 0);
+  const isOpeningCardReady = isOnTable(table, OPENING_CARD) || hasCard(hands[turn], OPENING_CARD);
+
+  return hasWholeDeck(hands, table) && everyoneHasCards && isOpeningCardReady;
+};
+
+const isWonGame = (value: unknown): boolean => {
+  if (!isFields(value)) {
+    return false;
+  }
+
+  const { status, hands, table, winner } = value;
+
+  if (status !== 'won' || !isHands(hands) || !isTable(table) || !isPlayer(winner)) {
+    return false;
+  }
+
+  return hasWholeDeck(hands, table) && hands[winner].length === 0;
+};
+
+const isMove = (value: unknown): boolean => {
+  if (!isFields(value)) {
+    return false;
+  }
+
+  return value['type'] === 'knock' || (value['type'] === 'play' && isCard(value['card']));
+};
+
+const isLastMove = (value: unknown): boolean =>
+  isFields(value) && isPlayer(value['player']) && isMove(value['move']);
+
+const isListOfPlayers = (value: unknown): boolean =>
+  Array.isArray(value) && value.every((player) => isPlayer(player));
+
+const isSession = (value: unknown): value is Session => {
+  if (!isFields(value)) {
+    return false;
+  }
+
+  const { screen, dialog, fasterBots, sound, seed, game, lastMove, knocked } = value;
+  const hasSettings = typeof fasterBots === 'boolean' && typeof sound === 'boolean';
+
+  if (!hasSettings || !Number.isInteger(seed) || dialog !== null) {
+    return false;
+  }
+
+  switch (screen) {
+    case 'start':
+      return true;
+    case 'playing':
+      return isPlayingGame(game) && (lastMove === null || isLastMove(lastMove)) && isListOfPlayers(knocked);
+    case 'results':
+      return isWonGame(game) && isLastMove(lastMove);
+    default:
+      return false;
+  }
+};
+
+const parseJson = (text: string): Result<unknown, 'damaged'> => {
+  try {
+    const value: unknown = JSON.parse(text);
+
+    return { ok: true, value };
+  } catch {
+    return { ok: false, error: 'damaged' };
+  }
+};
+
+/** The session in a save, or why it can't be used. */
+export const readSave = (text: string): Result<Session, SaveError> => {
+  const save = parseJson(text);
+
+  if (!save.ok) {
+    return save;
+  }
+
+  if (!isFields(save.value)) {
+    return { ok: false, error: 'damaged' };
+  }
+
+  const { version, session } = save.value;
+
+  if (version !== SAVE_VERSION) {
+    return { ok: false, error: 'outdated' };
+  }
+
+  if (!isSession(session)) {
+    return { ok: false, error: 'damaged' };
+  }
+
+  return { ok: true, value: session };
+};

@@ -8,11 +8,14 @@ import type { Session } from '../../src/session/session';
 /** Stands in for the real knocking sound. */
 export const playKnock = vi.fn<() => void>();
 
+export const saveSession = vi.fn<(session: Session) => void>();
+export const restart = vi.fn<() => void>();
+
 /** Shows the game from the given point, with time standing still until it is moved on. */
 export const show = (session: Session): UserEvent => {
   vi.useFakeTimers();
-  playKnock.mockClear();
-  render(<App initialSession={session} playKnock={playKnock} />);
+  vi.clearAllMocks();
+  render(<App initialSession={session} playKnock={playKnock} saveSession={saveSession} restart={restart} />);
 
   return userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) });
 };

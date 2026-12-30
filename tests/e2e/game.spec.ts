@@ -85,6 +85,49 @@ test('the faster bots explanation opens on hover or tap', async ({ page, hasTouc
   await expect(explanation).toBeInViewport({ ratio: 1 });
 });
 
+test('a game carries on after the page is refreshed', async ({ page }) => {
+  await openGame(page);
+  await page.getByText('Sound', { exact: true }).click();
+  await page.getByRole('button', { name: 'Deal the cards' }).click();
+  await page.clock.runFor(ROUND_OF_BOTS);
+  await page.locator('.rail button:enabled').first().click();
+  await page.clock.runFor(ROUND_OF_BOTS);
+
+  const visibleState = () => page.locator('main').ariaSnapshot();
+  const before = await visibleState();
+  await page.reload();
+
+  expect(await visibleState()).toBe(before);
+
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('switch', { name: 'Sound' })).not.toBeChecked();
+});
+
+test('a damaged save is replaced by a fresh start', async ({ page }) => {
+  await openGame(page);
+  await page.getByRole('button', { name: 'Deal the cards' }).click();
+  await page.evaluate(() => {
+    Object.keys(localStorage).forEach((key) => localStorage.setItem(key, '{"version":1,"session":{"screen":"playing"}}'));
+  });
+  await page.reload();
+
+  await expect(page.getByRole('button', { name: 'Deal the cards' })).toBeVisible();
+});
+
+test('the game still works when the browser refuses to save', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => {
+        throw new Error('Storage is blocked');
+      },
+    });
+  });
+  await openGame(page);
+  await page.getByRole('button', { name: 'Deal the cards' }).click();
+
+  await expect(page.getByRole('list', { name: 'Your hand' })).toBeVisible();
+});
+
 test('a click on the very edge of a button counts, even though the button shrinks when pressed', async ({ page }) => {
   await openGame(page);
   const deal = page.getByRole('button', { name: 'Deal the cards' });

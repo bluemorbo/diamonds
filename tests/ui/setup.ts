@@ -4,6 +4,7 @@ import { afterEach, vi } from 'vitest';
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 // jsdom has no pop-up menus or modal dialogs, so these stand in for the browser's own methods. The browser tests cover the real ones.

@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import type { Session } from './session/session';
 import { ConfirmNewGame } from './ui/ConfirmNewGame';
+import { CrashGuard } from './ui/CrashGuard';
 import { GameScreen } from './ui/GameScreen';
 import { HowToPlay } from './ui/HowToPlay';
 import { ResultsScreen } from './ui/ResultsScreen';
@@ -37,10 +38,14 @@ function CurrentDialog({ session, dispatch }: Props): JSX.Element | null {
   }
 }
 
-type AppProps = Readonly<{ initialSession: Session; playKnock: () => void }>;
+type GameProps = Readonly<{
+  initialSession: Session;
+  playKnock: () => void;
+  saveSession: (session: Session) => void;
+}>;
 
-export function App({ initialSession, playKnock }: AppProps): JSX.Element {
-  const [session, dispatch] = useSession(initialSession);
+function Game({ initialSession, playKnock, saveSession }: GameProps): JSX.Element {
+  const [session, dispatch] = useSession(initialSession, saveSession);
 
   useKnockSound(session, playKnock);
 
@@ -49,5 +54,16 @@ export function App({ initialSession, playKnock }: AppProps): JSX.Element {
       <CurrentScreen session={session} dispatch={dispatch} />
       <CurrentDialog session={session} dispatch={dispatch} />
     </>
+  );
+}
+
+type AppProps = GameProps & Readonly<{ restart: () => void }>;
+
+/** Everything that reaches outside the page, such as sound and saving, is passed in. */
+export function App({ restart, ...game }: AppProps): JSX.Element {
+  return (
+    <CrashGuard restart={restart}>
+      <Game {...game} />
+    </CrashGuard>
   );
 }

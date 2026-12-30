@@ -24,7 +24,10 @@ Run `npm install` first. Requires Node 24 or later.
 - `src/`: the game's code. No tests go here.
   - `src/engine/`: the rules and the bots.
   - `src/session/`: which screen the player is on, turns, pauses and wording. Like the engine, it is pure functions and knows nothing about the UI.
-  - `src/ui/`: the screens, and the only place with side effects such as timers and keyboard focus, apart from `src/main.tsx`.
+  - `src/ui/`: the screens, timers and keyboard focus.
+  - `src/main.tsx`: starts the game and connects it to the browser. Sound is in `src/knockSound.ts` and saving is in `src/savedSession.ts`.
+
+  If you change the shape of a session, update the checks in `src/session/save.ts`. If older saves would no longer work, increase `SAVE_VERSION` there too.
 - `tests/`: unit tests, named `*.test.ts` or `*.test.tsx`, in the same folder structure as `src/`. For example, `tests/engine/game.test.ts` tests `src/engine/game.ts`.
 - `tests/e2e/`: browser tests, named `*.spec.ts`.
 - `scripts/`: development scripts.

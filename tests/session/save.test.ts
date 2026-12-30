@@ -1,0 +1,116 @@
+import { describe, expect, test } from 'vitest';
+import { hasCard } from '../../src/engine/cards';
+import { OPENING_CARD, PLAYERS } from '../../src/engine/game';
+import { readSave, writeSave } from '../../src/session/save';
+import type { Session } from '../../src/session/session';
+import { newSession } from '../../src/session/session';
+import { seeds } from '../engine/testHelpers';
+import { act, playThrough, playToResults } from './testHelpers';
+
+const start = newSession(3);
+const dealt = act(start, { type: 'deal' });
+const midGame = playThrough(dealt)[20] ?? dealt;
+const results = playToResults(dealt);
+
+const damaged = { ok: false, error: 'damaged' };
+
+/** A real save with some of its session replaced. */
+const saveWith = (session: Session, changes: object): string =>
+  JSON.stringify({ version: 1, session: { ...session, ...changes } });
+
+const gameIn = (session: Session) => {
+  if (session.screen === 'start') {
+    throw new Error('There is no game on the start screen');
+  }
+
+  return session.game;
+};
+
+describe('saving', () => {
+  test('brings back every point of a game exactly as it was', () => {
+    seeds(20).forEach((seed) => {
+      playThrough(act(newSession(seed), { type: 'deal' })).forEach((session) => {
+        expect(readSave(writeSave(session))).toEqual({ ok: true, value: session });
+      });
+    });
+  });
+
+  test('keeps the settings', () => {
+    const session = act(start, { type: 'set-faster-bots', fasterBots: true }, { type: 'set-sound', sound: false });
+
+    expect(readSave(writeSave(session))).toEqual({ ok: true, value: session });
+  });
+
+  test.each(['open-how-to-play', 'ask-for-new-game'] as const)('does not bring back a dialog opened by %s', (type) => {
+    expect(readSave(writeSave(act(midGame, { type })))).toEqual({ ok: true, value: midGame });
+  });
+});
+
+describe('a save that cannot be used', () => {
+  test.each([
+    ['empty text', ''],
+    ['cut short', writeSave(midGame).slice(0, 200)],
+    ['null', 'null'],
+    ['a number', '5'],
+    ['a list', '[]'],
+    ['no session', '{"version":1}'],
+    ['an unknown screen', saveWith(midGame, { screen: 'shop' })],
+    ['a missing setting', saveWith(start, { sound: undefined })],
+    ['a setting of the wrong type', saveWith(start, { fasterBots: 'yes' })],
+    ['a seed that is not a number', saveWith(start, { seed: null })],
+    ['no game', saveWith(midGame, { game: undefined })],
+    ['an unfinished game on the results screen', saveWith(results, { game: gameIn(midGame) })],
+    ['a finished game on the game screen', saveWith(midGame, { game: gameIn(results) })],
+    ['results without a last move', saveWith(results, { lastMove: null })],
+    ['a last move by a stranger', saveWith(midGame, { lastMove: { player: 'bob', move: { type: 'knock' } } })],
+    ['a last move that is not a move', saveWith(midGame, { lastMove: { player: 'cog', move: { type: 'fly' } } })],
+    ['a knock by a stranger', saveWith(midGame, { knocked: ['bob'] })],
+  ])('is refused: %s', (_, text) => {
+    expect(readSave(text)).toEqual(damaged);
+  });
+
+  const game = gameIn(dealt);
+
+  test.each([
+    ['a turn for a stranger', { ...game, turn: 'bob' }],
+    ['a missing hand', { ...game, hands: { ...game.hands, cog: undefined } }],
+    ['a card that does not exist', { ...game, hands: { ...game.hands, cog: [{ suit: 'stars', rank: 99 }] } }],
+    ['a lost card', { ...game, hands: { ...game.hands, cog: game.hands.cog.slice(1) } }],
+    ['a duplicated card', { ...game, hands: { ...game.hands, cog: [...game.hands.cog, ...game.hands.cog.slice(0, 1)] } }],
+    ['a swapped card', { ...game, hands: { ...game.hands, cog: [...game.hands.cog.slice(1), ...game.hands.rusty.slice(0, 1)] } }],
+    ['a missing suit', { ...game, table: { ...game.table, clubs: undefined } }],
+    ['a run that misses out the 7', { ...game, table: { ...game.table, clubs: { low: 8, high: 9 } } }],
+    ['a run that is back to front', { ...game, table: { ...game.table, clubs: { low: 9, high: 5 } } }],
+  ])('is refused: %s', (_, changedGame) => {
+    expect(readSave(saveWith(dealt, { game: changedGame }))).toEqual(damaged);
+  });
+
+  test('is refused if the first turn is for someone without the 7 of Diamonds', () => {
+    const turn = PLAYERS.find((player) => !hasCard(game.hands[player], OPENING_CARD));
+
+    expect(readSave(saveWith(dealt, { game: { ...game, turn } }))).toEqual(damaged);
+  });
+
+  test('is refused if an unfinished game has a player with no cards', () => {
+    const { hands, table } = gameIn(results);
+
+    expect(readSave(saveWith(midGame, { game: { status: 'playing', hands, table, turn: 'human' } }))).toEqual(damaged);
+  });
+
+  test('is refused if the winner still has cards', () => {
+    const { hands, table } = gameIn(midGame);
+    const unearnedWin = { status: 'won', hands, table, winner: 'human' };
+
+    expect(readSave(saveWith(results, { game: unearnedWin }))).toEqual(damaged);
+  });
+
+  test('is refused if it came from another version of the game', () => {
+    expect(readSave(JSON.stringify({ version: 2, session: start }))).toEqual({ ok: false, error: 'outdated' });
+  });
+});
+
+test('a card in a last move must exist', () => {
+  const lastMove = { player: 'cog', move: { type: 'play', card: { suit: 'spades', rank: 0 } } };
+
+  expect(readSave(saveWith(midGame, { lastMove }))).toEqual(damaged);
+});

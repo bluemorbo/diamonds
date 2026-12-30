@@ -5,6 +5,7 @@ import { leftoverHands } from '../session/hands';
 import type { LastMove, ResultsSession } from '../session/session';
 import { cardName, PLAYER_NAMES } from '../session/wording';
 import { CardFace } from './CardFace';
+import { focusOnArrival } from './focusOnArrival';
 import { FasterBotsSwitch } from './Switches';
 import type { Dispatch } from './useSession';
 
@@ -43,10 +44,6 @@ function Leftovers({ player, cards }: LeftoverHand): JSX.Element {
   );
 }
 
-const focusHeading = (element: HTMLElement | null): void => {
-  element?.focus();
-};
-
 type Props = Readonly<{ session: ResultsSession; dispatch: Dispatch }>;
 
 export function ResultsScreen({ session, dispatch }: Props): JSX.Element {
@@ -54,7 +51,7 @@ export function ResultsScreen({ session, dispatch }: Props): JSX.Element {
 
   return (
     <main class="panel-screen">
-      <h1 class="title" tabIndex={-1} ref={focusHeading}>
+      <h1 class="title" tabIndex={-1} ref={focusOnArrival}>
         {heading(game.winner)}
       </h1>
       <p>{summary(lastMove)}</p>

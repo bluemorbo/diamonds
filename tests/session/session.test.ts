@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { chooseMove, viewFor } from '../../src/engine/bots';
-import type { Move } from '../../src/engine/bots';
 import type { Player } from '../../src/engine/game';
 import { PLAYERS } from '../../src/engine/game';
-import type { Action, Session } from '../../src/session/session';
+import type { Session } from '../../src/session/session';
 import { newSession, nextBotTurn, update } from '../../src/session/session';
 import { thinkingTime } from '../../src/session/thinkingTime';
 import { diamonds, gameWith, seeds, spades } from '../engine/testHelpers';
-import { act, playingWith } from './testHelpers';
+import { act, playingWith, playToResults } from './testHelpers';
 
 /** The human wins by playing their last card, the 8 of Diamonds. */
 const results: Session = act(playingWith({ game: gameWith({ hands: { human: [diamonds(8)] } }) }), {
@@ -279,31 +277,6 @@ describe('faster bots', () => {
   });
 });
 
-const humanAction = (move: Move): Action => {
-  if (move.type === 'play') {
-    return { type: 'play-card', card: move.card };
-  }
-
-  return { type: 'knock' };
-};
-
-/** Plays the game through to the results, using Rusty's logic for the human. */
-const playToResults = (session: Session, turnsLeft: number): Session => {
-  if (session.screen !== 'playing' || turnsLeft === 0) {
-    return session;
-  }
-
-  const botTurn = nextBotTurn(session);
-
-  if (botTurn !== null) {
-    return playToResults(act(session, { type: 'take-bot-turn', bot: botTurn.bot }), turnsLeft - 1);
-  }
-
-  const { value: move } = chooseMove('rusty', viewFor(session.game, 'human'), session.seed);
-
-  return playToResults(act(session, humanAction(move)), turnsLeft - 1);
-};
-
 const winnerOf = (session: Session): Player => {
   if (session.screen !== 'results') {
     throw new Error('The game did not reach the results');
@@ -313,8 +286,7 @@ const winnerOf = (session: Session): Player => {
 };
 
 describe('whole games', () => {
-  // See simulation.test.ts for why no game takes more than 208 turns.
-  const finished = seeds(100).map((seed) => playToResults(act(newSession(seed), { type: 'deal' }), 208));
+  const finished = seeds(100).map((seed) => playToResults(act(newSession(seed), { type: 'deal' })));
 
   test('always reach the results', () => {
     expect(finished.every(({ screen }) => screen === 'results')).toBe(true);
@@ -328,7 +300,7 @@ describe('whole games', () => {
 
   test('deal different cards when played one after another', () => {
     const first = act(newSession(1), { type: 'deal' });
-    const second = act(playToResults(first, 208), { type: 'deal' });
+    const second = act(playToResults(first), { type: 'deal' });
 
     expect(second.screen).toBe('playing');
     expect({ ...second, seed: 0 }).not.toEqual({ ...first, seed: 0 });

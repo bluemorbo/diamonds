@@ -1,23 +1,42 @@
-import { useEffect, useReducer } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useReducer } from 'preact/hooks';
 import type { Action, Session } from '../session/session';
 import { nextBotTurn, update } from '../session/session';
 
 export type Dispatch = (action: Action) => void;
 
-const applyAction = (session: Session, action: Action): Session => {
-  const result = update(session, action);
+type State = Readonly<{ session: Session; crash: Error | null }>;
 
-  // Only late input is ever refused, such as the second click of a double click. The screen is already up to date.
-  if (!result.ok) {
-    return session;
+const applyAction = (state: State, action: Action): State => {
+  try {
+    const result = update(state.session, action);
+
+    // Only late input is ever refused, such as the second click of a double click. The screen is already up to date.
+    if (!result.ok) {
+      return state;
+    }
+
+    return { session: result.value, crash: null };
+  } catch (error) {
+    return { ...state, crash: new Error(`The action "${action.type}" failed`, { cause: error }) };
   }
-
-  return result.value;
 };
 
-/** Holds the session, and plays each bot's turn once it has had time to think. */
-export const useSession = (initialSession: Session): readonly [Session, Dispatch] => {
-  const [session, dispatch] = useReducer(applyAction, initialSession);
+/** Holds the session, saves it after every change, and plays each bot's turn once it has had time to think. */
+export const useSession = (
+  initialSession: Session,
+  saveSession: (session: Session) => void,
+): readonly [Session, Dispatch] => {
+  const [{ session, crash }, dispatch] = useReducer(applyAction, { session: initialSession, crash: null });
+
+  // CrashGuard only sees errors thrown while drawing the screen, so any from a click or a bot's timer are thrown here.
+  if (crash !== null) {
+    throw crash;
+  }
+
+  // Runs before the screen is redrawn, so a move the player has seen is always saved.
+  useLayoutEffect(() => {
+    saveSession(session);
+  }, [session, saveSession]);
 
   useEffect(() => {
     const botTurn = nextBotTurn(session);

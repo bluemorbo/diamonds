@@ -68,5 +68,8 @@ A short line beside the player's hand says what is happening or what to do next.
 
 ### Games in progress
 
-- The game is saved in the browser and resumes after a page refresh.
+- The game and the settings are saved in the browser after every change, and resume after a page refresh. Any open dialog is closed.
+- A save is checked before it is used. If it is damaged, or from a version of the game that is too different, the player goes to the start screen.
+- If the browser refuses to save, the game still works but doesn't resume.
+- If the game crashes, a message offers a new game, which clears the save.
 - "New game" is in the menu. It abandons the current game, after asking for confirmation. The game pauses while it asks, then returns to the start screen.
