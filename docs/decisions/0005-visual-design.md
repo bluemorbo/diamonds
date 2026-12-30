@@ -19,12 +19,38 @@ The finished game should look polished and feel like sitting at a real card tabl
 - Light comes from one direction, so all shadows agree. A card's shadow grows as it lifts and shrinks as it lands.
 - Polish is judged by eye on real devices. Automated tests can only catch accidental changes.
 
+### Layout
+
+- Each suit is a row, from Ace to King. The cards sit in a shallow recessed "well" in the felt, below the surface, so their shadows never spill over its edge.
+- The bots are in a strip along the top on phones, and seated around the table on desktop: Rusty left, Cog top, Vector right.
+- The player's hand is in two rows on phones and one row on desktop, on a wooden rail. The rail has no title, only the status line described in [0003](0003-table-and-session.md).
+- "How to play" and "New game" are behind a menu button, because they are rarely needed once someone knows the game.
+- On desktop, the start, how to play and results screens use the same content as on phones, in the middle of the table.
+
+### Look
+
+- The background is calm and doesn't compete with the cards. The felt has only a faint texture.
+- The wooden rail is the richest part: visible grain, a brass edge, stitching and a brass Knock button.
+- Bots sit in flat, plain boxes. Card backs are blue with a muted border, not red or white.
+- Whose turn it is shows in the status line. On a bot's turn, that bot also has a gold outline and three dots.
+
+### Bots
+
+- Each bot is a face on a screen: Rusty is an old TV with a pixel smile, Cog is a plain monitor, and Vector is a dark dome with an angry red stare.
+- Their looks hint at how tough they are.
+
 ### Movement
 
 - Played cards slide from the player's seat to the table, and a knock has its own small movement.
 - Movement is unhurried and easy to follow. A card takes about half a second to reach the table, to be tuned by eye.
 - The "fast" option shortens the bots' thinking time, not the movement.
 - Players who have asked their device for reduced motion get little or no animation.
+
+### Possible future updates
+
+- Small animations for the bots and other elements, such as faces that change when a bot thinks, knocks or wins.
+- More surface detail on desktop, where there is more room for it.
+- A hand that scrolls sideways on phones, with bigger cards in one row, as an alternative to two rows.
 
 ### Accessibility
 

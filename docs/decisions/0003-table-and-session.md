@@ -20,11 +20,12 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 
 ### The human's turn
 
-- Valid cards are highlighted. Invalid cards cannot be selected.
+- Valid cards are raised with a gold outline. Invalid cards are shaded and cannot be selected.
+- On a bot's turn, no cards are shaded, so the player can plan ahead.
 - A single click or tap plays a card. There is no dragging.
 - On a keyboard, the left and right arrows move between valid cards and Enter plays the selected one. The selected card is highlighted.
 - When there is no valid card, the Knock button is selected instead, and Enter knocks.
-- The player presses a Knock button to end their turn when they have no valid card. The button is disabled whenever they hold one.
+- The player presses a Knock button to end their turn when they have no valid card. The button is disabled whenever they hold one, and lights up when it is needed.
 - There is no turn timer.
 
 ### What the human can see
@@ -33,15 +34,25 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 - How many cards each bot has left
 - Whose turn it is, including while a bot is thinking
 - When a player knocks
-- Each bot's name and difficulty
+- Each bot's name and face. Difficulty is not shown, but the faces hint at it.
+
+### Status line
+
+A short line beside the player's hand says what is happening or what to do next. Screen readers announce it when it changes.
+
+- First turn, holding the 7 of Diamonds: "Play the 7 of Diamonds"
+- Any other turn with a valid card: "Play a card"
+- No valid card: "No card to play, so knock"
+- A bot's turn: "Waiting for Vector…"
 
 ### Starting a new game
 
-- The player is offered a "fast" option, which shortens the bots' thinking time (see [0001](0001-bots.md)). It is off by default.
+- The start screen introduces the three bots, with a "Deal the cards" button and a "How to play" link.
+- A "Faster bots" switch shortens the bots' thinking time (see [0001](0001-bots.md)). It is off by default.
 
 ### Learning the rules
 
-- A "How to play" button is available when starting a new game and at any point during one.
+- "How to play" is available when starting a new game, and at any point during one from the menu.
 - It opens a short, plain-English version of the rules in [0002](0002-game-rules.md), with a small picture of cards being played either side of a 7.
 - The game pauses while it is open, and carries on from the same point when it is closed.
 - It never opens by itself, so returning players aren't interrupted.
@@ -49,10 +60,10 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 
 ### End of the game
 
-- The player sees the results: who won, and the cards everyone else had left.
-- They can start a new game from there, with the same "fast" option.
+- The player sees the results: who won, and the cards everyone else had left. If a bot won, the player's own leftover cards come first.
+- They can start a new game from there, with the same "Faster bots" switch.
 
 ### Games in progress
 
 - The game is saved in the browser and resumes after a page refresh.
-- A New Game button abandons the current game, after asking for confirmation.
+- "New game" is in the menu. It abandons the current game, after asking for confirmation.
