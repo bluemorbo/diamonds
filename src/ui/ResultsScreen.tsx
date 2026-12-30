@@ -34,7 +34,7 @@ function Winner({ player, move }: LastMove): JSX.Element | null {
   if (player !== 'human') {
     return (
       <div class="winner">
-        <BotFace bot={player} />
+        <BotFace bot={player} mood="happy" />
       </div>
     );
   }
@@ -55,7 +55,7 @@ function LeftoverFace({ player }: Readonly<{ player: Player }>): JSX.Element | n
     return null;
   }
 
-  return <BotFace bot={player} />;
+  return <BotFace bot={player} mood="unhappy" />;
 }
 
 function Leftovers({ player, cards }: LeftoverHand): JSX.Element {

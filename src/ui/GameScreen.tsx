@@ -10,7 +10,8 @@ import type { LastMove, PlayingSession, ResultsSession } from '../session/sessio
 import { statusLine } from '../session/statusLine';
 import { cardName, cardTip, knockTip, moveText } from '../session/wording';
 import { BotSeat } from './BotSeat';
-import { CardFace, SuitIcon } from './CardFace';
+import { CardFace } from './CardFace';
+import { SmallLogo } from './Logo';
 import { Menu } from './Menu';
 import { SuitRow } from './SuitRow';
 import { findStartOf } from './useArrival';
@@ -114,14 +115,13 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
     <main class="game">
       <header class="game-header">
         <h1>
-          <SuitIcon suit="diamonds" />
-          Diamonds
+          <SmallLogo />
         </h1>
         <Menu sound={session.sound} animations={session.animations} dispatch={dispatch} />
       </header>
       <div class="seats" ref={seatsRef}>
         {BOTS.map((bot) => (
-          <BotSeat key={bot} bot={bot} game={game} lastMove={lastMove} hasKnocked={knocked.includes(bot)} />
+          <BotSeat key={bot} bot={bot} game={game} lastMove={lastMove} knocked={knocked} />
         ))}
       </div>
       <section class="table" aria-label="Table">

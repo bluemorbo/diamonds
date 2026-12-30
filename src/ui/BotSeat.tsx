@@ -1,7 +1,8 @@
 import type { JSX } from 'preact';
 import type { Bot } from '../engine/bots';
-import type { Game } from '../engine/game';
+import type { Game, Player } from '../engine/game';
 import { whoseTurn } from '../engine/game';
+import { moodOf } from '../session/mood';
 import type { LastMove } from '../session/session';
 import { PLAYER_NAMES } from '../session/wording';
 import { BotFace } from './BotFace';
@@ -65,9 +66,9 @@ const seatClass = (bot: Bot, isThinking: boolean, isKnocking: boolean): string =
   return `seat ${bot}`;
 };
 
-type Props = Readonly<{ bot: Bot; game: Game; lastMove: LastMove | null; hasKnocked: boolean }>;
+type Props = Readonly<{ bot: Bot; game: Game; lastMove: LastMove | null; knocked: readonly Player[] }>;
 
-export function BotSeat({ bot, game, lastMove, hasKnocked }: Props): JSX.Element {
+export function BotSeat({ bot, game, lastMove, knocked }: Props): JSX.Element {
   const isThinking = whoseTurn(game) === bot;
   const count = game.hands[bot].length;
   const name = PLAYER_NAMES[bot];
@@ -79,10 +80,10 @@ export function BotSeat({ bot, game, lastMove, hasKnocked }: Props): JSX.Element
       aria-label={name}
       title={`${name} has ${countText(count)}`}
     >
-      <BotFace bot={bot} />
+      <BotFace bot={bot} mood={moodOf(bot, game, knocked)} />
       <span class="seat-name">{name}</span>
       <CardsLeft count={count} />
-      <Badge isThinking={isThinking} hasKnocked={hasKnocked} />
+      <Badge isThinking={isThinking} hasKnocked={knocked.includes(bot)} />
     </div>
   );
 }

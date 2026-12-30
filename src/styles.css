@@ -285,8 +285,37 @@ h1 {
   filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 35%));
 }
 
+/* Logo */
+
+.logo,
+.small-logo {
+  display: block;
+  color: #fffbea;
+  filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 45%));
+}
+
+.logo {
+  height: clamp(48px, 9.3dvh, 104px);
+}
+
+.small-logo {
+  height: 23px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glint {
+    animation: glint 0.9s 0.7s ease-in-out;
+  }
+}
+
+@keyframes glint {
+  to {
+    transform: translateX(48px);
+  }
+}
+
 .title-cards {
-  --card-width: clamp(48px, 13dvh - 18px, 112px);
+  --card-width: clamp(44px, 13dvh - 26px, 112px);
   display: flex;
   padding: 4px 0 calc(var(--card-width) * 0.2);
 }
@@ -304,6 +333,139 @@ h1 {
 
 .title-cards .card:last-child {
   transform: translateY(16%) rotate(13deg);
+}
+
+/* Bot faces. BotFace.tsx places the parts for each mood, and these move them there. */
+
+.face-part {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.left-antenna {
+  transform-origin: 14px 9px;
+}
+
+.right-antenna {
+  transform-origin: 26px 9px;
+}
+
+.unhappy .left-antenna {
+  transform: rotate(-34deg);
+}
+
+.unhappy .right-antenna {
+  transform: rotate(34deg);
+}
+
+.happy .left-antenna {
+  transform: rotate(24deg);
+}
+
+.happy .right-antenna {
+  transform: rotate(-24deg);
+}
+
+.grin {
+  transform: scale(0.6, 0);
+  transform-origin: 20px 26px;
+}
+
+.happy .grin {
+  transform: none;
+}
+
+.cog-face.unhappy {
+  rotate: -7deg;
+}
+
+.vector-face.happy {
+  filter: drop-shadow(0 0 5px rgb(255 60 70 / 80%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bot-face,
+  .face-part,
+  .left-antenna,
+  .right-antenna,
+  .grin {
+    transition: 0.45s ease-in-out;
+  }
+
+  .rusty-face.unhappy {
+    animation: sag 1s;
+  }
+
+  .vector-face.unhappy {
+    animation: shake 0.5s;
+  }
+
+  .rusty-face.happy {
+    animation: hop 0.65s 4;
+  }
+
+  .cog-face.happy {
+    animation: nod 0.8s 0.4s 2;
+  }
+
+  .vector-face.happy {
+    animation: cackle 0.9s 3;
+  }
+
+  /* On the results, only the winner moves. */
+  .leftovers .bot-face {
+    animation: none;
+  }
+}
+
+@keyframes sag {
+  35% {
+    translate: 0 6%;
+    scale: 1.04 0.93;
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    translate: -5% 0;
+  }
+
+  40%,
+  80% {
+    translate: 5% 0;
+  }
+}
+
+@keyframes hop {
+  40% {
+    translate: 0 -12%;
+    rotate: -5deg;
+  }
+
+  75% {
+    translate: 0 -3%;
+    rotate: 4deg;
+  }
+}
+
+@keyframes nod {
+  50% {
+    translate: 0 6%;
+  }
+}
+
+@keyframes cackle {
+  15%,
+  45%,
+  75% {
+    translate: 0 -5%;
+  }
+
+  30%,
+  60% {
+    translate: 0 1%;
+  }
 }
 
 .opponents {
@@ -485,19 +647,6 @@ h1 {
   align-items: center;
   justify-content: space-between;
   padding: 6px max(8px, 50% - 340px) 0 max(16px, 50% - 334px);
-}
-
-.game-header h1 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 22px;
-  text-shadow: 1px 1px 3px rgb(0 0 0 / 35%);
-}
-
-.game-header .suit-icon {
-  width: 0.75em;
-  color: #ff6b61;
 }
 
 .menu-button,
@@ -1144,8 +1293,8 @@ button:enabled:active::after {
     padding: 16px 16px 0 28px;
   }
 
-  .game-header h1 {
-    font-size: 28px;
+  .small-logo {
+    height: 29px;
   }
 
   .menu {

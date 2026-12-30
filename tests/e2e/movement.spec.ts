@@ -233,3 +233,22 @@ test('nothing moves with the animations switch off', async ({ page }) => {
   expect(await movements(page)).toEqual([]);
   await expect(page.getByRole('button', { name: 'New game' })).toHaveCSS('transition-duration', '0s');
 });
+
+test("a bot's face changes smoothly when it knocks", async ({ page }) => {
+  await openGame(page);
+  await page.getByRole('button', { name: 'Deal the cards' }).click();
+
+  const vector = page.getByRole('group', { name: 'Vector' });
+  const movingParts = (): Promise<number> =>
+    vector
+      .locator('.face-part')
+      .evaluateAll((parts) => parts.filter((part) => part.getAnimations().length > 0).length);
+
+  await expect(vector.locator('.bot-face')).toHaveClass(/normal/);
+
+  await page.clock.runFor(ROUND_OF_BOTS);
+  await expect(vector.locator('.bot-face')).toHaveClass(/unhappy/);
+  expect(await movingParts()).toBeGreaterThan(0);
+
+  await expect.poll(movingParts).toBe(0);
+});

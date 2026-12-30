@@ -41,6 +41,15 @@ The finished game should look polished and feel like sitting at a real card tabl
 
 - Each bot is a face on a screen: Rusty is an old TV with a pixel smile, Cog is a plain monitor, and Vector is a dark dome with an angry red stare.
 - Their looks hint at how tough they are.
+- Their faces show their mood, and change smoothly from one to the next:
+  - Unhappy from a knock until their next turn, and when somebody else wins. Rusty is tearful, Cog tilts with a wobbly mouth, and Vector scowls.
+  - Happy when they win. Rusty bounces, Cog raises an eyebrow and smiles a little, and Vector cackles with an evil grin.
+
+### Logo
+
+- "Diamonds" in ivory art deco lettering, between fine brass lines with a cut red gem in the middle. Light crosses the gem once as the start screen opens.
+- During a game there is only room for the gem and the name.
+- The lettering is an outline taken from the Limelight font, so it looks the same everywhere and there is no font to download. Its licence, the SIL Open Font License, allows this.
 
 ### Movement
 
@@ -55,7 +64,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 
 ### Possible future updates
 
-- Small animations for the bots and other elements, such as faces that change when a bot thinks, knocks or wins.
+- More small animations, such as faces that change while a bot is thinking.
 - More surface detail on desktop, where there is more room for it.
 - A hand that scrolls sideways on phones, with bigger cards in one row, as an alternative to two rows.
 
