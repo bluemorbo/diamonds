@@ -9,11 +9,14 @@ import { thinkingTime } from './thinkingTime';
 
 export type LastMove = Readonly<{ player: Player; move: Move }>;
 
-type Settings = Readonly<{ fasterBots: boolean; sound: boolean; animations: boolean }>;
+export type Settings = Readonly<{ fasterBots: boolean; sound: boolean; animations: boolean }>;
 
 type Shared = Settings & Readonly<{ seed: Seed }>;
 
-export type StartSession = Shared & Readonly<{ screen: 'start'; dialog: 'how-to-play' | null }>;
+/** The dialogs that can be opened from any screen. */
+type InfoDialog = 'how-to-play' | 'settings';
+
+export type StartSession = Shared & Readonly<{ screen: 'start'; dialog: InfoDialog | null }>;
 
 /** A game in progress. It is paused whenever a dialog is open. */
 export type PlayingSession = Shared &
@@ -23,11 +26,11 @@ export type PlayingSession = Shared &
     lastMove: LastMove | null;
     /** Everyone whose latest move was a knock. */
     knocked: readonly Player[];
-    dialog: 'how-to-play' | 'confirm-new-game' | null;
+    dialog: InfoDialog | 'confirm-new-game' | null;
   }>;
 
 export type ResultsSession = Shared &
-  Readonly<{ screen: 'results'; game: WonGame; lastMove: LastMove; dialog: 'how-to-play' | null }>;
+  Readonly<{ screen: 'results'; game: WonGame; lastMove: LastMove; dialog: InfoDialog | null }>;
 
 /** Everything about what the player is currently seeing and doing. */
 export type Session = StartSession | PlayingSession | ResultsSession;
@@ -41,6 +44,7 @@ export type Action =
   | Readonly<{ type: 'knock' }>
   | Readonly<{ type: 'take-bot-turn'; bot: Bot }>
   | Readonly<{ type: 'open-how-to-play' }>
+  | Readonly<{ type: 'open-settings' }>
   | Readonly<{ type: 'ask-for-new-game' }>
   | Readonly<{ type: 'confirm-new-game' }>
   | Readonly<{ type: 'close-dialog' }>;
@@ -74,14 +78,6 @@ const deal = (session: Session): Update => {
     ok: true,
     value: { ...settingsOf(session), screen: 'playing', game, lastMove: null, knocked: [], dialog: null, seed },
   };
-};
-
-const setFasterBots = (session: Session, fasterBots: boolean): Update => {
-  if (session.screen === 'playing') {
-    return NOT_AVAILABLE;
-  }
-
-  return { ok: true, value: { ...session, fasterBots } };
 };
 
 const applyMove = (game: Game, { player, move }: LastMove): Result<Game, PlayError | KnockError> => {
@@ -159,7 +155,7 @@ const confirmNewGame = (session: Session): Update => {
 export const update = (session: Session, action: Action): Update => {
   switch (action.type) {
     case 'set-faster-bots':
-      return setFasterBots(session, action.fasterBots);
+      return { ok: true, value: { ...session, fasterBots: action.fasterBots } };
     case 'set-sound':
       return { ok: true, value: { ...session, sound: action.sound } };
     case 'set-animations':
@@ -174,6 +170,8 @@ export const update = (session: Session, action: Action): Update => {
       return takeBotTurn(session, action.bot);
     case 'open-how-to-play':
       return { ok: true, value: { ...session, dialog: 'how-to-play' } };
+    case 'open-settings':
+      return { ok: true, value: { ...session, dialog: 'settings' } };
     case 'ask-for-new-game':
       return askForNewGame(session);
     case 'confirm-new-game':

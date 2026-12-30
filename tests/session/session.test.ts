@@ -290,12 +290,31 @@ describe('animations', () => {
   });
 });
 
-describe('faster bots', () => {
-  test('cannot be changed during a game', () => {
-    expect(update(playingWith(), { type: 'set-faster-bots', fasterBots: true })).toEqual({
-      ok: false,
-      error: 'not-available',
-    });
+describe('settings', () => {
+  test.each([
+    ['start', newSession(1)],
+    ['game', playingWith()],
+    ['results', results],
+  ])('can be opened from the %s screen and closed again', (_, session) => {
+    const opened = act(session, { type: 'open-settings' });
+
+    expect(opened).toEqual({ ...session, dialog: 'settings' });
+    expect(act(opened, { type: 'close-dialog' })).toEqual(session);
+  });
+
+  test('pause the game', () => {
+    expect(nextBotTurn(act(botsTurn, { type: 'open-settings' }))).toBeNull();
+  });
+
+  test('can make the bots faster partway through a game', () => {
+    const faster = act(
+      botsTurn,
+      { type: 'open-settings' },
+      { type: 'set-faster-bots', fasterBots: true },
+      { type: 'close-dialog' },
+    );
+
+    expect(faster).toEqual({ ...botsTurn, fasterBots: true });
   });
 });
 

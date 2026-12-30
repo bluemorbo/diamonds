@@ -117,7 +117,7 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
         <h1>
           <SmallLogo />
         </h1>
-        <Menu sound={session.sound} animations={session.animations} dispatch={dispatch} />
+        <Menu hasGameToLeave={session.screen === 'playing'} dispatch={dispatch} />
       </header>
       <div class="seats" ref={seatsRef}>
         {BOTS.map((bot) => (

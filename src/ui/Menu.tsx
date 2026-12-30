@@ -1,14 +1,27 @@
 import type { JSX, TargetedMouseEvent } from 'preact';
 import type { Action } from '../session/session';
-import { AnimationsSwitch, SoundSwitch } from './Switches';
 import type { Dispatch } from './useSession';
 
 const MENU_ID = 'menu';
 
-type Props = Readonly<{ sound: boolean; animations: boolean; dispatch: Dispatch }>;
+type NewGameItemProps = Readonly<{ isShown: boolean; onClick: (event: TargetedMouseEvent<HTMLButtonElement>) => void }>;
+
+function NewGameItem({ isShown, onClick }: NewGameItemProps): JSX.Element | null {
+  if (!isShown) {
+    return null;
+  }
+
+  return (
+    <button type="button" onClick={onClick}>
+      New game
+    </button>
+  );
+}
+
+type Props = Readonly<{ hasGameToLeave: boolean; dispatch: Dispatch }>;
 
 /** The browser opens the menu, closes it on Escape or an outside click, and returns the focus to the button. */
-export function Menu({ sound, animations, dispatch }: Props): JSX.Element {
+export function Menu({ hasGameToLeave, dispatch }: Props): JSX.Element {
   // The menu closes first, so its button has the focus again by the time a dialog opens and takes it.
   const closeMenuThen =
     (action: Action) =>
@@ -28,11 +41,10 @@ export function Menu({ sound, animations, dispatch }: Props): JSX.Element {
         <button type="button" onClick={closeMenuThen({ type: 'open-how-to-play' })}>
           How to play
         </button>
-        <button type="button" onClick={closeMenuThen({ type: 'ask-for-new-game' })}>
-          New game
+        <button type="button" onClick={closeMenuThen({ type: 'open-settings' })}>
+          Settings
         </button>
-        <SoundSwitch isOn={sound} dispatch={dispatch} />
-        <AnimationsSwitch isOn={animations} dispatch={dispatch} />
+        <NewGameItem isShown={hasGameToLeave} onClick={closeMenuThen({ type: 'ask-for-new-game' })} />
       </div>
     </>
   );

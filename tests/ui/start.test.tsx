@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/preact';
 import { describe, expect, test } from 'vitest';
 import { newSession } from '../../src/session/session';
-import { button, show } from './testHelpers';
+import { button, openSettings, show } from './testHelpers';
 
 describe('start screen', () => {
   test('introduces the game and the bots', () => {
@@ -45,7 +45,7 @@ describe('start screen', () => {
     expect(screen.getByRole('switch', { name: 'Sound' })).toHaveProperty('checked', true);
   });
 
-  test('has a switch for animations, which is on to begin with and stays as it was left in the menu', async () => {
+  test('has a switch for animations, which is on to begin with and stays as it was left in the settings', async () => {
     const user = show(newSession(1));
     const animations = screen.getByRole('switch', { name: 'Animations' });
 
@@ -54,7 +54,9 @@ describe('start screen', () => {
     await user.click(animations);
     await user.click(button('Deal the cards'));
 
-    expect(screen.getByRole('switch', { name: 'Animations', hidden: true })).toHaveProperty('checked', false);
+    await openSettings(user);
+
+    expect(screen.getByRole('switch', { name: 'Animations' })).toHaveProperty('checked', false);
   });
 
   test('explains how to play', async () => {

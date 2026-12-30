@@ -5,6 +5,7 @@ import { CrashGuard } from './ui/CrashGuard';
 import { GameScreen } from './ui/GameScreen';
 import { HowToPlay } from './ui/HowToPlay';
 import { ResultsScreen } from './ui/ResultsScreen';
+import { SettingsDialog } from './ui/SettingsDialog';
 import { StartScreen } from './ui/StartScreen';
 import { useKnockSound } from './ui/useKnockSound';
 import type { Dispatch, Ending } from './ui/useSession';
@@ -37,6 +38,8 @@ function CurrentDialog({ session, dispatch }: Props): JSX.Element | null {
   switch (session.dialog) {
     case 'how-to-play':
       return <HowToPlay onClose={onClose} />;
+    case 'settings':
+      return <SettingsDialog settings={session} dispatch={dispatch} onClose={onClose} />;
     case 'confirm-new-game':
       return <ConfirmNewGame onClose={onClose} onConfirm={() => dispatch({ type: 'confirm-new-game' })} />;
     case null:

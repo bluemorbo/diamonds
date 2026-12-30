@@ -20,6 +20,11 @@ export const show = (session: Session): UserEvent => {
   return userEvent.setup({ advanceTimers: (delay) => vi.advanceTimersByTime(delay) });
 };
 
+/** Opens Settings from the menu. jsdom can't open the menu, so what is inside counts as hidden. */
+export const openSettings = async (user: UserEvent): Promise<void> => {
+  await user.click(screen.getByRole('button', { name: 'Settings', hidden: true }));
+};
+
 export const wait = async (milliseconds: number): Promise<void> => {
   await act(() => {
     vi.advanceTimersByTime(milliseconds);

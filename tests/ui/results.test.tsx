@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/preact';
 import { describe, expect, test } from 'vitest';
 import { clubs, diamonds, gameWith, hearts, spades } from '../engine/testHelpers';
 import { act, playingWith } from '../session/testHelpers';
-import { button, LAST_CARD_TIME, LONGEST_THINKING_TIME, saveSession, show, wait } from './testHelpers';
+import { button, LAST_CARD_TIME, LONGEST_THINKING_TIME, openSettings, saveSession, show, wait } from './testHelpers';
 
 const leftovers = (player: string): readonly (string | null)[] =>
   within(screen.getByRole('list', { name: player }))
@@ -131,7 +131,9 @@ describe('results', () => {
 
     await user.click(button('8 of Diamonds'));
     await wait(LAST_CARD_TIME);
+    await openSettings(user);
     await user.click(screen.getByRole('switch', { name: 'Faster bots' }));
+    await user.click(button('Done'));
     await user.click(button('New game'));
 
     expect(screen.getByRole('list', { name: 'Your hand' }).children).toHaveLength(13);

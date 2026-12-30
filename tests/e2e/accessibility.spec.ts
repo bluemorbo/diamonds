@@ -104,6 +104,12 @@ test.describe('contrast', () => {
 
     await page.getByRole('button', { name: 'How to play' }).click();
     await expectGoodContrast(page, ['.dialog h2', '.dialog strong', '.dialog li', '.panel-position', '.picture-ends']);
+    await page.keyboard.press('Escape');
+
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'About faster bots' }).focus();
+    await expectGoodContrast(page, ['.dialog .switch label', '.dialog .tooltip', '.dialog .main-button']);
   });
 
   test('is good during a game', async ({ page }) => {
@@ -120,7 +126,7 @@ test.describe('contrast', () => {
     await page.getByRole('button', { name: 'Deal the cards' }).click();
     await playToTheEnd(page, () => page.locator('.rail button:enabled').first().click());
 
-    await expectGoodContrast(page, ['h1', 'main > p', '.leftovers h2', '.switch label', '.main-button']);
+    await expectGoodContrast(page, ['h1', 'main > p', '.leftovers h2', '.main-button']);
   });
 });
 

@@ -1,8 +1,9 @@
 import { screen, within } from '@testing-library/preact';
 import { describe, expect, test } from 'vitest';
+import { newSession } from '../../src/session/session';
 import { diamonds, gameWith, spades } from '../engine/testHelpers';
-import { playingWith } from '../session/testHelpers';
-import { button, LONGEST_THINKING_TIME, show, wait } from './testHelpers';
+import { act, playingWith } from '../session/testHelpers';
+import { button, LONGEST_THINKING_TIME, openSettings, show, wait } from './testHelpers';
 
 const botsTurn = playingWith({ game: gameWith({ hands: { rusty: [diamonds(8), spades(9)] }, turn: 'rusty' }) });
 
@@ -127,5 +128,49 @@ describe('new game', () => {
     await user.click(button('Leave this game'));
 
     expect(button('Deal the cards')).toBeDefined();
+  });
+});
+
+describe('the menu', () => {
+  const lastCard = { type: 'play-card', card: diamonds(8) } as const;
+
+  test.each([
+    ['start', newSession(1), false],
+    ['game', botsTurn, true],
+    ['results', act(playingWith({ game: gameWith({ hands: { human: [diamonds(8)] } }) }), lastCard), false],
+  ])('is on the %s screen, and only offers a new game when there is one to leave', (_, session, hasNewGame) => {
+    show(session);
+
+    const menu = document.getElementById(button('Menu').getAttribute('popovertarget') ?? '');
+    const items = Array.from(menu?.querySelectorAll('button') ?? []).map(({ textContent }) => textContent);
+
+    expect(items.slice(0, 2)).toEqual(['How to play', 'Settings']);
+    expect(items.includes('New game')).toBe(hasNewGame);
+  });
+});
+
+describe('settings', () => {
+  test('pause the game, and the bots carry on once they are closed', async () => {
+    const user = show(botsTurn);
+    await openSettings(user);
+    await wait(LONGEST_THINKING_TIME);
+    expect(screen.getByRole('status').textContent).toBe('Waiting for Rusty…');
+
+    await user.click(button('Done'));
+    await wait(LONGEST_THINKING_TIME);
+    expect(screen.getByRole('status').textContent).not.toBe('Waiting for Rusty…');
+  });
+
+  test('has a switch for each setting', async () => {
+    const user = show(botsTurn);
+    await openSettings(user);
+
+    const switches = within(screen.getByRole('dialog', { name: 'Settings' })).getAllByRole('switch');
+
+    expect(switches.map((element) => element.closest('.switch')?.querySelector('label')?.textContent)).toEqual([
+      'Faster bots',
+      'Sound',
+      'Animations',
+    ]);
   });
 });

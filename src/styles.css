@@ -296,10 +296,12 @@ h1 {
 
 .logo {
   height: clamp(48px, 9.3dvh, 104px);
+  /* Leaves room for the menu button beside it on narrow phones. */
+  max-width: calc(100vw - 104px);
 }
 
 .small-logo {
-  height: 23px;
+  height: 26px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -521,6 +523,17 @@ h1 {
   }
 }
 
+/* There is no panel to fill the bottom of the screen, so everything sits together in the middle. */
+.results {
+  justify-content: center;
+  gap: min(24px, 2.4dvh);
+  padding-bottom: min(40px, 3dvh);
+}
+
+.results > .main-button {
+  width: min(100% - 32px, 460px);
+}
+
 .leftovers-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -667,6 +680,13 @@ h1 {
   stroke-linecap: round;
 }
 
+/* The menu on the screens that have no header, in the same place as during a game. */
+.corner {
+  position: absolute;
+  top: 6px;
+  right: max(8px, 50% - 340px);
+}
+
 .menu {
   position: fixed;
   inset: 54px max(8px, 50% - 340px) auto auto;
@@ -689,14 +709,6 @@ h1 {
   background: none;
   font-weight: 600;
   text-align: left;
-}
-
-.menu .switch {
-  padding: 0 8px 0 20px;
-}
-
-.menu .switch input:not(:checked) {
-  background-color: transparent;
 }
 
 .menu button:hover {
@@ -840,7 +852,11 @@ h1 {
 .suit-row {
   --row-height: min(108px, (100cqh - 24px) / 4);
   --card-width: min((var(--row-height) - 10px) / var(--card-ratio), 16cqw);
+  /* How much of each card the next one covers, at the least. Rows are never so wide that their cards spread out. */
+  --overlap: 0.25;
   flex: none;
+  align-self: center;
+  width: min(100%, 12px + var(--card-width) * (1 + 12 * (1 - var(--overlap))));
   height: var(--row-height);
   position: relative;
   padding: 0 6px;
@@ -1124,11 +1140,17 @@ button:enabled:active {
   transform: translateY(0);
 }
 
-/* Keeps the area that can be clicked the same size, so a press near the edge isn't lost as the button shrinks. */
+/* Keeps the area that can be clicked the same size, so a press near the edge isn't lost as the button shrinks. Any
+   bigger, and buttons near the edge of the screen or the menu would make a scrollbar appear. */
 button:enabled:active::after {
   position: absolute;
-  inset: -14px;
+  inset: calc(-3% - 1px);
   content: '';
+}
+
+/* Cards in the hand also move down when pressed, so they need more. */
+.hand button:enabled:active::after {
+  inset: -14px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1199,6 +1221,24 @@ button:enabled:active::after {
   position: absolute;
   top: 12px;
   right: 12px;
+}
+
+.settings {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.dialog .switch input:not(:checked) {
+  background-color: #d9d3c3;
+}
+
+.dialog .tooltip {
+  /* Below the switch, so that it doesn't cover the title. */
+  top: calc(100% + 4px);
+  bottom: auto;
+  background: #22331f;
+  color: #fff;
 }
 
 /* Every panel of How to play is as tall as the longest one, so the buttons stay still. */
@@ -1277,7 +1317,203 @@ button:enabled:active::after {
   grid-column: 3;
 }
 
-/* Desktop: the bots sit around the table, and the hand is in one row. */
+/* Wide enough for the whole hand in one row, such as a tablet or an unfolded phone. */
+@media (min-width: 560px) {
+  .rail {
+    /* At these widths, more than half of each card shows even in a full hand, so there is plenty to tap. */
+    --card-width: min(11vw, 92px, 13dvh);
+  }
+
+  .hand {
+    display: flex;
+    justify-content: center;
+    height: auto;
+    min-height: calc(var(--card-width) * var(--card-ratio));
+    padding-right: calc(var(--card-width) * 0.25);
+  }
+
+  .hand li {
+    flex: 0 1 calc(var(--card-width) * 0.8);
+    min-width: 0;
+  }
+}
+
+/* Too short to stack everything, such as a phone on its side, or some foldables. The bots sit beside the table instead of above it. */
+@media (min-width: 560px) and (max-height: 599px), (min-width: 700px) and (max-width: 959px) and (max-height: 699px) {
+  .game {
+    grid-template:
+      'logo table menu' auto
+      'seats table menu' minmax(0, 1fr)
+      'rail rail rail' auto / minmax(124px, 18vw) minmax(0, 1fr) minmax(44px, 11vw);
+    gap: 6px 24px;
+    min-height: 300px;
+    padding-top: 8px;
+  }
+
+  .game-header {
+    display: contents;
+  }
+
+  .game-header h1 {
+    grid-area: logo;
+    padding: 4px 0 2px 12px;
+  }
+
+  .small-logo {
+    height: 19px;
+  }
+
+  .menu-button {
+    grid-area: menu;
+    justify-self: end;
+    margin-right: 8px;
+  }
+
+  .corner {
+    top: 8px;
+    right: 8px;
+  }
+
+  .menu {
+    inset: 54px 8px auto auto;
+  }
+
+  .seats {
+    grid-area: seats;
+    grid-template-columns: none;
+    align-content: space-evenly;
+    gap: 12px;
+    padding: 0 0 8px 10px;
+  }
+
+  .seat {
+    height: min(52px, 13dvh);
+  }
+
+  .table {
+    grid-area: table;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .suit-row {
+    --row-height: min(108px, (100cqh - 18px) / 4);
+    --card-width: min((var(--row-height) - 6px) / var(--card-ratio), 16cqw);
+    --overlap: 0.45;
+  }
+
+  .rail {
+    --card-width: min(10vw - 15px, 74px, 16dvh);
+    grid-area: rail;
+    grid-template: 'status hand knock' auto / minmax(76px, 14vw) minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 16px 12px 10px;
+  }
+
+  .status {
+    font-size: 15px;
+  }
+
+  .knock-button {
+    padding: 0 14px;
+  }
+
+  .panel-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: center;
+    justify-content: center;
+    justify-items: center;
+    gap: min(16px, 3dvh) 16px;
+    max-width: 1000px;
+    margin: auto;
+    padding: 8px 16px;
+  }
+
+  /* Keeps the panel clear of the menu button. On the results, the leftover cards are never tall enough to reach it. */
+  .panel-screen:not(.results) {
+    padding-right: 60px;
+  }
+
+  .panel-screen > * {
+    grid-column: 1;
+  }
+
+  .panel-screen > p {
+    padding: 0;
+  }
+
+  .opponents {
+    margin-top: min(20px, 3dvh);
+  }
+
+  .panel {
+    width: 100%;
+    padding: 8px 18px;
+    border: 4px solid #c79a4b;
+    border-radius: 18px;
+    gap: 4px;
+  }
+
+  /* On the start screen the panel is on the right. On the results, the leftover cards are, as they need more room. */
+  .opponents + .panel {
+    grid-area: 1 / 2 / span 4;
+    align-self: center;
+  }
+
+  .results > .main-button {
+    width: 100%;
+  }
+
+  .leftovers-list {
+    grid-area: 1 / 2 / span 4;
+    align-self: center;
+    width: 100%;
+  }
+
+  .title {
+    font-size: 32px;
+  }
+
+  .dialog {
+    width: min(100% - 24px, 720px);
+    max-height: calc(100dvh - 16px);
+    padding: 14px 20px;
+  }
+
+  .dialog h2 {
+    margin-bottom: 10px;
+  }
+
+  .close-button {
+    top: 6px;
+  }
+
+  .panel-content {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: 20px;
+    min-height: 176px;
+  }
+
+  .picture {
+    --card-width: min(56px, 7.4vw);
+    font-size: clamp(12px, 2vw, 14px);
+  }
+
+  .panel-content ul {
+    margin: 0;
+  }
+
+  .panel-content li {
+    margin-bottom: 8px;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+}
+
+/* Desktop: the bots sit around the table. */
 
 @media (min-width: 960px) and (min-height: 600px) {
   /* The table takes its full height of 456px if there is room. The top and the rail share the rest equally, which puts
@@ -1294,7 +1530,11 @@ button:enabled:active::after {
   }
 
   .small-logo {
-    height: 29px;
+    height: 34px;
+  }
+
+  .corner {
+    inset: 16px 16px auto auto;
   }
 
   .menu {
@@ -1376,20 +1616,8 @@ button:enabled:active::after {
     padding: 28px 30px 24px;
   }
 
-  .hand {
-    display: flex;
-    justify-content: center;
-    height: auto;
-    min-height: calc(var(--card-width) * var(--card-ratio));
-    padding-right: calc(var(--card-width) * 0.25);
-  }
-
   .hand button:focus-visible {
     transform: translateY(-18px);
   }
 
-  .hand li {
-    flex: 0 1 calc(var(--card-width) * 0.8);
-    min-width: 0;
-  }
 }

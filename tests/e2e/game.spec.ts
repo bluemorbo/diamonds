@@ -16,6 +16,8 @@ test('a whole game can be played by clicking or tapping', async ({ page }) => {
 test('a whole game can be played with only a keyboard', async ({ page, browserName }) => {
   await openGame(page);
   await page.keyboard.press(nextButtonKey(browserName));
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
+  await page.keyboard.press(nextButtonKey(browserName));
   await expect(page.getByRole('button', { name: 'About faster bots' })).toBeFocused();
   await expect(page.getByRole('tooltip')).toBeVisible();
   await page.keyboard.press(nextButtonKey(browserName));
@@ -69,6 +71,7 @@ test('a game carries on after the page is refreshed', async ({ page }) => {
   expect(await visibleState()).toBe(before);
 
   await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByRole('switch', { name: 'Sound' })).not.toBeChecked();
 });
 

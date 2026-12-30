@@ -12,6 +12,7 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 ### Devices and hosting
 
 - The game works on mobile as well as desktop. The layout is designed for phones first.
+- It fits without scrolling on phones either way up, foldable phones, tablets and short desktop windows. The sizes we test are in `tests/e2e/layout.spec.ts`. Smaller screens, such as the cover of a flip phone, may need to scroll.
 - It is hosted as a static website, so people can play it anywhere. There is no game server.
 
 ### Seating
@@ -27,7 +28,7 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 - When there is no valid card, the Knock button is selected instead, and Enter knocks.
 - The player presses a Knock button to end their turn when they have no valid card. The button is disabled whenever they hold one, and lights up when it is needed.
 - There is no turn timer.
-- The hand is grouped by suit, each from Ace to King. Red and black suits alternate, so Hearts and Diamonds are easy to tell apart. When a suit runs out, the groups are rearranged if needed to keep them alternating.
+- The hand is grouped by suit, each from Ace to King. The suits are always in the same order as the table: Spades, Hearts, Clubs, then Diamonds. This alternates black and red, so Hearts and Diamonds are easy to tell apart. When a suit runs out the others stay where they are, even if two of the same colour end up side by side, because cards switching places is confusing.
 
 ### What the human can see
 
@@ -52,12 +53,17 @@ A short line beside the player's hand says what is happening or what to do next.
 
 - The start screen introduces the three bots, with a "Deal the cards" button and a "How to play" link.
 - A "Faster bots" switch shortens the bots' thinking time (see [0001](0001-bots.md)). It is off by default. An "i" beside it explains what it does, on hover, tap or keyboard focus.
-- A "Sound" switch turns the sound off. It is on by default, and is also in the menu during a game.
-- An "Animations" switch turns off all movement. It is on by default, and is also in the menu during a game.
+- A "Sound" switch turns the sound off. It is on by default.
+- An "Animations" switch turns off all movement. It is on by default.
+
+### Menu and settings
+
+- The menu button is in the top right corner of every screen. It offers "How to play" and "Settings", and "New game" while there is a game to leave.
+- "Settings" has the same three switches as the start screen. The game pauses while it is open, and changes take effect straight away, so the bots can be made faster partway through a game.
 
 ### Learning the rules
 
-- "How to play" is available when starting a new game, and at any point during one from the menu.
+- "How to play" is available on the start screen, and at any time from the menu.
 - It opens a short, plain-English version of the rules in [0002](0002-game-rules.md). They are split over three panels, each with a small picture, so they are comfortable to read on a phone: how to start and build, when to play or knock, and how to win.
 - The game pauses while it is open, and carries on from the same point when it is closed.
 - It never opens by itself, so returning players aren't interrupted.
@@ -67,7 +73,7 @@ A short line beside the player's hand says what is happening or what to do next.
 
 - The table stays on the screen for a second after the last card is played, so that everyone sees it land. The game is already saved as finished.
 - Then the player sees the results: who won, and the cards everyone else had left. If a bot won, the player's own leftover cards come first.
-- They can start a new game from there, with the same "Faster bots" switch.
+- A "New game" button deals again straight away, with the same settings.
 - Confetti falls if the player won. It doesn't fall again if the page is refreshed.
 
 ### Games in progress

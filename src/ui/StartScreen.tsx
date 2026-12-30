@@ -6,6 +6,7 @@ import { PLAYER_NAMES } from '../session/wording';
 import { BotFace } from './BotFace';
 import { CardFace } from './CardFace';
 import { Logo } from './Logo';
+import { Menu } from './Menu';
 import { AnimationsSwitch, FasterBotsSwitch, SoundSwitch } from './Switches';
 import type { Dispatch } from './useSession';
 
@@ -16,6 +17,9 @@ type Props = Readonly<{ session: StartSession; dispatch: Dispatch }>;
 export function StartScreen({ session, dispatch }: Props): JSX.Element {
   return (
     <main class="panel-screen">
+      <div class="corner">
+        <Menu hasGameToLeave={false} dispatch={dispatch} />
+      </div>
       <h1>
         <Logo />
       </h1>

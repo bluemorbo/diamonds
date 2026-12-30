@@ -21,10 +21,11 @@ The finished game should look polished and feel like sitting at a real card tabl
 
 ### Layout
 
-- Each suit is a row, from Ace to King. The rows are Spades, Hearts, Clubs, then Diamonds, so black and red alternate. The cards sit in a shallow recessed "well" in the felt, below the surface, so their shadows never spill over its edge.
+- Each suit is a row, from Ace to King. The rows are Spades, Hearts, Clubs, then Diamonds, so black and red alternate. The cards sit in a shallow recessed "well" in the felt, below the surface, so their shadows never spill over its edge. The cards in a row always overlap, so rows are only as wide as they need to be.
 - The bots are in a strip along the top on phones, and seated around the table on desktop: Rusty left, Cog top, Vector right.
-- The player's hand is in two rows on phones and one row on desktop, on a wooden rail. The rail has no title, only the status line described in [0003](0003-table-and-session.md).
-- "How to play" and "New game" are behind a menu button, because they are rarely needed once someone knows the game.
+- On a screen too short to stack everything, such as a phone on its side, the bots are in a column on the left of the table instead. The start and results screens are in two columns.
+- The player's hand is in two rows on phones and one row on anything wider, on a wooden rail. The rail has no title, only the status line described in [0003](0003-table-and-session.md).
+- "How to play", "Settings" and "New game" are behind a menu button, because they are rarely needed once someone knows the game.
 - On desktop, the table is in the middle of the screen when there is room, with Cog halfway between it and the top. Nothing needs scrolling.
 - On desktop, the start, how to play and results screens use the same content as on phones, in the middle of the table.
 
@@ -48,7 +49,8 @@ The finished game should look polished and feel like sitting at a real card tabl
 ### Logo
 
 - "Diamonds" in ivory art deco lettering, between fine brass lines with a cut red gem in the middle. Light crosses the gem once as the start screen opens.
-- During a game there is only room for the gem and the name.
+- During a game there is only room for the name, with the gem as the dot of its "i". The gem alone is the icon for browser tabs and home screens.
+- Links to the game show `public/share.jpg`: the logo, the fan of cards and the bots.
 - The lettering is an outline taken from the Limelight font, so it looks the same everywhere and there is no font to download. Its licence, the SIL Open Font License, allows this.
 
 ### Movement

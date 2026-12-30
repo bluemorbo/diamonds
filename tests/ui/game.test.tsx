@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import type { Session } from '../../src/session/session';
 import { clubs, diamonds, gameWith, hearts, run, spades, tableWith } from '../engine/testHelpers';
 import { playingWith } from '../session/testHelpers';
-import { button, LONGEST_THINKING_TIME, playKnock, show, wait } from './testHelpers';
+import { button, LONGEST_THINKING_TIME, openSettings, playKnock, show, wait } from './testHelpers';
 
 const status = (): string | null => screen.getByRole('status').textContent;
 
@@ -12,8 +12,7 @@ const handNames = (): readonly (string | null)[] =>
     .getAllByRole('button')
     .map((card) => card.getAttribute('aria-label'));
 
-/** jsdom can't open the menu, so what is inside counts as hidden. */
-const soundSwitch = (): HTMLElement => screen.getByRole('switch', { name: 'Sound', hidden: true });
+const soundSwitch = (): HTMLElement => screen.getByRole('switch', { name: 'Sound' });
 
 const seat = (name: string): HTMLElement => screen.getByRole('group', { name });
 
@@ -272,13 +271,16 @@ describe('the knocking sound', () => {
     expect(playKnock).toHaveBeenCalledTimes(1);
   });
 
-  test('can be turned off in the menu, and turning it back on does not repeat old knocks', async () => {
+  test('can be turned off in the settings, and turning it back on does not repeat old knocks', async () => {
     const user = show(stuck);
 
+    await openSettings(user);
     await user.click(soundSwitch());
+    await user.click(button('Done'));
     await user.click(button('Knock'));
     expect(playKnock).not.toHaveBeenCalled();
 
+    await openSettings(user);
     await user.click(soundSwitch());
     expect(playKnock).not.toHaveBeenCalled();
   });

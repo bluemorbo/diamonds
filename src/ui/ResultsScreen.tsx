@@ -8,7 +8,7 @@ import { BotFace } from './BotFace';
 import { CardFace } from './CardFace';
 import { Confetti } from './Confetti';
 import { focusOnArrival } from './focusOnArrival';
-import { FasterBotsSwitch } from './Switches';
+import { Menu } from './Menu';
 import type { Dispatch } from './useSession';
 
 const heading = (winner: Player): string => {
@@ -89,10 +89,13 @@ function Celebration({ isCelebrating }: Readonly<{ isCelebrating: boolean }>): J
 type Props = Readonly<{ session: ResultsSession; hasJustFinished: boolean; dispatch: Dispatch }>;
 
 export function ResultsScreen({ session, hasJustFinished, dispatch }: Props): JSX.Element {
-  const { game, lastMove, fasterBots, animations } = session;
+  const { game, lastMove, animations } = session;
 
   return (
-    <main class="panel-screen">
+    <main class="panel-screen results">
+      <div class="corner">
+        <Menu hasGameToLeave={false} dispatch={dispatch} />
+      </div>
       <Celebration isCelebrating={hasJustFinished && animations && game.winner === 'human'} />
       <Winner player={lastMove.player} move={lastMove.move} />
       <h1 class="title" tabIndex={-1} ref={focusOnArrival}>
@@ -104,12 +107,9 @@ export function ResultsScreen({ session, hasJustFinished, dispatch }: Props): JS
           <Leftovers key={player} player={player} cards={cards} />
         ))}
       </div>
-      <div class="panel">
-        <FasterBotsSwitch isOn={fasterBots} dispatch={dispatch} />
-        <button type="button" class="main-button" onClick={() => dispatch({ type: 'deal' })}>
-          New game
-        </button>
-      </div>
+      <button type="button" class="main-button" onClick={() => dispatch({ type: 'deal' })}>
+        New game
+      </button>
     </main>
   );
 }
