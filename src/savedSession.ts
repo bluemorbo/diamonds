@@ -1,5 +1,5 @@
-import { readSave, writeSave } from './session/save';
-import type { Session } from './session/session';
+import { readSave, readSettings, writeSave } from './session/save';
+import type { Session, Settings } from './session/session';
 
 const KEY = 'diamonds';
 
@@ -25,6 +25,16 @@ export const loadSession = (): Session | null => {
   } catch (error) {
     console.warn("Saved games can't be read", error);
     return null;
+  }
+};
+
+/** The settings from the player's last visit. These can be kept even when the rest of the session can't. */
+export const loadSettings = (): Partial<Settings> => {
+  try {
+    return readSettings(localStorage.getItem(KEY) ?? '');
+  } catch (error) {
+    console.warn("Saved settings can't be read", error);
+    return {};
   }
 };
 

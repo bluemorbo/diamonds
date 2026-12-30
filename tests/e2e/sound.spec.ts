@@ -15,12 +15,14 @@ const LISTEN = `
 
   const start = OscillatorNode.prototype.start;
   OscillatorNode.prototype.start = function (time) {
-    window.soundsStarted.push(this.context.state);
+    window.soundsStarted.push({ state: this.context.state, time });
     return start.call(this, time);
   };
 `;
 
-const soundsStarted = (page: Page): Promise<unknown> => page.evaluate('window.soundsStarted');
+type SoundStarted = Readonly<{ state: string; time: number }>;
+
+const soundsStarted = (page: Page): Promise<readonly SoundStarted[]> => page.evaluate('window.soundsStarted');
 
 /** Deals a game in which Vector knocks in the first round. */
 const dealWithAKnock = async (page: Page): Promise<void> => {
@@ -35,7 +37,11 @@ test('a knock is two raps that the browser really plays', async ({ page }) => {
   await openGame(page);
   await dealWithAKnock(page);
 
-  expect(await soundsStarted(page)).toEqual(['running', 'running']);
+  const [first, second, ...others] = await soundsStarted(page);
+
+  expect(others).toEqual([]);
+  expect([first?.state, second?.state]).toEqual(['running', 'running']);
+  expect((second?.time ?? 0) - (first?.time ?? 0)).toBeCloseTo(0.16);
 });
 
 test('a knock is silent with sound turned off', async ({ page }) => {
@@ -45,4 +51,14 @@ test('a knock is silent with sound turned off', async ({ page }) => {
   await dealWithAKnock(page);
 
   expect(await soundsStarted(page)).toEqual([]);
+});
+
+test('the game still works in a browser that has no sound', async ({ page }) => {
+  await page.addInitScript({ content: 'delete window.AudioContext;' });
+  await openGame(page);
+  await page.getByRole('button', { name: 'Deal the cards' }).click();
+  await page.clock.runFor(ROUND_OF_BOTS);
+
+  await expect(page.getByRole('group', { name: 'Vector' }).getByText('Knocked')).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Your turn');
 });

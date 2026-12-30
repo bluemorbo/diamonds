@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import type { Session } from './session/session';
 import { ConfirmNewGame } from './ui/ConfirmNewGame';
 import { CrashGuard } from './ui/CrashGuard';
@@ -48,7 +49,7 @@ function CurrentDialog({ session, dispatch }: Props): JSX.Element | null {
 }
 
 /** The styles turn off all movement inside "still". */
-const gameClass = (animations: boolean): string => {
+const movementClass = (animations: boolean): string => {
   if (animations) {
     return '';
   }
@@ -56,19 +57,35 @@ const gameClass = (animations: boolean): string => {
   return 'still';
 };
 
+/** The styles draw pictures on the Jacks, Queens and Kings inside "illustrated". */
+const artClass = (hasCourtArt: boolean): string => {
+  if (hasCourtArt) {
+    return 'illustrated';
+  }
+
+  return '';
+};
+
 type GameProps = Readonly<{
   initialSession: Session;
   playKnock: () => void;
   saveSession: (session: Session) => void;
+  whenCourtArtIsReady: (show: () => void) => void;
 }>;
 
-function Game({ initialSession, playKnock, saveSession }: GameProps): JSX.Element {
+function Game({ initialSession, playKnock, saveSession, whenCourtArtIsReady }: GameProps): JSX.Element {
   const { session, ending, dispatch } = useSession(initialSession, saveSession);
+
+  const [hasCourtArt, setHasCourtArt] = useState(false);
 
   useKnockSound(session, playKnock);
 
+  useEffect(() => {
+    whenCourtArtIsReady(() => setHasCourtArt(true));
+  }, [whenCourtArtIsReady]);
+
   return (
-    <div class={gameClass(session.animations)}>
+    <div class={`${movementClass(session.animations)} ${artClass(hasCourtArt)}`}>
       <CurrentScreen session={session} ending={ending} dispatch={dispatch} />
       <CurrentDialog session={session} dispatch={dispatch} />
     </div>

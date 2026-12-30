@@ -14,18 +14,11 @@ export type Move = Readonly<{ type: 'play'; card: Card }> | Readonly<{ type: 'kn
 export type BotView = Readonly<{
   hand: readonly Card[];
   table: Table;
-  cardCounts: Readonly<Record<Player, number>>;
 }>;
 
 export const viewFor = ({ hands, table }: Game, player: Player): BotView => ({
   hand: hands[player],
   table,
-  cardCounts: {
-    human: hands.human.length,
-    rusty: hands.rusty.length,
-    cog: hands.cog.length,
-    vector: hands.vector.length,
-  },
 });
 
 type Score = (hand: readonly Card[], card: Card) => number;

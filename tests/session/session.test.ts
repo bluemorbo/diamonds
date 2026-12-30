@@ -383,3 +383,7 @@ describe('whole games', () => {
     expect({ ...second, seed: 0 }).not.toEqual({ ...first, seed: 0 });
   });
 });
+
+test('a new session can start with settings kept from before', () => {
+  expect(newSession(1, { sound: false })).toEqual({ ...newSession(1), sound: false });
+});

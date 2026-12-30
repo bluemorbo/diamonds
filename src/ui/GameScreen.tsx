@@ -195,7 +195,8 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
       <section class={railClass(session)} aria-label="Your turn" ref={railRef}>
         <MoveAnnouncement lastMove={lastMove} />
         <p class="status" role="status">
-          {statusLine(game, { hints, mistake })}
+          {/* Screen readers only speak when something is added, so each mistake adds its words again. */}
+          <span key={mistake?.attempt}>{statusLine(game, { hints, mistake })}</span>
         </p>
         <Hand game={game} hints={hints} mistake={mistake} playCard={playCard} />
         <KnockButton game={game} hints={hints} mistake={mistake} onClick={() => dispatch({ type: 'knock' })} />

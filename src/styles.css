@@ -86,6 +86,8 @@ h1 {
     1px 2px 3px rgb(0 0 0 / 38%);
   color: #17191c;
   font: 700 calc(var(--card-width) * 0.32) / 1 var(--serif);
+  /* Stops high contrast mode in Windows from replacing the paper and ink, which are easy to read already. */
+  forced-color-adjust: none;
 }
 
 .hearts,
@@ -652,7 +654,7 @@ h1 {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 10px;
   height: 100dvh;
-  min-height: 560px;
+  min-height: 540px;
 }
 
 .game-header {
@@ -855,6 +857,32 @@ h1 {
 @keyframes pop {
   50% {
     scale: 1.35;
+  }
+}
+
+/* Small phones held upright, such as an iPhone SE. Everything else tightens up, to leave the table enough room to read. */
+@media (max-width: 559px) and (max-height: 639px) {
+  .game {
+    gap: 7px;
+  }
+
+  .seat {
+    height: 42px;
+  }
+
+  .game .table {
+    gap: 5px;
+  }
+
+  .game .suit-row {
+    --row-height: min(108px, (100cqh - 15px) / 4);
+    --card-width: min((var(--row-height) - 5px) / var(--card-ratio), 16cqw);
+  }
+
+  .game .rail {
+    row-gap: 10px;
+    padding-top: 8px;
+    padding-bottom: 10px;
   }
 }
 
@@ -1428,9 +1456,12 @@ button:enabled:active::after {
   .rail {
     --card-width: min(10vw - 15px, 74px, 16dvh);
     grid-area: rail;
-    grid-template: 'status hand knock' auto / minmax(76px, 14vw) minmax(0, 1fr) auto;
-    gap: 12px;
-    padding: 16px 12px 10px;
+    /* The status line is above the hand rather than beside it, so that more of each card shows and is easier to tap. */
+    grid-template:
+      'status status' auto
+      'hand knock' auto / minmax(0, 1fr) auto;
+    gap: 14px 12px;
+    padding: 5px 12px 10px;
   }
 
   .status {
@@ -1648,4 +1679,70 @@ button:enabled:active::after {
     transform: translateY(-18px);
   }
 
+  /* Illustrated cards. The pictures are see-through, so they darken with the paper. App.tsx adds "illustrated" once
+     they have all arrived. Until then, and wherever cards are too small for them, these look like the other cards. */
+
+  .illustrated .jack.spades {
+    --picture: url('./courts/jack-spades.svg');
+  }
+
+  .illustrated .jack.hearts {
+    --picture: url('./courts/jack-hearts.svg');
+  }
+
+  .illustrated .jack.clubs {
+    --picture: url('./courts/jack-clubs.svg');
+  }
+
+  .illustrated .jack.diamonds {
+    --picture: url('./courts/jack-diamonds.svg');
+  }
+
+  .illustrated .queen.spades {
+    --picture: url('./courts/queen-spades.svg');
+  }
+
+  .illustrated .queen.hearts {
+    --picture: url('./courts/queen-hearts.svg');
+  }
+
+  .illustrated .queen.clubs {
+    --picture: url('./courts/queen-clubs.svg');
+  }
+
+  .illustrated .queen.diamonds {
+    --picture: url('./courts/queen-diamonds.svg');
+  }
+
+  .illustrated .king.spades {
+    --picture: url('./courts/king-spades.svg');
+  }
+
+  .illustrated .king.hearts {
+    --picture: url('./courts/king-hearts.svg');
+  }
+
+  .illustrated .king.clubs {
+    --picture: url('./courts/king-clubs.svg');
+  }
+
+  .illustrated .king.diamonds {
+    --picture: url('./courts/king-diamonds.svg');
+  }
+
+  .illustrated :is(.winner, .table, .hand) :is(.jack, .queen, .king)::before {
+    position: absolute;
+    top: 5.5%;
+    right: 4.5%;
+    width: 81%;
+    aspect-ratio: 167 / 263;
+    background: var(--picture) center / contain no-repeat;
+    /* Cuts out the corner, to leave room for the letter and suit. */
+    clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%, 0 47%, 26% 47%);
+    content: '';
+  }
+
+  .illustrated :is(.winner, .table, .hand) :is(.jack, .queen, .king) .card-symbol {
+    display: none;
+  }
 }

@@ -7,6 +7,8 @@ import { button, openSettings, show } from './testHelpers';
 
 const status = (): string | null => screen.getByRole('status').textContent;
 
+const announcement = (): Element | null => screen.getByRole('status').firstElementChild;
+
 const handButtons = (): readonly HTMLElement[] =>
   within(screen.getByRole('list', { name: 'Your hand' })).getAllByRole('button');
 
@@ -58,6 +60,19 @@ describe('with hints off', () => {
     expect(handButtons()).toHaveLength(2);
   });
 
+  test('the same mistake is announced every time it is made', async () => {
+    const user = show(canPlay);
+
+    await user.click(button('2 of Spades'));
+    const first = announcement();
+    await user.click(button('2 of Spades'));
+
+    // Screen readers only speak when something is added, so the same words have to be put there again.
+    expect(status()).toBe("That card doesn't fit yet");
+    expect(first).not.toBeNull();
+    expect(announcement()).not.toBe(first);
+  });
+
   test('a knock is refused when there is a card to play', async () => {
     const user = show(canPlay);
 
@@ -97,4 +112,13 @@ describe('with hints off', () => {
     expect(button('2 of Spades')).toHaveProperty('disabled', true);
     expect(button('8 of Diamonds')).toHaveProperty('disabled', false);
   });
+});
+
+test('with hints on, the choices are only marked on the human\'s turn', async () => {
+  const user = show(playingWith());
+  expect(document.querySelector('.hinting')).not.toBeNull();
+
+  await user.click(button('8 of Diamonds'));
+
+  expect(document.querySelector('.hinting')).toBeNull();
 });

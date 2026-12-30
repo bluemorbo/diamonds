@@ -62,13 +62,14 @@ type Update = Result<Session, ActionError>;
 
 const NOT_AVAILABLE: Update = { ok: false, error: 'not-available' };
 
-export const newSession = (seed: Seed): StartSession => ({
+const DEFAULT_SETTINGS: Settings = { hints: false, fasterBots: false, sound: true, animations: true };
+
+/** The start screen, with any settings the player has already chosen. */
+export const newSession = (seed: Seed, chosenSettings: Partial<Settings> = {}): StartSession => ({
+  ...DEFAULT_SETTINGS,
+  ...chosenSettings,
   screen: 'start',
   dialog: null,
-  hints: false,
-  fasterBots: false,
-  sound: true,
-  animations: true,
   seed,
 });
 

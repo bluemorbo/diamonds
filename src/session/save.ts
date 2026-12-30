@@ -3,9 +3,9 @@ import type { Card } from '../engine/cards';
 import type { Hands, Player, Table } from '../engine/game';
 import { OPENING_CARD, PLAYERS } from '../engine/game';
 import type { Result } from '../engine/result';
-import type { Session } from './session';
+import type { Session, Settings } from './session';
 
-/** Increase this whenever a change to the game means older saves no longer make sense. */
+/** Increase this whenever a change to the game means older saves no longer make sense. The settings are still kept. */
 const SAVE_VERSION = 3;
 
 export type SaveError = 'damaged' | 'outdated';
@@ -182,4 +182,31 @@ export const readSave = (text: string): Result<Session, SaveError> => {
   }
 
   return { ok: true, value: session };
+};
+
+/** A setting on its own, or nothing if it isn't simply on or off. */
+const keepSetting = (name: keyof Settings, value: unknown): Partial<Settings> => {
+  if (typeof value !== 'boolean') {
+    return {};
+  }
+
+  return { [name]: value };
+};
+
+/** Whichever settings a save still has. They can be kept even when its game is damaged or outdated. */
+export const readSettings = (text: string): Partial<Settings> => {
+  const save = parseJson(text);
+
+  if (!save.ok || !isFields(save.value) || !isFields(save.value['session'])) {
+    return {};
+  }
+
+  const { hints, fasterBots, sound, animations } = save.value['session'];
+
+  return {
+    ...keepSetting('hints', hints),
+    ...keepSetting('fasterBots', fasterBots),
+    ...keepSetting('sound', sound),
+    ...keepSetting('animations', animations),
+  };
 };

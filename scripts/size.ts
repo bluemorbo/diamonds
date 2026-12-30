@@ -7,6 +7,9 @@ type FileSize = Readonly<{ path: string; bytes: number }>;
 /** Only downloaded for a shared link or a phone's home screen, so players don't wait for them. */
 const NOT_FOR_PLAYING: readonly string[] = ['share.jpg', 'apple-touch-icon.png'];
 
+/** The illustrated cards, which phones never download. */
+const isForLargeScreens = ({ path }: FileSize): boolean => /(jack|queen|king)-.*\.svg$/.test(path);
+
 const formatLine = ({ path, bytes }: FileSize): string => `${(bytes / 1024).toFixed(2)} KB`.padStart(10) + `  ${path}`;
 
 const files: readonly FileSize[] = readdirSync('dist', { recursive: true, withFileTypes: true })
@@ -18,9 +21,16 @@ if (files.length === 0) {
   throw new Error('dist is empty: run "npm run build" first');
 }
 
-const total: FileSize = {
-  path: 'total (gzip)',
-  bytes: files.reduce((sum, { bytes }) => sum + bytes, 0),
-};
+const totalOf = (path: string, group: readonly FileSize[]): FileSize => ({
+  path,
+  bytes: group.reduce((sum, { bytes }) => sum + bytes, 0),
+});
 
-console.log([...files, total].map((file) => formatLine(file)).join('\n'));
+const filesForEveryone = files.filter((file) => !isForLargeScreens(file));
+
+const totals: readonly FileSize[] = [
+  totalOf('total on phones (gzip)', filesForEveryone),
+  totalOf('total on large screens (gzip), with the illustrated cards', files),
+];
+
+console.log([...filesForEveryone, ...totals].map((file) => formatLine(file)).join('\n'));

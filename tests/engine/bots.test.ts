@@ -6,7 +6,7 @@ import type { Table } from '../../src/engine/game';
 import { cardName, clubs, deepFreeze, diamonds, gameWith, hearts, run, seeds, spades, tableWith } from './testHelpers';
 
 const view = (hand: readonly Card[], table: Table): BotView =>
-  deepFreeze({ hand, table, cardCounts: { human: 5, rusty: 5, cog: 5, vector: 5 } });
+  deepFreeze({ hand, table });
 
 const moveName = (move: Move): string => {
   if (move.type === 'knock') {
@@ -29,7 +29,7 @@ const countMoves = (bot: Bot, position: BotView, games = 300): Readonly<Record<s
 const movesMade = (bot: Bot, position: BotView): readonly string[] => Object.keys(countMoves(bot, position)).toSorted();
 
 describe('what a bot can see', () => {
-  test("is its own hand, the table and card counts, but never another player's cards", () => {
+  test("is its own hand and the table, but never another player's cards", () => {
     const game = gameWith({
       hands: { human: [spades(2), spades(3)], rusty: [hearts(2)], cog: [clubs(4), clubs(5), clubs(6)] },
       turn: 'cog',
@@ -38,7 +38,6 @@ describe('what a bot can see', () => {
     expect(viewFor(game, 'cog')).toStrictEqual({
       hand: [clubs(4), clubs(5), clubs(6)],
       table: game.table,
-      cardCounts: { human: 2, rusty: 1, cog: 3, vector: 1 },
     });
   });
 });

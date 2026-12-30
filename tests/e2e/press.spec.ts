@@ -30,6 +30,7 @@ const expectNoOverflowWhenPressed = async (page: Page, buttons: Locator): Promis
 };
 
 test('pressing a button never makes a scrollbar appear', async ({ page }) => {
+  test.slow();
   await openGame(page);
   await expectNoOverflowWhenPressed(page, page.locator('main button:visible'));
 

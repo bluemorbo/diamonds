@@ -174,3 +174,15 @@ test('nothing moves for people who have asked for reduced motion', async ({ page
   await expect(vector).toHaveClass(/knocking/);
   await expect(vector).toHaveCSS('animation-name', 'none');
 });
+
+test('cards keep their colours when Windows replaces everything else with high contrast ones', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can imitate this setting');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await openGame(page);
+  await turnOnHints(page);
+  await page.getByRole('button', { name: 'Deal the cards' }).click();
+  await page.clock.runFor(ROUND_OF_BOTS);
+
+  await expect(page.locator('.hand button:disabled .hearts').first()).toHaveCSS('color', 'rgb(138, 11, 21)');
+  await expectGoodContrast(page, ['.hand button:enabled .card-corner', SHADED_RED_CARD]);
+});

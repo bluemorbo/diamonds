@@ -102,6 +102,7 @@ describe('results', () => {
     await wait(LAST_CARD_TIME);
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('You won!');
+    expect(screen.getByText(/^You finished on the 8 of Diamonds\./)).toBeDefined();
     expect(leftovers('Rusty')).toEqual(['2 of Spades', '3 of Hearts']);
     expect(leftovers('Vector')).toEqual(['4 of Clubs']);
     expect(screen.queryByRole('list', { name: 'You' })).toBeNull();

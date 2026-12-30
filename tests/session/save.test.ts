@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { hasCard } from '../../src/engine/cards';
+import type { Card } from '../../src/engine/cards';
+import { hasCard, isSameCard } from '../../src/engine/cards';
 import { OPENING_CARD, PLAYERS } from '../../src/engine/game';
-import { readSave, writeSave } from '../../src/session/save';
+import { readSave, readSettings, writeSave } from '../../src/session/save';
 import type { Session } from '../../src/session/session';
 import { newSession } from '../../src/session/session';
-import { seeds } from '../engine/testHelpers';
+import { clubs, seeds } from '../engine/testHelpers';
 import { act, playingWith, playThrough, playToResults } from './testHelpers';
 
 const start = newSession(3);
@@ -75,7 +76,12 @@ describe('a save that cannot be used', () => {
     ['results without a last move', saveWith(results, { lastMove: null })],
     ['a last move by a stranger', saveWith(midGame, { lastMove: { player: 'bob', move: { type: 'knock' } } })],
     ['a last move that is not a move', saveWith(midGame, { lastMove: { player: 'cog', move: { type: 'fly' } } })],
+    ['a last move with nothing in it', saveWith(midGame, { lastMove: { player: 'cog', move: null } })],
     ['a knock by a stranger', saveWith(midGame, { knocked: ['bob'] })],
+    ['results with no game', saveWith(results, { game: null })],
+    ['results won by a stranger', saveWith(results, { game: { ...gameIn(results), winner: 'bob' } })],
+    ['results with a missing hand', saveWith(results, { game: { ...gameIn(results), hands: {} } })],
+    ['results with a missing table', saveWith(results, { game: { ...gameIn(results), table: {} } })],
   ])('is refused: %s', (_, text) => {
     expect(readSave(text)).toEqual(damaged);
   });
@@ -94,6 +100,30 @@ describe('a save that cannot be used', () => {
     ['a run that is back to front', { ...game, table: { ...game.table, clubs: { low: 9, high: 5 } } }],
   ])('is refused: %s', (_, changedGame) => {
     expect(readSave(saveWith(dealt, { game: changedGame }))).toEqual(damaged);
+  });
+
+  /** The same game, with one card taken from whoever holds it and put on the table alone. */
+  const withOnlyOnTable = (card: Card) => {
+    const handWithout = (player: (typeof PLAYERS)[number]) => game.hands[player].filter((other) => !isSameCard(other, card));
+
+    return {
+      ...game,
+      hands: { human: handWithout('human'), rusty: handWithout('rusty'), cog: handWithout('cog'), vector: handWithout('vector') },
+      table: { ...game.table, [card.suit]: { low: card.rank, high: card.rank } },
+    };
+  };
+
+  test.each([6, 8] as const)('is refused if a suit was started with its %i instead of its 7', (rank) => {
+    expect(readSave(saveWith(dealt, { game: withOnlyOnTable(clubs(7)) }))).toMatchObject({ ok: true });
+    expect(readSave(saveWith(dealt, { game: withOnlyOnTable(clubs(rank)) }))).toEqual(damaged);
+  });
+
+  test('is refused if a card is missing from a finished game', () => {
+    const { hands, table } = gameIn(results);
+    const holder = PLAYERS.find((player) => hands[player].length > 1) ?? 'human';
+    const lostCard = { ...hands, [holder]: hands[holder].slice(1) };
+
+    expect(readSave(saveWith(results, { game: { ...gameIn(results), hands: lostCard, table } }))).toEqual(damaged);
   });
 
   test('is refused if the first turn is for someone without the 7 of Diamonds', () => {
@@ -124,4 +154,30 @@ test('a card in a last move must exist', () => {
   const lastMove = { player: 'cog', move: { type: 'play', card: { suit: 'spades', rank: 0 } } };
 
   expect(readSave(saveWith(midGame, { lastMove }))).toEqual(damaged);
+});
+
+describe('the settings in a save', () => {
+  const settings = { hints: true, fasterBots: true, sound: false, animations: false };
+
+  test('can still be used when the game is from another version', () => {
+    const text = JSON.stringify({ version: 1, session: { ...midGame, ...settings } });
+
+    expect(readSave(text)).toEqual({ ok: false, error: 'outdated' });
+    expect(readSettings(text)).toEqual(settings);
+  });
+
+  test('are used one by one, leaving out any that are missing or make no sense', () => {
+    const session = { sound: false, animations: 'no', hints: null, volume: 11 };
+
+    expect(readSettings(JSON.stringify({ version: 1, session }))).toEqual({ sound: false });
+  });
+
+  test.each([
+    ['empty text', ''],
+    ['null', 'null'],
+    ['a list', '[]'],
+    ['no session', '{"version":3}'],
+  ])('are left out if there are none: %s', (_, text) => {
+    expect(readSettings(text)).toEqual({});
+  });
 });

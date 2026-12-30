@@ -285,3 +285,16 @@ describe('the knocking sound', () => {
     expect(playKnock).not.toHaveBeenCalled();
   });
 });
+
+test('a new turn does not take the keyboard away from something else on the page', async () => {
+  show(botsTurn);
+  const menu = button('Menu');
+  menu.focus();
+
+  await wait(LONGEST_THINKING_TIME);
+  await wait(LONGEST_THINKING_TIME);
+  await wait(LONGEST_THINKING_TIME);
+
+  expect(status()).toBe('Play a card');
+  expect(document.activeElement).toBe(menu);
+});

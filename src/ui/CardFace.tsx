@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import type { Card, Suit } from '../engine/cards';
+import type { Card, Rank, Suit } from '../engine/cards';
 import { rankLabel } from '../session/wording';
 
 const SUIT_SHAPES: Readonly<Record<Suit, string>> = {
@@ -21,10 +21,13 @@ export function SuitIcon({ suit, class: className = '' }: SuitIconProps): JSX.El
   );
 }
 
+/** Jacks, Queens and Kings have pictures on large screens, which the styles add. */
+const COURT_CLASSES: Partial<Readonly<Record<Rank, string>>> = { 11: 'jack', 12: 'queen', 13: 'king' };
+
 /** Only the look of a card. Whatever contains it gives it an accessible name. */
 export function CardFace({ card }: Readonly<{ card: Card }>): JSX.Element {
   return (
-    <span class={`card ${card.suit}`}>
+    <span class={`card ${card.suit} ${COURT_CLASSES[card.rank] ?? ''}`}>
       <span class="card-corner">
         <span>{rankLabel(card.rank)}</span>
         <SuitIcon suit={card.suit} />

@@ -57,6 +57,7 @@ The game runs entirely in the browser and is hosted as a static website, with mo
 - Expected failures, such as an illegal move or a damaged save, are returned as typed results that the caller has to handle.
 - Broken assumptions, which mean there is a bug, throw an error with a clear message. Errors are never silently swallowed.
 - Anything from outside the code, such as a saved game, is treated as `unknown` and checked before use.
+- Settings are kept even when the rest of a save is damaged or from an older version of the game, and after a crash.
 - If the UI does crash, the player sees a message and a way to start a new game, not a blank page.
 
 ### Enforcement
@@ -77,7 +78,7 @@ The game runs entirely in the browser and is hosted as a static website, with mo
 ### Keeping it small
 
 - Cards are drawn with HTML and CSS, using four small SVG suit shapes that are reused, instead of 52 separate images.
-- The illustrated Jacks, Queens and Kings (see [0005](0005-visual-design.md)) are separate files, only requested on larger screens. Phones never download them.
+- The illustrated Jacks, Queens and Kings (see [0005](0005-visual-design.md)) are separate files, only requested on screens large enough for the desktop layout. Phones never download them. The twelve come to about 64 KB, against about 34 KB for everything else.
 - Shadows, gradients and card edges are CSS. The felt and wood are small repeating textures, not full-size photos.
 
 ## Options considered

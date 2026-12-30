@@ -14,8 +14,9 @@ The finished game should look polished and feel like sitting at a real card tabl
 - The table has a green felt texture.
 - Drop shadows give the cards and table depth.
 - On phones, Jacks, Queens and Kings show a large letter and suit, because fine detail gets lost on small screens.
-- On desktop, Jacks, Queens and Kings are fully illustrated. If the artwork hasn't loaded, they show the phone version.
-- The artwork comes from an open-source SVG set. First choice is Adrian Kennard's, which is released under CC0 (public domain, no attribution needed). Check the licence and optimise the files before adding them.
+- On desktop, Jacks, Queens and Kings are fully illustrated. They show the phone version until all the artwork has loaded, and wherever cards are drawn very small, such as the leftover cards on the results screen.
+- The artwork is from [Adrian Kennard's SVG playing cards](https://www.me.uk/cards/), based on 19th century Goodall & Son designs. He released them under CC0: public domain, with no attribution needed.
+- We kept only the figures and their frames, changed the colours to the game's own, and simplified the files with SVGO. A corner of each picture is left out, so the letter and suit are as easy to read as on any other card.
 - Light comes from one direction, so all shadows agree. A card's shadow grows as it lifts and shrinks as it lands.
 - Polish is judged by eye on real devices. Automated tests can only catch accidental changes.
 
@@ -23,7 +24,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 
 - Each suit is a row, from Ace to King. The rows are Spades, Hearts, Clubs, then Diamonds, so black and red alternate. The cards sit in a shallow recessed "well" in the felt, below the surface, so their shadows never spill over its edge. The cards in a row always overlap, so rows are only as wide as they need to be.
 - The bots are in a strip along the top on phones, and seated around the table on desktop: Rusty left, Cog top, Vector right.
-- On a screen too short to stack everything, such as a phone on its side, the bots are in a column on the left of the table instead. The start and results screens are in two columns.
+- On a screen too short to stack everything, such as a phone on its side, the bots are in a column on the left of the table instead. The start and results screens are in two columns. The status line is above the hand, so that cards are wide enough to tap reliably.
 - The player's hand is in two rows on phones and one row on anything wider, on a wooden rail. The rail has no title, only the status line described in [0003](0003-table-and-session.md).
 - "How to play", "Settings" and "New game" are behind a menu button, because they are rarely needed once someone knows the game.
 - On desktop, the table is in the middle of the screen when there is room, with Cog halfway between it and the top. Nothing needs scrolling.
@@ -75,6 +76,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 
 - The whole game can be played with a keyboard. See [0003](0003-table-and-session.md) for the controls.
 - The selected card has a strong highlight that looks clearly different from the one marking valid cards, for example a raised card with a thick outline.
+- In Windows high contrast mode, cards keep their own colours.
 - Nothing relies on colour alone, including suits, valid cards and whose turn it is.
 - Text and card values have a contrast of at least 4.5:1 against their background, including on disabled buttons and shaded cards.
 - Screen readers announce each card, play and knock, and whose turn it is.

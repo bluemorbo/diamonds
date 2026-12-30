@@ -50,4 +50,6 @@ Run `npm run check` before you finish. It checks the types and code style, runs 
 
 ## Thanks
 
+The Jacks, Queens and Kings are by [Adrian Kennard](https://www.me.uk/cards/), who generously put them in the public domain.
+
 The lettering in the logo is from [Limelight](https://fonts.google.com/specimen/Limelight) by Sorkin Type, used under the SIL Open Font License.

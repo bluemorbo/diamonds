@@ -7,6 +7,7 @@ const SCREENS = [
   ['small phone on its side', 568, 320],
   ['phone on its side', 667, 331],
   ['large phone on its side', 844, 340],
+  ['small iPhone', 375, 553],
   ['folded foldable', 344, 780],
   ['folded foldable on its side', 830, 344],
   ['unfolded foldable', 673, 780],
@@ -56,7 +57,12 @@ SCREENS.forEach(([name, width, height]) => {
 
     await page.getByRole('button', { name: 'How to play' }).click();
     const howToPlay = page.getByRole('dialog', { name: 'How to play' });
-    expect(await howToPlay.evaluate((dialog) => dialog.scrollHeight - dialog.clientHeight)).toBe(0);
+    const hiddenHeight = () => howToPlay.evaluate((dialog) => dialog.scrollHeight - dialog.clientHeight);
+    expect(await hiddenHeight()).toBe(0);
+    await howToPlay.getByRole('button', { name: 'Next' }).click();
+    expect(await hiddenHeight()).toBe(0);
+    await howToPlay.getByRole('button', { name: 'Next' }).click();
+    expect(await hiddenHeight()).toBe(0);
     await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: 'Menu' }).click();
@@ -78,5 +84,46 @@ SCREENS.forEach(([name, width, height]) => {
 
     await page.getByRole('button', { name: 'Menu' }).click();
     await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible();
+  });
+});
+
+[
+  [568, 320],
+  [667, 331],
+].forEach(([width = 0, height = 0]) => {
+  test(`a full hand is easy to tap on a phone on its side (${width} by ${height})`, async ({ page }, { project }) => {
+    test.skip(project.name === 'phone', 'One of each browser engine is enough');
+    await page.setViewportSize({ width, height });
+    await openGame(page);
+    await page.getByRole('button', { name: 'Deal the cards' }).click();
+
+    // Each card covers part of the one before it, so the part to tap is as wide as the gap between their left edges.
+    const gaps = await page.locator('.hand button').evaluateAll((cards) =>
+      cards.slice(1).map((card, index) => {
+        const previous = cards[index]?.getBoundingClientRect().left ?? 0;
+
+        return card.getBoundingClientRect().left - previous;
+      }),
+    );
+
+    expect(gaps).toHaveLength(12);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(33);
+  });
+});
+
+[
+  [375, 553],
+  [360, 560],
+].forEach(([width = 0, height = 0]) => {
+  test(`cards on the table are big enough to read on a small phone (${width} by ${height})`, async ({ page }, { project }) => {
+    test.skip(project.name === 'phone', 'One of each browser engine is enough');
+    await page.setViewportSize({ width, height });
+    await openGame(page);
+    await page.getByRole('button', { name: 'Deal the cards' }).click();
+    await page.clock.runFor(ROUND_OF_BOTS);
+
+    // Cards change size on their way to the table, so this waits for one to land.
+    const cardWidth = async () => (await page.locator('.table .card').first().boundingBox())?.width;
+    await expect.poll(cardWidth).toBeGreaterThanOrEqual(28);
   });
 });
