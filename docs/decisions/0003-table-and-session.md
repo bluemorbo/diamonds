@@ -27,13 +27,15 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 - When there is no valid card, the Knock button is selected instead, and Enter knocks.
 - The player presses a Knock button to end their turn when they have no valid card. The button is disabled whenever they hold one, and lights up when it is needed.
 - There is no turn timer.
+- The hand is grouped by suit, each from Ace to King. Red and black suits alternate, so Hearts and Diamonds are easy to tell apart. When a suit runs out, the groups are rearranged if needed to keep them alternating.
 
 ### What the human can see
 
 - The cards on the table and their own hand
 - How many cards each bot has left
+- Tooltips on hover, such as which cards a suit needs next, or why a card or Knock can't be used
 - Whose turn it is, including while a bot is thinking
-- When a player knocks
+- When a player knocks. A bot's box bumps twice, and a bright "Knocked" label stays on it until its next turn. There is also a short knocking sound for every player's knock, including the human's.
 - Each bot's name and face. Difficulty is not shown, but the faces hint at it.
 
 ### Status line
@@ -48,7 +50,8 @@ A short line beside the player's hand says what is happening or what to do next.
 ### Starting a new game
 
 - The start screen introduces the three bots, with a "Deal the cards" button and a "How to play" link.
-- A "Faster bots" switch shortens the bots' thinking time (see [0001](0001-bots.md)). It is off by default.
+- A "Faster bots" switch shortens the bots' thinking time (see [0001](0001-bots.md)). It is off by default. An "i" beside it explains what it does, on hover, tap or keyboard focus.
+- A "Sound" switch turns the sound off. It is on by default, and is also in the menu during a game.
 
 ### Learning the rules
 

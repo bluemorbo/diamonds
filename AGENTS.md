@@ -22,6 +22,9 @@ Run `npm install` first. Requires Node 24 or later.
 
 - `docs/decisions/`: the game's rules, bots, UI, stack and visual design. Read the relevant one before changing behaviour.
 - `src/`: the game's code. No tests go here.
+  - `src/engine/`: the rules and the bots.
+  - `src/session/`: which screen the player is on, turns, pauses and wording. Like the engine, it is pure functions and knows nothing about the UI.
+  - `src/ui/`: the screens, and the only place with side effects such as timers and keyboard focus, apart from `src/main.tsx`.
 - `tests/`: unit tests, named `*.test.ts` or `*.test.tsx`, in the same folder structure as `src/`. For example, `tests/engine/game.test.ts` tests `src/engine/game.ts`.
 - `tests/e2e/`: browser tests, named `*.spec.ts`.
 - `scripts/`: development scripts.

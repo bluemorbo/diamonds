@@ -1,0 +1,68 @@
+import type { JSX } from 'preact';
+import type { Bot } from '../engine/bots';
+import type { LastMove, PlayingSession } from '../session/session';
+import { PLAYER_NAMES } from '../session/wording';
+
+const countText = (count: number): string => {
+  if (count === 1) {
+    return '1 card left';
+  }
+
+  return `${count} cards left`;
+};
+
+const isKnock = (bot: Bot, lastMove: LastMove | null): boolean =>
+  lastMove?.player === bot && lastMove.move.type === 'knock';
+
+function Badge({ isThinking, hasKnocked }: Readonly<{ isThinking: boolean; hasKnocked: boolean }>): JSX.Element | null {
+  if (isThinking) {
+    return (
+      <span class="badge">
+        <span class="visually-hidden">Thinking</span>
+        <span aria-hidden="true">•••</span>
+      </span>
+    );
+  }
+
+  if (hasKnocked) {
+    return <span class="badge knocked">Knocked</span>;
+  }
+
+  return null;
+}
+
+const seatClass = (bot: Bot, isThinking: boolean, isKnocking: boolean): string => {
+  if (isKnocking) {
+    return `seat ${bot} knocking`;
+  }
+
+  if (isThinking) {
+    return `seat ${bot} thinking`;
+  }
+
+  return `seat ${bot}`;
+};
+
+type Props = Readonly<{ bot: Bot; session: PlayingSession }>;
+
+export function BotSeat({ bot, session: { game, lastMove, knocked } }: Props): JSX.Element {
+  const isThinking = game.turn === bot;
+  const count = game.hands[bot].length;
+  const name = PLAYER_NAMES[bot];
+
+  return (
+    <div
+      class={seatClass(bot, isThinking, isKnock(bot, lastMove))}
+      role="group"
+      aria-label={name}
+      title={`${name} has ${countText(count)}`}
+    >
+      <span class="seat-name">{name}</span>
+      <span class="card-back">
+        <span aria-hidden="true">{count}</span>
+        <span class="visually-hidden">{countText(count)}</span>
+      </span>
+      <Badge isThinking={isThinking} hasKnocked={knocked.includes(bot)} />
+    </div>
+  );
+}

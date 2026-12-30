@@ -21,10 +21,11 @@ The finished game should look polished and feel like sitting at a real card tabl
 
 ### Layout
 
-- Each suit is a row, from Ace to King. The cards sit in a shallow recessed "well" in the felt, below the surface, so their shadows never spill over its edge.
+- Each suit is a row, from Ace to King. The rows are Spades, Hearts, Clubs, then Diamonds, so black and red alternate. The cards sit in a shallow recessed "well" in the felt, below the surface, so their shadows never spill over its edge.
 - The bots are in a strip along the top on phones, and seated around the table on desktop: Rusty left, Cog top, Vector right.
 - The player's hand is in two rows on phones and one row on desktop, on a wooden rail. The rail has no title, only the status line described in [0003](0003-table-and-session.md).
 - "How to play" and "New game" are behind a menu button, because they are rarely needed once someone knows the game.
+- On desktop, the table is in the middle of the screen when there is room, with Cog halfway between it and the top. Nothing needs scrolling.
 - On desktop, the start, how to play and results screens use the same content as on phones, in the middle of the table.
 
 ### Look
@@ -33,6 +34,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 - The wooden rail is the richest part: visible grain, a brass edge, stitching and a brass Knock button.
 - Bots sit in flat, plain boxes. Card backs are blue with a muted border, not red or white.
 - Whose turn it is shows in the status line. On a bot's turn, that bot also has a gold outline and three dots.
+- Buttons, switches and playable cards get lighter under the cursor. When pressed, buttons and cards shrink and darken, as if pushed away from the player. Switches slide instead.
 
 ### Bots
 

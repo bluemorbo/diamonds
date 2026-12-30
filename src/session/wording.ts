@@ -1,0 +1,110 @@
+import type { Card, Rank, Suit } from '../engine/cards';
+import { hasCard, RANKS } from '../engine/cards';
+import type { Player, PlayingGame, Run } from '../engine/game';
+import { canKnock, validCards } from '../engine/game';
+import type { LastMove } from './session';
+
+export const PLAYER_NAMES: Readonly<Record<Player, string>> = {
+  human: 'You',
+  rusty: 'Rusty',
+  cog: 'Cog',
+  vector: 'Vector',
+};
+
+export const SUIT_NAMES: Readonly<Record<Suit, string>> = {
+  spades: 'Spades',
+  hearts: 'Hearts',
+  diamonds: 'Diamonds',
+  clubs: 'Clubs',
+};
+
+const COURT_AND_ACE_NAMES: Partial<Readonly<Record<Rank, string>>> = { 1: 'Ace', 11: 'Jack', 12: 'Queen', 13: 'King' };
+
+const rankName = (rank: Rank): string => COURT_AND_ACE_NAMES[rank] ?? String(rank);
+
+/** What is printed on the card, such as "K" or "10". */
+export const rankLabel = (rank: Rank): string => {
+  const name = COURT_AND_ACE_NAMES[rank];
+
+  if (name === undefined) {
+    return String(rank);
+  }
+
+  return name.slice(0, 1);
+};
+
+export const cardName = ({ suit, rank }: Card): string => `${rankName(rank)} of ${SUIT_NAMES[suit]}`;
+
+export const moveText = ({ player, move }: LastMove): string => {
+  if (move.type === 'play') {
+    return `${PLAYER_NAMES[player]} played the ${cardName(move.card)}`;
+  }
+
+  return `${PLAYER_NAMES[player]} knocked`;
+};
+
+export const isComplete = (run: Run): boolean => run?.low === 1 && run.high === 13;
+
+const runProgress = (run: Run): string => {
+  if (run === null) {
+    return 'not started';
+  }
+
+  if (isComplete(run)) {
+    return 'complete';
+  }
+
+  if (run.low === run.high) {
+    return rankName(run.low);
+  }
+
+  return `${rankName(run.low)} to ${rankName(run.high)}`;
+};
+
+/** How far a suit has got on the table, such as "Spades: 5 to 9". */
+export const runText = (suit: Suit, run: Run): string => `${SUIT_NAMES[suit]}: ${runProgress(run)}`;
+
+const nextRanks = (run: Run): readonly Rank[] => {
+  if (run === null) {
+    return [7];
+  }
+
+  return RANKS.filter((rank) => rank === run.low - 1 || rank === run.high + 1);
+};
+
+/** The cards that would extend a suit, such as "Next: 4 or 10 of Spades". */
+export const nextCardsText = (suit: Suit, run: Run): string => {
+  const ranks = nextRanks(run);
+
+  if (ranks.length === 0) {
+    return 'Every card has been played';
+  }
+
+  return `Next: ${ranks.map((rank) => rankName(rank)).join(' or ')} of ${SUIT_NAMES[suit]}`;
+};
+
+/** The tooltip for a card in the human's hand. */
+export const cardTip = (game: PlayingGame, card: Card): string => {
+  if (game.turn !== 'human') {
+    return cardName(card);
+  }
+
+  if (hasCard(validCards(game), card)) {
+    return `Play the ${cardName(card)}`;
+  }
+
+  return `The ${cardName(card)} can't be played yet`;
+};
+
+/** The tooltip for the Knock button. */
+export const knockTip = (game: PlayingGame): string => {
+  if (game.turn !== 'human') {
+    return 'Wait for your turn';
+  }
+
+  if (canKnock(game)) {
+    return 'End your turn without playing a card';
+  }
+
+  return 'You can only knock when you have no card to play';
+};

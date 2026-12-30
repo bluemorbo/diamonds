@@ -3,24 +3,11 @@ import { chooseMove, viewFor } from '../../src/engine/bots';
 import type { Move } from '../../src/engine/bots';
 import type { Player } from '../../src/engine/game';
 import { PLAYERS } from '../../src/engine/game';
-import type { Action, PlayingSession, Session } from '../../src/session/session';
+import type { Action, Session } from '../../src/session/session';
 import { newSession, nextBotTurn, update } from '../../src/session/session';
 import { thinkingTime } from '../../src/session/thinkingTime';
-import { deepFreeze, diamonds, gameWith, seeds, spades, unwrap } from '../engine/testHelpers';
-
-const act = (session: Session, ...actions: readonly Action[]): Session =>
-  actions.reduce((current, action) => deepFreeze(unwrap(update(current, action))), session);
-
-const playingWith = (changes: Partial<PlayingSession> = {}): PlayingSession =>
-  deepFreeze({
-    screen: 'playing',
-    game: gameWith({ hands: { human: [diamonds(8), spades(2)] } }),
-    lastMove: null,
-    dialog: null,
-    fasterBots: false,
-    seed: 1,
-    ...changes,
-  });
+import { diamonds, gameWith, seeds, spades } from '../engine/testHelpers';
+import { act, playingWith } from './testHelpers';
 
 /** The human wins by playing their last card, the 8 of Diamonds. */
 const results: Session = act(playingWith({ game: gameWith({ hands: { human: [diamonds(8)] } }) }), {
@@ -31,8 +18,8 @@ const results: Session = act(playingWith({ game: gameWith({ hands: { human: [dia
 const botsTurn = playingWith({ game: gameWith({ hands: { rusty: [diamonds(8), spades(2)] }, turn: 'rusty' }) });
 
 describe('starting', () => {
-  test('begins on the start screen, with faster bots off', () => {
-    expect(newSession(1)).toEqual({ screen: 'start', dialog: null, fasterBots: false, seed: 1 });
+  test('begins on the start screen, with faster bots off and sound on', () => {
+    expect(newSession(1)).toEqual({ screen: 'start', dialog: null, fasterBots: false, sound: true, seed: 1 });
   });
 
   test('deals a new game', () => {
@@ -192,14 +179,14 @@ describe('abandoning a game', () => {
     expect(act(botsTurn, { type: 'ask-for-new-game' }, { type: 'close-dialog' })).toEqual(botsTurn);
   });
 
-  test('returns to the start screen once confirmed, keeping the faster bots choice', () => {
+  test('returns to the start screen once confirmed, keeping the settings', () => {
     const session = act(
-      playingWith({ fasterBots: true, seed: 9 }),
+      playingWith({ fasterBots: true, sound: false, seed: 9 }),
       { type: 'ask-for-new-game' },
       { type: 'confirm-new-game' },
     );
 
-    expect(session).toEqual({ screen: 'start', dialog: null, fasterBots: true, seed: 9 });
+    expect(session).toEqual({ screen: 'start', dialog: null, fasterBots: true, sound: false, seed: 9 });
   });
 
   test('is refused without asking first', () => {
@@ -227,6 +214,59 @@ describe('results', () => {
     const session = act(results, { type: 'set-faster-bots', fasterBots: true }, { type: 'deal' });
 
     expect(session).toMatchObject({ screen: 'playing', fasterBots: true, lastMove: null });
+  });
+});
+
+describe('remembering knocks', () => {
+  const vectorKnocked = act(playingWith({ game: gameWith({ hands: { human: [diamonds(8), spades(2)] }, turn: 'vector' }) }), {
+    type: 'take-bot-turn',
+    bot: 'vector',
+  });
+
+  test('lasts while the other players take their turns', () => {
+    const session = act(vectorKnocked, { type: 'play-card', card: diamonds(8) }, { type: 'take-bot-turn', bot: 'rusty' });
+
+    expect(session).toMatchObject({ knocked: ['vector', 'rusty'] });
+  });
+
+  test('ends when that player plays a card', () => {
+    const session = act(
+      playingWith({
+        game: gameWith({ hands: { vector: [diamonds(8), spades(9)] }, turn: 'vector' }),
+        knocked: ['vector', 'cog'],
+      }),
+      { type: 'take-bot-turn', bot: 'vector' },
+    );
+
+    expect(session).toMatchObject({ knocked: ['cog'] });
+  });
+
+  test('does not carry over to the next game', () => {
+    const lastCard = playingWith({ game: gameWith({ hands: { human: [diamonds(8)] } }), knocked: ['cog'] });
+
+    expect(act(lastCard, { type: 'play-card', card: diamonds(8) }, { type: 'deal' })).toMatchObject({ knocked: [] });
+  });
+});
+
+describe('sound', () => {
+  test.each([
+    ['start', newSession(1)],
+    ['game', playingWith()],
+    ['results', results],
+  ])('can be turned off from the %s screen', (_, session) => {
+    const muted = act(session, { type: 'set-sound', sound: false });
+
+    expect(muted).toEqual({ ...session, sound: false });
+  });
+
+  test('stays off when a new game is dealt', () => {
+    expect(act(newSession(1), { type: 'set-sound', sound: false }, { type: 'deal' })).toHaveProperty('sound', false);
+  });
+
+  test('stays off when a game ends', () => {
+    const lastCard = playingWith({ game: gameWith({ hands: { human: [diamonds(8)] } }), sound: false });
+
+    expect(act(lastCard, { type: 'play-card', card: diamonds(8) })).toHaveProperty('sound', false);
   });
 });
 

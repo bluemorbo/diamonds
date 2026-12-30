@@ -1,4 +1,5 @@
-export const SUITS = ['spades', 'hearts', 'diamonds', 'clubs'] as const;
+/** In the order they are laid out on the table, alternating black and red. */
+export const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'] as const;
 export type Suit = (typeof SUITS)[number];
 
 /** Aces are low (1). Jack, Queen and King are 11, 12 and 13. */

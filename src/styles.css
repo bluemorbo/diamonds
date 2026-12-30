@@ -1,0 +1,829 @@
+/* Plain styling for now. The felt, wood, bot faces and movement in docs/decisions/0005-visual-design.md come later. */
+
+:root {
+  --felt: #17603c;
+  --felt-dark: #114a2e;
+  --wood: #5b3216;
+  --gold: #ffd34d;
+  --card-ratio: 1.42;
+  --serif: Palatino, 'Palatino Linotype', 'Book Antiqua', serif;
+  color: #fff;
+  background: var(--felt);
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button:enabled,
+.switch label,
+.switch input {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+h1 {
+  font-family: var(--serif);
+  line-height: 1.1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Cards. The container sets --card-width. */
+
+.card {
+  position: relative;
+  display: block;
+  width: var(--card-width);
+  height: calc(var(--card-width) * var(--card-ratio));
+  border-radius: calc(var(--card-width) * 0.1);
+  background: #fbf9f2;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 45%);
+  color: #17191c;
+  font: 700 calc(var(--card-width) * 0.32) / 1 var(--serif);
+}
+
+.hearts,
+.diamonds {
+  color: #b3151f;
+}
+
+.suit-icon {
+  display: block;
+  width: 1em;
+  height: 1em;
+  fill: currentcolor;
+}
+
+.card-corner {
+  position: absolute;
+  top: 6%;
+  left: 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1em;
+  letter-spacing: -0.05em;
+}
+
+.card-corner .suit-icon {
+  width: 0.7em;
+  height: 0.7em;
+}
+
+.card-symbol {
+  position: absolute;
+  right: 9%;
+  bottom: 8%;
+  width: 1.3em;
+  height: 1.3em;
+}
+
+/* Buttons */
+
+.main-button,
+.knock-button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 12px;
+  background: #e6bd5a;
+  color: #2b1a05;
+  font-weight: 700;
+}
+
+.knock-button:disabled {
+  background: #6f5a30;
+  color: #e9dcc0;
+}
+
+.link-button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+/* Fills the row up to the switch or the info button, so there is plenty to tap. */
+.switch label {
+  padding: 10px 20px 10px 0;
+}
+
+.switch label:not(:has(+ .info-button)) {
+  flex: 1;
+  text-align: left;
+}
+
+.info-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -20px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.info-button span {
+  width: 22px;
+  height: 22px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font: 700 14px/18px var(--serif);
+}
+
+.tooltip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  z-index: 1;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fbf9f2;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 45%);
+  color: #22231f;
+  font-size: 15px;
+  font-weight: 400;
+  text-align: left;
+  visibility: hidden;
+}
+
+.info-button:hover + .tooltip,
+.info-button:focus + .tooltip {
+  visibility: visible;
+}
+
+.switch input {
+  appearance: none;
+  width: 56px;
+  height: 32px;
+  margin: 0 0 0 auto;
+  flex: none;
+  border: 2px solid currentcolor;
+  color: inherit;
+  border-radius: 16px;
+  background-color: rgb(0 0 0 / 40%);
+}
+
+/* The part that slides across. */
+.switch input::before {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 4px;
+  border-radius: 50%;
+  background-color: currentcolor;
+  transition:
+    translate 0.2s ease-out,
+    background-color 0.2s;
+  content: '';
+}
+
+.switch input:checked {
+  background-color: #e6bd5a;
+}
+
+.switch input:checked::before {
+  background-color: #2b1a05;
+  translate: 24px 0;
+}
+
+/* Start and results screens */
+
+.panel-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: min(100%, 460px);
+  min-height: 100dvh;
+  margin: auto;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.title {
+  font-size: 48px;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.opponents {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  font-weight: 600;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--wood);
+}
+
+.leftovers {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--felt-dark);
+}
+
+.leftovers h2 {
+  width: 56px;
+  font-size: 16px;
+  text-align: left;
+}
+
+.leftovers ul {
+  --card-width: 40px;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding-right: 18px;
+}
+
+/* Cards overlap, and squeeze closer together when there are a lot of them. */
+.leftovers li {
+  flex: 0 1 26px;
+  min-width: 0;
+}
+
+.leftovers .card-symbol {
+  display: none;
+}
+
+/* Game screen */
+
+.game {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 10px;
+  width: min(100%, 700px);
+  height: 100dvh;
+  min-height: 560px;
+  margin: auto;
+}
+
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 0 16px;
+}
+
+.game-header h1 {
+  font-size: 22px;
+}
+
+.menu-button,
+.close-button {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  background: none;
+}
+
+.menu-button svg,
+.close-button svg {
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.menu {
+  position: fixed;
+  inset: 54px 8px auto auto;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 12px;
+  background: #fbf9f2;
+  color: #22231f;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 45%);
+}
+
+.menu button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+}
+
+.menu .switch {
+  padding: 0 8px 0 20px;
+}
+
+.menu .switch input:not(:checked) {
+  background-color: transparent;
+}
+
+.menu button:hover {
+  background: #e4dfd0;
+}
+
+.menu :focus-visible,
+.dialog :focus-visible {
+  outline-color: #114a2e;
+  outline-offset: -3px;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.seat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 4px;
+  border-radius: 10px;
+  background: var(--felt-dark);
+  font-weight: 600;
+}
+
+.seat.thinking {
+  outline: 2px solid var(--gold);
+}
+
+.card-back {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 38px;
+  border: 1.5px solid #7d93a8;
+  border-radius: 4px;
+  background: #22466f;
+}
+
+.badge {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  z-index: 1;
+  padding: 1px 10px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 11px;
+  background: #0d3a24;
+  font-size: 13px;
+  font-weight: 700;
+  transform: translateX(-50%);
+}
+
+.thinking .badge {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* Stays until the bot's next turn, so it can't be missed. */
+.badge.knocked {
+  border-color: #2b1a05;
+  background: var(--gold);
+  color: #2b1a05;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .seat.knocking {
+    animation: knock 0.4s;
+  }
+
+  .seat.knocking .badge {
+    animation: pop 0.4s;
+  }
+}
+
+/* Two quick bumps, in time with the two raps of the sound. */
+@keyframes knock {
+  0%,
+  40%,
+  80%,
+  100% {
+    translate: 0 0;
+  }
+
+  20%,
+  60% {
+    translate: 0 7px;
+  }
+}
+
+@keyframes pop {
+  50% {
+    scale: 1.35;
+  }
+}
+
+.table {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 10px;
+}
+
+/* A quarter of the table each, less the gaps between them. The cards then fit whichever way is tighter. */
+.suit-row {
+  --row-height: min(108px, (100cqh - 24px) / 4);
+  --card-width: min((var(--row-height) - 10px) / var(--card-ratio), 16cqw);
+  flex: none;
+  height: var(--row-height);
+  padding: 0 6px;
+  border-radius: 12px;
+  background: var(--felt-dark);
+}
+
+.row-cards {
+  position: relative;
+  height: 100%;
+}
+
+.row-place {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - var(--card-width)) * var(--place) / 12);
+  transform: translateY(-50%);
+}
+
+.row-place:not(:last-child) .card-symbol {
+  display: none;
+}
+
+.empty-place {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: var(--card-width);
+  height: calc(var(--card-width) * var(--card-ratio));
+  border: 2px dashed rgb(255 255 255 / 60%);
+  border-radius: calc(var(--card-width) * 0.1);
+  font: 700 16px/1 var(--serif);
+}
+
+.pile .card {
+  box-shadow:
+    2px 2px 0 #cfc8b6,
+    4px 4px 0 #fbf9f2,
+    6px 6px 4px rgb(0 0 0 / 45%);
+}
+
+.rail {
+  --card-width: min(14vw, 74px, 11dvh);
+  display: grid;
+  grid-template:
+    'status knock' auto
+    'hand hand' auto / 1fr auto;
+  align-items: center;
+  gap: 16px 12px;
+  padding: 12px 14px 16px;
+  background: var(--wood);
+}
+
+.status {
+  grid-area: status;
+  font-weight: 700;
+}
+
+.knock-button {
+  grid-area: knock;
+}
+
+.knock-button:enabled {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Seven columns, narrower than the cards so that they overlap. Two rows are always kept free, so nothing moves. */
+.hand {
+  grid-area: hand;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px 0;
+  height: calc(var(--card-width) * var(--card-ratio) * 2 + 8px);
+  padding-right: 12px;
+}
+
+.hand button {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--card-width) * 0.1);
+  background: none;
+}
+
+.hand button:enabled {
+  outline: 3px solid var(--gold);
+  outline-offset: 0;
+  transform: translateY(-6px);
+}
+
+.hand.choosing button:disabled {
+  filter: brightness(0.7);
+}
+
+/* The next card still overlaps this one, so that its value can be read. */
+.hand button:focus-visible {
+  outline: 5px solid #fff;
+  box-shadow: 0 0 0 8px #12507e;
+  transform: translateY(-12px);
+}
+
+.knock-button:focus-visible {
+  outline: 5px solid #fff;
+}
+
+/* Hover and press. Phones have no cursor, so they only get the press. */
+
+button,
+.switch input,
+.hand .card {
+  transition:
+    transform 0.09s,
+    scale 0.09s,
+    filter 0.09s,
+    background-color 0.09s;
+}
+
+.switch input {
+  transition-duration: 0.09s, 0.09s, 0.09s, 0.2s;
+}
+
+@media (hover: hover) {
+  .main-button:hover,
+  .knock-button:enabled:hover,
+  .switch input:hover,
+  .switch label:hover ~ input {
+    filter: brightness(1.13);
+  }
+
+  .link-button:hover,
+  .menu-button:hover,
+  .info-button:hover {
+    border-radius: 12px;
+    background-color: rgb(255 255 255 / 16%);
+  }
+
+  .dialog .link-button:hover,
+  .close-button:hover {
+    border-radius: 12px;
+    background-color: #e4dfd0;
+  }
+
+  /* The cards are nearly white already, so their gold edge gets lighter too. */
+  .hand button:enabled:hover:not(:focus-visible) {
+    outline: 4px solid #fff0b0;
+  }
+
+  .hand button:enabled:hover .card {
+    background: #fff;
+  }
+}
+
+button:enabled:active {
+  scale: 0.95;
+  filter: brightness(0.88);
+}
+
+.hand button:enabled:active {
+  transform: translateY(0);
+}
+
+/* Keeps the area that can be clicked the same size, so a press near the edge isn't lost as the button shrinks. */
+button:enabled:active::after {
+  position: absolute;
+  inset: -14px;
+  content: '';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .switch input,
+  .switch input::before,
+  .hand .card {
+    transition: none;
+  }
+}
+
+/* Dialogs */
+
+.dialog {
+  width: min(100% - 32px, 460px);
+  max-height: calc(100dvh - 32px);
+  padding: 22px;
+  border: 0;
+  border-radius: 18px;
+  background: #fbf9f2;
+  color: #22231f;
+}
+
+.dialog::backdrop {
+  background: rgb(3 20 12 / 60%);
+}
+
+.dialog h2 {
+  margin-bottom: 16px;
+  font: 700 28px/1.1 var(--serif);
+}
+
+.dialog p {
+  margin-bottom: 16px;
+}
+
+.dialog ol {
+  margin: 16px 0;
+  padding-left: 22px;
+}
+
+.dialog li {
+  margin-bottom: 10px;
+}
+
+.dialog .main-button,
+.dialog .link-button {
+  width: 100%;
+}
+
+.close-button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.example {
+  --card-width: 48px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.example-cards {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+  padding: 12px 0;
+  border-radius: 12px;
+  background: var(--felt);
+}
+
+.example-cards .card + .card {
+  margin-left: -8px;
+}
+
+.example-ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Desktop: the bots sit around the table, and the hand is in one row. */
+
+@media (min-width: 960px) and (min-height: 600px) {
+  /* The table takes its full height of 456px if there is room. The top and the rail share the rest equally, which puts
+     the table in the middle of the screen. On shorter screens the rail needs more than its share, so the table moves up. */
+  .game {
+    grid-template: 'top top top' 1fr 'rusty table vector' minmax(0, 456px) 'rail rail rail' 1fr / minmax(166px, 1fr) minmax(0, 640px) minmax(166px, 1fr);
+    gap: 14px 16px;
+    width: 100%;
+  }
+
+  .game-header {
+    grid-area: top;
+    align-items: start;
+    padding: 16px 16px 0 28px;
+  }
+
+  .game-header h1 {
+    font-size: 28px;
+  }
+
+  .menu {
+    inset: 64px 16px auto auto;
+  }
+
+  .seats {
+    display: contents;
+  }
+
+  .seat {
+    place-self: center;
+    gap: 14px;
+    padding: 16px 24px;
+    font-size: 18px;
+  }
+
+  .seat.rusty {
+    grid-area: rusty;
+  }
+
+  .seat.cog {
+    grid-area: top;
+    margin-top: 14px;
+    padding-block: 10px;
+  }
+
+  .seat.vector {
+    grid-area: vector;
+  }
+
+  .card-back {
+    width: 38px;
+    height: 52px;
+  }
+
+  .table {
+    margin: 0;
+  }
+
+  .rail {
+    grid-area: rail;
+    align-self: end;
+    --card-width: clamp(74px, 7.4vw, 94px);
+    grid-template: 'status hand knock' auto / 130px minmax(0, 1fr) 130px;
+    padding: 26px 28px 22px;
+  }
+
+  .hand {
+    display: flex;
+    justify-content: center;
+    height: auto;
+    min-height: calc(var(--card-width) * var(--card-ratio));
+    padding-right: calc(var(--card-width) * 0.25);
+  }
+
+  .hand button:focus-visible {
+    transform: translateY(-18px);
+  }
+
+  .hand li {
+    flex: 0 1 calc(var(--card-width) * 0.8);
+    min-width: 0;
+  }
+}

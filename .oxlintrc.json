@@ -44,6 +44,9 @@
     "typescript/strict-boolean-expressions": ["error", { "allowString": false, "allowNumber": false, "allowNullableObject": false }],
     "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": false }],
     "typescript/explicit-module-boundary-types": "error",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    // Its suggestions don't suit a group of drawn cards, which is a role="img" with no image file.
+    "jsx-a11y/prefer-tag-over-role": "off",
     "react/react-in-jsx-scope": "off"
   }
 }

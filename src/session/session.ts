@@ -9,7 +9,9 @@ import { thinkingTime } from './thinkingTime';
 
 export type LastMove = Readonly<{ player: Player; move: Move }>;
 
-type Shared = Readonly<{ fasterBots: boolean; seed: Seed }>;
+type Settings = Readonly<{ fasterBots: boolean; sound: boolean }>;
+
+type Shared = Settings & Readonly<{ seed: Seed }>;
 
 export type StartSession = Shared & Readonly<{ screen: 'start'; dialog: 'how-to-play' | null }>;
 
@@ -19,6 +21,8 @@ export type PlayingSession = Shared &
     screen: 'playing';
     game: PlayingGame;
     lastMove: LastMove | null;
+    /** Everyone whose latest move was a knock. */
+    knocked: readonly Player[];
     dialog: 'how-to-play' | 'confirm-new-game' | null;
   }>;
 
@@ -30,6 +34,7 @@ export type Session = StartSession | PlayingSession | ResultsSession;
 
 export type Action =
   | Readonly<{ type: 'set-faster-bots'; fasterBots: boolean }>
+  | Readonly<{ type: 'set-sound'; sound: boolean }>
   | Readonly<{ type: 'deal' }>
   | Readonly<{ type: 'play-card'; card: Card }>
   | Readonly<{ type: 'knock' }>
@@ -46,24 +51,26 @@ type Update = Result<Session, ActionError>;
 
 const NOT_AVAILABLE: Update = { ok: false, error: 'not-available' };
 
-const startScreen = (fasterBots: boolean, seed: Seed): StartSession => ({
+export const newSession = (seed: Seed): StartSession => ({
   screen: 'start',
   dialog: null,
-  fasterBots,
+  fasterBots: false,
+  sound: true,
   seed,
 });
-
-export const newSession = (seed: Seed): StartSession => startScreen(false, seed);
 
 const deal = (session: Session): Update => {
   if (session.screen === 'playing') {
     return NOT_AVAILABLE;
   }
 
-  const { fasterBots } = session;
+  const { fasterBots, sound } = session;
   const { value: game, seed } = newGame(session.seed);
 
-  return { ok: true, value: { screen: 'playing', game, lastMove: null, dialog: null, fasterBots, seed } };
+  return {
+    ok: true,
+    value: { screen: 'playing', game, lastMove: null, knocked: [], dialog: null, fasterBots, sound, seed },
+  };
 };
 
 const setFasterBots = (session: Session, fasterBots: boolean): Update => {
@@ -82,6 +89,16 @@ const applyMove = (game: Game, { player, move }: LastMove): Result<Game, PlayErr
   return knock(game, player);
 };
 
+const updateKnocked = (knocked: readonly Player[], { player, move }: LastMove): readonly Player[] => {
+  const others = knocked.filter((other) => other !== player);
+
+  if (move.type === 'knock') {
+    return [...others, player];
+  }
+
+  return others;
+};
+
 const makeMove = (session: Session, lastMove: LastMove): Update => {
   if (session.screen !== 'playing') {
     return NOT_AVAILABLE;
@@ -98,13 +115,13 @@ const makeMove = (session: Session, lastMove: LastMove): Update => {
   }
 
   const game = result.value;
-  const { fasterBots, seed } = session;
+  const { fasterBots, sound, seed } = session;
 
   if (game.status === 'won') {
-    return { ok: true, value: { screen: 'results', game, lastMove, dialog: null, fasterBots, seed } };
+    return { ok: true, value: { screen: 'results', game, lastMove, dialog: null, fasterBots, sound, seed } };
   }
 
-  return { ok: true, value: { ...session, game, lastMove } };
+  return { ok: true, value: { ...session, game, lastMove, knocked: updateKnocked(session.knocked, lastMove) } };
 };
 
 const takeBotTurn = (session: Session, bot: Bot): Update => {
@@ -132,7 +149,9 @@ const confirmNewGame = (session: Session): Update => {
     return NOT_AVAILABLE;
   }
 
-  return { ok: true, value: startScreen(session.fasterBots, session.seed) };
+  const { fasterBots, sound, seed } = session;
+
+  return { ok: true, value: { screen: 'start', dialog: null, fasterBots, sound, seed } };
 };
 
 /** The session after an action, or the reason the action was refused. */
@@ -141,6 +160,8 @@ export const update = (session: Session, action: Action): Update => {
   switch (action.type) {
     case 'set-faster-bots':
       return setFasterBots(session, action.fasterBots);
+    case 'set-sound':
+      return { ok: true, value: { ...session, sound: action.sound } };
     case 'deal':
       return deal(session);
     case 'play-card':
