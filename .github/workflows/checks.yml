@@ -44,5 +44,6 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
-      # These computers are slower than most, so tests get longer to finish.
-      - run: npx playwright test --project=${{ matrix.project }} --timeout=30000
+      # Tests get a long time, because these computers have no graphics card and Safari's engine is slow to draw without one.
+      # The "github" reporter shows each failure on the run's summary page.
+      - run: npx playwright test --project=${{ matrix.project }} --timeout=180000 --reporter=list,github

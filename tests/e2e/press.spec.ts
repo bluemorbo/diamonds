@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { openGame, ROUND_OF_BOTS } from './helpers';
+import { HINT_TIME, openGame, ROUND_OF_BOTS } from './helpers';
 
 /** The page, and any menu or dialog that is open, if there is more inside than fits. */
 const overflowing = (page: Page): Promise<readonly string[]> =>
@@ -43,6 +43,8 @@ test('pressing a button never makes a scrollbar appear', async ({ page }) => {
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: 'Deal the cards' }).click();
-  await page.clock.runFor(ROUND_OF_BOTS);
+  // Waits for the offer of a hint, because it would change which button is which if it arrived partway through.
+  await page.clock.runFor(ROUND_OF_BOTS + HINT_TIME);
+  await expect(page.locator('.hint-button')).toBeVisible();
   await expectNoOverflowWhenPressed(page, page.locator('main button:enabled:visible'));
 });

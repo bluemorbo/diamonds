@@ -603,8 +603,14 @@ a.main-button {
 
 /* Cards overlap, and squeeze closer together when there are a lot of them. */
 .leftovers li {
+  container-type: inline-size;
   flex: 0 1 calc(var(--unit) * 26);
   min-width: 0;
+}
+
+/* Smaller when the cards are squeezed, so that each 10 fits in the part that shows, even in a wide font. */
+.leftovers .card {
+  font-size: min(calc(var(--card-width) * 0.32), 65cqw);
 }
 
 .leftovers .card-symbol {

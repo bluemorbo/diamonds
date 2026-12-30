@@ -9,6 +9,9 @@ const MAX_HUMAN_TURNS = 52;
 /** Long enough for all three bots to take their turns. */
 export const ROUND_OF_BOTS = 6000;
 
+/** Long enough for a hint to be offered, once it is the human's turn. */
+export const HINT_TIME = 10_000;
+
 /** Keeps the tests quiet. Sounds still start and stop as normal, but are never connected to the speakers. */
 const DISCONNECT_SPEAKERS = `
   const connect = AudioNode.prototype.connect;

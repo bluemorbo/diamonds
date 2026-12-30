@@ -24,6 +24,12 @@ type SoundStarted = Readonly<{ state: string; time: number }>;
 
 const soundsStarted = (page: Page): Promise<readonly SoundStarted[]> => page.evaluate('window.soundsStarted');
 
+// GitHub's computers have nothing to play sound through, and Firefox waits until there is something.
+test.skip(
+  ({ browserName }) => browserName === 'firefox' && process.platform === 'linux',
+  'Firefox has no sound on Linux without speakers',
+);
+
 /** Deals a game in which Vector knocks in the first round. */
 const dealWithAKnock = async (page: Page): Promise<void> => {
   await page.getByRole('button', { name: 'Deal the cards' }).click();

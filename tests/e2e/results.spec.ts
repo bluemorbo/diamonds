@@ -29,29 +29,38 @@ const manyLeftovers: ResultsSession = {
   },
 };
 
-test('a lot of leftover cards can all be read on the smallest phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await openSavedGame(page, manyLeftovers);
-  await expect(page.getByRole('heading', { name: 'Cog won' })).toBeVisible();
+// Android and Linux don't have Palatino, and the font they use in its place has wider numbers. Georgia's are as wide.
+const FONTS = [
+  ['the usual font', '/* No change */'],
+  ['a wide font', ':root { --serif: Georgia, serif !important; }'],
+] as const;
 
-  const hiddenValues = await page.locator('.leftovers .card').evaluateAll((cards) =>
-    cards
-      .filter((card) => {
-        const value = card.querySelector('.card-corner span');
+FONTS.forEach(([name, css]) => {
+  test(`a lot of leftover cards can all be read on the smallest phone, in ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openSavedGame(page, manyLeftovers);
+    await page.addStyleTag({ content: css });
+    await expect(page.getByRole('heading', { name: 'Cog won' })).toBeVisible();
 
-        if (value === null) {
-          return true;
-        }
+    const hiddenValues = await page.locator('.leftovers .card').evaluateAll((cards) =>
+      cards
+        .filter((card) => {
+          const value = card.querySelector('.card-corner span');
 
-        const { left, right, top, height } = value.getBoundingClientRect();
-        const ends = [left + 1, right - 1].map((x) => document.elementFromPoint(x, top + height / 2));
+          if (value === null) {
+            return true;
+          }
 
-        return !ends.every((element) => card.contains(element));
-      })
-      .map((card) => card.parentElement?.getAttribute('aria-label')),
-  );
+          const { left, right, top, height } = value.getBoundingClientRect();
+          const ends = [left + 1, right - 1].map((x) => document.elementFromPoint(x, top + height / 2));
 
-  await expect(page.locator('.leftovers .card')).toHaveCount(36);
-  expect(hiddenValues).toEqual([]);
-  expect(await scrollableDistance(page)).toEqual({ sideways: 0, downwards: 0 });
+          return !ends.every((element) => card.contains(element));
+        })
+        .map((card) => card.parentElement?.getAttribute('aria-label')),
+    );
+
+    await expect(page.locator('.leftovers .card')).toHaveCount(36);
+    expect(hiddenValues).toEqual([]);
+    expect(await scrollableDistance(page)).toEqual({ sideways: 0, downwards: 0 });
+  });
 });
