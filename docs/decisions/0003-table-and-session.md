@@ -43,10 +43,10 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 
 With "Show hints" off, a player who seems stuck is offered a hint, so that nobody is left staring at the table.
 
-- A small "Need a hint?" button appears beside the status line after 15 seconds of the player's turn, or straight after their second wrong move in the same turn.
+- A small "Need a hint?" button appears beside the status line after 10 seconds of the player's turn, or straight after their second wrong move in the same turn.
 - Pressing it shows the same hints as above, with every card that can be played, for the rest of that turn. It doesn't pick out the best one, because choosing is the player's job.
 - It appears whether or not there is a card to play, so it doesn't give anything away.
-- The 15 seconds stop while a dialog is open or the player is looking at another tab. A wrong move doesn't start them again.
+- The 10 seconds stop while a dialog is open or the player is looking at another tab. A wrong move doesn't start them again.
 - Nothing that can be tapped moves when it appears. It never takes the keyboard's focus, the arrow keys skip it, and screen readers mention it once.
 - It is gone by the next turn, or when the page is refreshed. There is no setting for it, because it is easy to ignore.
 

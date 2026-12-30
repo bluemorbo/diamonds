@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from 'preact/hooks';
 
-const SECONDS_BEFORE_OFFER = 15;
+const SECONDS_BEFORE_OFFER = 10;
 
 const isPageVisible = (): boolean => document.visibilityState === 'visible';
 

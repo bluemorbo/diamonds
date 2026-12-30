@@ -4,7 +4,7 @@ import { diamonds, gameWith, hearts, spades } from '../engine/testHelpers';
 import { playingWith } from '../session/testHelpers';
 import { button, openSettings, show, wait } from './testHelpers';
 
-const HINT_TIME = 15_000;
+const HINT_TIME = 10_000;
 
 /** Holds the 8 of Diamonds and the 7 of Hearts, which are valid, and the 2 of Spades, which isn't. */
 const canPlay = playingWith({
@@ -29,7 +29,7 @@ describe('a hint is offered', () => {
   test.each([
     ['there is a card to play', canPlay],
     ['the only move is to knock', stuck],
-  ])('after 15 seconds, when %s', async (_, session) => {
+  ])('after 10 seconds, when %s', async (_, session) => {
     show(session);
 
     await wait(HINT_TIME - 1);

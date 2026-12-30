@@ -21,6 +21,7 @@ Run `npm install` first. Requires Node 24 or later.
 ## Where things are
 
 - `docs/decisions/`: the game's rules, bots, UI, stack and visual design. Read the relevant one before changing behaviour.
+- `docs/future-work.md`: ideas that haven't been decided or built. Don't start on one unless asked.
 - `src/`: the game's code. No tests go here.
   - `src/engine/`: the rules and the bots.
   - `src/session/`: which screen the player is on, turns, pauses and wording. Like the engine, it is pure functions and knows nothing about the UI.
