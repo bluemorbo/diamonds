@@ -22,7 +22,8 @@ export type PlayError = 'game-over' | 'not-your-turn' | 'card-not-in-hand' | 'ca
 export type KnockError = 'game-over' | 'not-your-turn' | 'has-valid-card';
 
 const HAND_SIZE = DECK.length / PLAYERS.length;
-const OPENING_CARD: Card = { suit: 'diamonds', rank: 7 };
+/** Always the first card played. */
+export const OPENING_CARD: Card = { suit: 'diamonds', rank: 7 };
 const EMPTY_TABLE: Table = { spades: null, hearts: null, diamonds: null, clubs: null };
 
 const PLAYER_TO_LEFT: Readonly<Record<Player, Player>> = {

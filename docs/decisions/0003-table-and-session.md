@@ -66,4 +66,4 @@ A short line beside the player's hand says what is happening or what to do next.
 ### Games in progress
 
 - The game is saved in the browser and resumes after a page refresh.
-- "New game" is in the menu. It abandons the current game, after asking for confirmation.
+- "New game" is in the menu. It abandons the current game, after asking for confirmation. The game pauses while it asks, then returns to the start screen.
