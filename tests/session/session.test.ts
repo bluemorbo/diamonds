@@ -16,8 +16,16 @@ const results: Session = act(playingWith({ game: gameWith({ hands: { human: [dia
 const botsTurn = playingWith({ game: gameWith({ hands: { rusty: [diamonds(8), spades(2)] }, turn: 'rusty' }) });
 
 describe('starting', () => {
-  test('begins on the start screen, with faster bots off, and sound and animations on', () => {
-    expect(newSession(1)).toEqual({ screen: 'start', dialog: null, fasterBots: false, sound: true, animations: true, seed: 1 });
+  test('begins on the start screen, with hints and faster bots off, and sound and animations on', () => {
+    expect(newSession(1)).toEqual({
+      screen: 'start',
+      dialog: null,
+      hints: false,
+      fasterBots: false,
+      sound: true,
+      animations: true,
+      seed: 1,
+    });
   });
 
   test('deals a new game', () => {
@@ -58,15 +66,35 @@ describe("the human's turn", () => {
     });
   });
 
-  test('refuses a card that is not valid', () => {
-    expect(update(playingWith(), { type: 'play-card', card: spades(2) })).toEqual({
-      ok: false,
-      error: 'card-not-valid',
+  test('remembers a card that is not valid as a mistake, and stays on the same turn', () => {
+    const move = { type: 'play', card: spades(2) } as const;
+    const once = act(playingWith(), { type: 'play-card', card: spades(2) });
+
+    expect(once).toEqual({ ...playingWith(), mistake: { move, attempt: 1 } });
+    expect(act(once, { type: 'play-card', card: spades(2) })).toEqual({
+      ...playingWith(),
+      mistake: { move, attempt: 2 },
     });
   });
 
-  test('refuses a knock when a card can be played', () => {
-    expect(update(playingWith(), { type: 'knock' })).toEqual({ ok: false, error: 'has-valid-card' });
+  test('remembers a knock when a card can be played as a mistake', () => {
+    expect(act(playingWith(), { type: 'knock' })).toEqual({
+      ...playingWith(),
+      mistake: { move: { type: 'knock' }, attempt: 1 },
+    });
+  });
+
+  test('forgets a mistake after the next valid move', () => {
+    const session = act(playingWith(), { type: 'knock' }, { type: 'play-card', card: diamonds(8) });
+
+    expect(session).toMatchObject({ screen: 'playing', mistake: null });
+  });
+
+  test('refuses a card the human does not hold', () => {
+    expect(update(playingWith(), { type: 'play-card', card: diamonds(6) })).toEqual({
+      ok: false,
+      error: 'card-not-in-hand',
+    });
   });
 
   test("refuses a card on a bot's turn, such as from a double click", () => {
@@ -184,7 +212,15 @@ describe('abandoning a game', () => {
       { type: 'confirm-new-game' },
     );
 
-    expect(session).toEqual({ screen: 'start', dialog: null, fasterBots: true, sound: false, animations: false, seed: 9 });
+    expect(session).toEqual({
+      screen: 'start',
+      dialog: null,
+      hints: true,
+      fasterBots: true,
+      sound: false,
+      animations: false,
+      seed: 9,
+    });
   });
 
   test('is refused without asking first', () => {

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { openGame, playToTheEnd, ROUND_OF_BOTS, scrollableDistance } from './helpers';
+import { openGame, playToTheEnd, ROUND_OF_BOTS, scrollableDistance, turnOnHints } from './helpers';
 
 // Browser toolbars are already taken off these heights.
 const SCREENS = [
@@ -67,6 +67,7 @@ SCREENS.forEach(([name, width, height]) => {
     expect(await settings.evaluate((dialog) => dialog.scrollHeight - dialog.clientHeight)).toBe(0);
     await page.keyboard.press('Escape');
 
+    await turnOnHints(page);
     await page.getByRole('button', { name: 'Deal the cards' }).click();
     await page.clock.runFor(ROUND_OF_BOTS);
     expect(await scrollableDistance(page)).toEqual(NO_SCROLLING);

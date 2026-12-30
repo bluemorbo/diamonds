@@ -39,21 +39,17 @@ describe('start screen', () => {
     expect(explanation?.textContent).toMatch(/less time thinking/);
   });
 
-  test('has a switch for sound, which is on to begin with', () => {
-    show(newSession(1));
-
-    expect(screen.getByRole('switch', { name: 'Sound' })).toHaveProperty('checked', true);
-  });
-
-  test('has a switch for animations, which is on to begin with and stays as it was left in the settings', async () => {
+  test('leaves sound and animations to the settings, where they are on to begin with and stay as they are left', async () => {
     const user = show(newSession(1));
-    const animations = screen.getByRole('switch', { name: 'Animations' });
+    expect(screen.queryByRole('switch', { name: 'Sound' })).toBeNull();
 
-    expect(animations).toHaveProperty('checked', true);
+    await openSettings(user);
+    expect(screen.getByRole('switch', { name: 'Sound' })).toHaveProperty('checked', true);
+    expect(screen.getByRole('switch', { name: 'Animations' })).toHaveProperty('checked', true);
 
-    await user.click(animations);
+    await user.click(screen.getByRole('switch', { name: 'Animations' }));
+    await user.click(button('Done'));
     await user.click(button('Deal the cards'));
-
     await openSettings(user);
 
     expect(screen.getByRole('switch', { name: 'Animations' })).toHaveProperty('checked', false);

@@ -22,9 +22,9 @@ describe('saving', () => {
   test('happens when a setting changes', async () => {
     const user = show(newSession(1));
 
-    await user.click(screen.getByRole('switch', { name: 'Sound' }));
+    await user.click(screen.getByRole('switch', { name: 'Faster bots' }));
 
-    expect(saveSession).toHaveBeenLastCalledWith(expect.objectContaining({ sound: false }));
+    expect(saveSession).toHaveBeenLastCalledWith(expect.objectContaining({ fasterBots: true }));
   });
 });
 

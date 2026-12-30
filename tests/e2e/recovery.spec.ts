@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { openGame, ROUND_OF_BOTS } from './helpers';
+import { flipSetting, openGame, ROUND_OF_BOTS } from './helpers';
 
 test('after a crash, a new game starts with a clean save', async ({ page }) => {
   await openGame(page);
-  await page.getByText('Sound', { exact: true }).click();
+  await flipSetting(page, 'Sound');
   await page.getByRole('button', { name: 'Deal the cards' }).click();
   await expect(page.getByRole('status')).toBeVisible();
 
@@ -22,5 +22,7 @@ test('after a crash, a new game starts with a clean save', async ({ page }) => {
   await page.getByRole('button', { name: 'Start a new game' }).click();
 
   await expect(page.getByRole('button', { name: 'Deal the cards' })).toBeVisible();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByRole('switch', { name: 'Sound' })).toBeChecked();
 });

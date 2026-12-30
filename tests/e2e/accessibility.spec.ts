@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { openGame, playToTheEnd, ROUND_OF_BOTS } from './helpers';
+import { openGame, playToTheEnd, ROUND_OF_BOTS, turnOnHints } from './helpers';
 
 const MINIMUM_CONTRAST = 4.5;
 
@@ -109,11 +109,12 @@ test.describe('contrast', () => {
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'About faster bots' }).focus();
-    await expectGoodContrast(page, ['.dialog .switch label', '.dialog .tooltip', '.dialog .main-button']);
+    await expectGoodContrast(page, ['.dialog .switch label', '.dialog .info-button:focus + .tooltip', '.dialog .main-button']);
   });
 
   test('is good during a game', async ({ page }) => {
     await openGame(page);
+    await turnOnHints(page);
     await page.getByRole('button', { name: 'Deal the cards' }).click();
     await expectGoodContrast(page, ['h1', '.seat-name', '.status', '.knock-button', '.thinking .badge', RED_CARD]);
 
@@ -123,6 +124,7 @@ test.describe('contrast', () => {
 
   test('is good on the results', async ({ page }) => {
     await openGame(page);
+    await turnOnHints(page);
     await page.getByRole('button', { name: 'Deal the cards' }).click();
     await playToTheEnd(page, () => page.locator('.rail button:enabled').first().click());
 

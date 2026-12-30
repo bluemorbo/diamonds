@@ -813,6 +813,11 @@ h1 {
   .seat.knocking .badge {
     animation: pop 0.4s;
   }
+
+  .mistaken .card,
+  .mistaken .knock-label {
+    animation: shake 0.35s;
+  }
 }
 
 /* Two quick bumps, in time with the two raps of the sound. */
@@ -828,6 +833,23 @@ h1 {
   60% {
     translate: 0 7px;
   }
+}
+
+/* Shakes its head at a move that isn't allowed. */
+@keyframes shake {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+
+.knock-label {
+  display: inline-block;
 }
 
 @keyframes pop {
@@ -1013,7 +1035,7 @@ h1 {
   grid-area: knock;
 }
 
-.knock-button:enabled {
+:where(.hinting) .knock-button:enabled {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
@@ -1044,25 +1066,26 @@ h1 {
     2px 5px 6px rgb(0 0 0 / 42%);
 }
 
-.hand button:enabled .card {
+:where(.hinting) .hand button:enabled .card {
   box-shadow:
     0 5px 0 3px #a98a2c,
     5px 14px 14px rgb(0 0 0 / 50%);
 }
 
-.hand button:enabled {
+/* ":where" adds no weight, so the styles for hover, focus and press still win. */
+:where(.hinting) .hand button:enabled {
   outline: 3px solid var(--gold);
   outline-offset: 0;
   transform: translateY(-6px);
 }
 
 /* Only the paper gets darker. The ink stays strong, so the cards are still easy to read. */
-.hand.choosing button:disabled .card {
+.hinting button:disabled .card {
   background: linear-gradient(155deg, #c4c3be, #b3afa5);
 }
 
-.hand.choosing button:disabled .hearts,
-.hand.choosing button:disabled .diamonds {
+.hinting button:disabled .hearts,
+.hinting button:disabled .diamonds {
   color: #8a0b15;
 }
 
@@ -1487,6 +1510,11 @@ button:enabled:active::after {
 
   .close-button {
     top: 6px;
+  }
+
+  .settings {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 32px;
   }
 
   .panel-content {

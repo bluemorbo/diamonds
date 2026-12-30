@@ -36,7 +36,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 - The felt and wood are two small repeating images, about 3 KB and 4 KB. They were generated from random noise, so there is no artist's licence to follow. They are grey, and darken the colour behind them, so the colours can be changed in the CSS.
 - Bots sit in flat, plain boxes. Card backs are blue with a muted border, not red or white.
 - Whose turn it is shows in the status line. On a bot's turn, that bot also has a gold outline and three dots.
-- Buttons, switches and playable cards get lighter under the cursor. When pressed, buttons and cards shrink and darken, as if pushed away from the player. Switches slide instead.
+- Buttons, switches and cards that can be chosen get lighter under the cursor. When pressed, buttons and cards shrink and darken, as if pushed away from the player. Switches slide instead.
 
 ### Bots
 
@@ -58,6 +58,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 - Played cards slide to the table, growing or shrinking to fit as they go. A bot's card comes from its seat, and the human's from its place in the hand.
 - When a suit is finished, its cards slide together into a pile once the last one has landed.
 - A knock is two quick bumps, in time with the sound: a bot's box, or the human's hand and Knock button.
+- A card or Knock button that can't be used shakes quickly from side to side, like a shake of the head.
 - Movement is unhurried and easy to follow. A card takes about half a second to reach the table, to be tuned by eye. The next player's thinking time starts straight away, so the movement never slows the game down.
 - When the player wins, confetti falls once over the results, for about five seconds. Some pieces are diamonds. It never blocks a click.
 - Cards already on the table stay still when a saved game is reopened.

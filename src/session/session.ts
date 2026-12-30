@@ -9,7 +9,10 @@ import { thinkingTime } from './thinkingTime';
 
 export type LastMove = Readonly<{ player: Player; move: Move }>;
 
-export type Settings = Readonly<{ fasterBots: boolean; sound: boolean; animations: boolean }>;
+/** A move the human tried that the rules don't allow. The attempts are counted, so that each one can be shown. */
+export type Mistake = Readonly<{ move: Move; attempt: number }>;
+
+export type Settings = Readonly<{ hints: boolean; fasterBots: boolean; sound: boolean; animations: boolean }>;
 
 type Shared = Settings & Readonly<{ seed: Seed }>;
 
@@ -26,6 +29,8 @@ export type PlayingSession = Shared &
     lastMove: LastMove | null;
     /** Everyone whose latest move was a knock. */
     knocked: readonly Player[];
+    /** Since the last valid move. */
+    mistake: Mistake | null;
     dialog: InfoDialog | 'confirm-new-game' | null;
   }>;
 
@@ -36,6 +41,7 @@ export type ResultsSession = Shared &
 export type Session = StartSession | PlayingSession | ResultsSession;
 
 export type Action =
+  | Readonly<{ type: 'set-hints'; hints: boolean }>
   | Readonly<{ type: 'set-faster-bots'; fasterBots: boolean }>
   | Readonly<{ type: 'set-sound'; sound: boolean }>
   | Readonly<{ type: 'set-animations'; animations: boolean }>
@@ -59,13 +65,19 @@ const NOT_AVAILABLE: Update = { ok: false, error: 'not-available' };
 export const newSession = (seed: Seed): StartSession => ({
   screen: 'start',
   dialog: null,
+  hints: false,
   fasterBots: false,
   sound: true,
   animations: true,
   seed,
 });
 
-const settingsOf = ({ fasterBots, sound, animations }: Session): Settings => ({ fasterBots, sound, animations });
+const settingsOf = ({ hints, fasterBots, sound, animations }: Session): Settings => ({
+  hints,
+  fasterBots,
+  sound,
+  animations,
+});
 
 const deal = (session: Session): Update => {
   if (session.screen === 'playing') {
@@ -76,7 +88,16 @@ const deal = (session: Session): Update => {
 
   return {
     ok: true,
-    value: { ...settingsOf(session), screen: 'playing', game, lastMove: null, knocked: [], dialog: null, seed },
+    value: {
+      ...settingsOf(session),
+      screen: 'playing',
+      game,
+      lastMove: null,
+      knocked: [],
+      mistake: null,
+      dialog: null,
+      seed,
+    },
   };
 };
 
@@ -119,7 +140,24 @@ const makeMove = (session: Session, lastMove: LastMove): Update => {
     return { ok: true, value: { ...settingsOf(session), screen: 'results', game, lastMove, dialog: null, seed: session.seed } };
   }
 
-  return { ok: true, value: { ...session, game, lastMove, knocked: updateKnocked(session.knocked, lastMove) } };
+  return {
+    ok: true,
+    value: { ...session, game, lastMove, knocked: updateKnocked(session.knocked, lastMove), mistake: null },
+  };
+};
+
+/** Without hints the human can try any move, so one the rules don't allow is remembered instead of refused. */
+const makeHumanMove = (session: Session, move: Move): Update => {
+  const result = makeMove(session, { player: 'human', move });
+  const isMistake = !result.ok && (result.error === 'card-not-valid' || result.error === 'has-valid-card');
+
+  if (session.screen !== 'playing' || !isMistake) {
+    return result;
+  }
+
+  const attempt = (session.mistake?.attempt ?? 0) + 1;
+
+  return { ok: true, value: { ...session, mistake: { move, attempt } } };
 };
 
 const takeBotTurn = (session: Session, bot: Bot): Update => {
@@ -154,6 +192,8 @@ const confirmNewGame = (session: Session): Update => {
 // oxlint-disable-next-line typescript/consistent-return -- the rule can't tell that every action is handled, but the compiler can
 export const update = (session: Session, action: Action): Update => {
   switch (action.type) {
+    case 'set-hints':
+      return { ok: true, value: { ...session, hints: action.hints } };
     case 'set-faster-bots':
       return { ok: true, value: { ...session, fasterBots: action.fasterBots } };
     case 'set-sound':
@@ -163,9 +203,9 @@ export const update = (session: Session, action: Action): Update => {
     case 'deal':
       return deal(session);
     case 'play-card':
-      return makeMove(session, { player: 'human', move: { type: 'play', card: action.card } });
+      return makeHumanMove(session, { type: 'play', card: action.card });
     case 'knock':
-      return makeMove(session, { player: 'human', move: { type: 'knock' } });
+      return makeHumanMove(session, { type: 'knock' });
     case 'take-bot-turn':
       return takeBotTurn(session, action.bot);
     case 'open-how-to-play':

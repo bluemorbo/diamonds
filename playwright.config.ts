@@ -1,13 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Its own port, and no lock, so the tests can run while the game is being shared with "npm run preview".
+const PORT = 4180;
+const ADDRESS = `http://localhost:${PORT}`;
+
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: true,
   timeout: 10_000,
-  use: { baseURL: 'http://localhost:4173' },
+  use: { baseURL: ADDRESS },
   webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: `npm run preview -- --port ${PORT} --strictPort --bypass-lock`,
+    url: ADDRESS,
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

@@ -1,7 +1,7 @@
 import type { RefObject } from 'preact';
 import { useEffect } from 'preact/hooks';
 
-/** The human's valid cards, or the Knock button when there are none. Everything else on the rail is disabled. */
+/** With hints on, only valid cards are enabled, or Knock when there are none. With hints off, everything is. */
 const choicesOn = (rail: HTMLElement): readonly HTMLButtonElement[] =>
   Array.from(rail.querySelectorAll<HTMLButtonElement>('button:enabled'));
 
@@ -35,7 +35,7 @@ const moveSelection = (rail: HTMLElement, step: -1 | 1): void => {
 };
 
 /**
- * Selects the first valid card, or Knock, whenever `turn` changes to a new turn for the human, and lets the
+ * Selects the first choice whenever `turn` changes to a new turn for the human, and lets the
  * arrow keys move between them from anywhere on the page. A null turn means the human can't play at the moment.
  */
 export const useCardKeys = (railRef: RefObject<HTMLElement | null>, turn: unknown): void => {

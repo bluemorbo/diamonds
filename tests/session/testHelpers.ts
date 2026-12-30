@@ -8,14 +8,16 @@ import { deepFreeze, diamonds, gameWith, spades, unwrap } from '../engine/testHe
 export const act = (session: Session, ...actions: readonly Action[]): Session =>
   actions.reduce((current, action) => deepFreeze(unwrap(update(current, action))), session);
 
-/** A session on the human's turn, holding the 8 of Diamonds, which is valid, and the 2 of Spades, which isn't. */
+/** A session on the human's turn with hints on, holding the 8 of Diamonds, which is valid, and the 2 of Spades, which isn't. */
 export const playingWith = (changes: Partial<PlayingSession> = {}): PlayingSession =>
   deepFreeze({
     screen: 'playing',
     game: gameWith({ hands: { human: [diamonds(8), spades(2)] } }),
     lastMove: null,
     knocked: [],
+    mistake: null,
     dialog: null,
+    hints: true,
     fasterBots: false,
     sound: true,
     animations: true,

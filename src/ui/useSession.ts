@@ -34,7 +34,7 @@ const applyAction = (state: State, action: Action | LastCardLanded): State => {
   try {
     const result = update(state.session, action);
 
-    // Only late input is ever refused, such as the second click of a double click. The screen is already up to date.
+    // Mistakes aren't refused, only late input is, such as the second click of a double click. The screen is already up to date.
     if (!result.ok) {
       return state;
     }

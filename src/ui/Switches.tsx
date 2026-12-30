@@ -49,6 +49,14 @@ function Info({ label, children }: InfoProps): JSX.Element {
 
 type Props = Readonly<{ isOn: boolean; dispatch: Dispatch }>;
 
+export function HintsSwitch({ isOn, dispatch }: Props): JSX.Element {
+  return (
+    <Switch label="Show hints" isOn={isOn} onChange={(hints) => dispatch({ type: 'set-hints', hints })}>
+      <Info label="About hints">Points out the cards you can play, and when to knock.</Info>
+    </Switch>
+  );
+}
+
 export function FasterBotsSwitch({ isOn, dispatch }: Props): JSX.Element {
   return (
     <Switch

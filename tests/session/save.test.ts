@@ -5,7 +5,7 @@ import { readSave, writeSave } from '../../src/session/save';
 import type { Session } from '../../src/session/session';
 import { newSession } from '../../src/session/session';
 import { seeds } from '../engine/testHelpers';
-import { act, playThrough, playToResults } from './testHelpers';
+import { act, playingWith, playThrough, playToResults } from './testHelpers';
 
 const start = newSession(3);
 const dealt = act(start, { type: 'deal' });
@@ -16,7 +16,7 @@ const damaged = { ok: false, error: 'damaged' };
 
 /** A real save with some of its session replaced. */
 const saveWith = (session: Session, changes: object): string =>
-  JSON.stringify({ version: 2, session: { ...session, ...changes } });
+  JSON.stringify({ version: 3, session: { ...session, ...changes } });
 
 const gameIn = (session: Session) => {
   if (session.screen === 'start') {
@@ -36,7 +36,7 @@ describe('saving', () => {
   });
 
   test('keeps the settings', () => {
-    const session = act(start, { type: 'set-faster-bots', fasterBots: true }, { type: 'set-sound', sound: false }, {
+    const session = act(start, { type: 'set-hints', hints: true }, { type: 'set-faster-bots', fasterBots: true }, { type: 'set-sound', sound: false }, {
       type: 'set-animations',
       animations: false,
     });
@@ -49,6 +49,12 @@ describe('saving', () => {
   });
 });
 
+test('a save does not bring back a mistake', () => {
+  const session = playingWith();
+
+  expect(readSave(writeSave(act(session, { type: 'knock' })))).toMatchObject(readSave(writeSave(session)));
+});
+
 describe('a save that cannot be used', () => {
   test.each([
     ['empty text', ''],
@@ -56,10 +62,11 @@ describe('a save that cannot be used', () => {
     ['null', 'null'],
     ['a number', '5'],
     ['a list', '[]'],
-    ['no session', '{"version":2}'],
+    ['no session', '{"version":3}'],
     ['an unknown screen', saveWith(midGame, { screen: 'shop' })],
     ['a missing setting', saveWith(start, { sound: undefined })],
     ['a missing animations setting', saveWith(start, { animations: undefined })],
+    ['a missing hints setting', saveWith(start, { hints: undefined })],
     ['a setting of the wrong type', saveWith(start, { fasterBots: 'yes' })],
     ['a seed that is not a number', saveWith(start, { seed: null })],
     ['no game', saveWith(midGame, { game: undefined })],

@@ -31,9 +31,22 @@ export const openGame = async (page: Page): Promise<void> => {
   await page.goto('/');
 };
 
+/** Without hints every card can be tried, so tests that need a valid card turn them on. */
+export const turnOnHints = async (page: Page): Promise<void> => {
+  await page.locator('main').getByText('Show hints', { exact: true }).click();
+};
+
+/** Changes a setting that is only in Settings. */
+export const flipSetting = async (page: Page, name: string): Promise<void> => {
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('dialog').getByText(name, { exact: true }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+};
+
 export const heading = (page: Page): Locator => page.getByRole('heading', { level: 1 });
 
-/** Takes the human's turns, and lets the bots take theirs, until somebody wins. */
+/** Takes the human's turns, with hints on, and lets the bots take theirs, until somebody wins. */
 export const playToTheEnd = async (page: Page, takeTurn: () => Promise<void>, turnsLeft = MAX_HUMAN_TURNS): Promise<void> => {
   await page.clock.runFor(ROUND_OF_BOTS);
 

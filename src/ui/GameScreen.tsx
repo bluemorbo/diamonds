@@ -2,11 +2,11 @@ import type { JSX, TargetedMouseEvent } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { BOTS } from '../engine/bots';
 import type { Card } from '../engine/cards';
-import { hasCard, SUITS } from '../engine/cards';
+import { hasCard, isSameCard, SUITS } from '../engine/cards';
 import type { Game, Player } from '../engine/game';
 import { canKnock, validCards, whoseTurn } from '../engine/game';
 import { sortHand } from '../session/hands';
-import type { LastMove, PlayingSession, ResultsSession } from '../session/session';
+import type { LastMove, Mistake, PlayingSession, ResultsSession } from '../session/session';
 import { statusLine } from '../session/statusLine';
 import { cardName, cardTip, knockTip, moveText } from '../session/wording';
 import { BotSeat } from './BotSeat';
@@ -36,38 +36,82 @@ function MoveAnnouncement({ lastMove }: Readonly<{ lastMove: LastMove | null }>)
   );
 }
 
-const handClass = (isHumansTurn: boolean): string => {
-  if (isHumansTurn) {
-    return 'hand choosing';
+const isMistakenCard = (mistake: Mistake | null, card: Card): boolean =>
+  mistake?.move.type === 'play' && isSameCard(mistake.move.card, card);
+
+const isMistakenKnock = (mistake: Mistake | null): boolean => mistake?.move.type === 'knock';
+
+const mistakenClass = (isMistaken: boolean): string => {
+  if (isMistaken) {
+    return 'mistaken';
   }
 
-  return 'hand';
+  return '';
 };
 
-type HandProps = Readonly<{ game: Game; playCard: (card: Card, from: DOMRect) => void }>;
+/** Changes with every mistake. As a key, it draws what is inside a button again, so that it shakes each time. */
+const shakeKey = (mistake: Mistake | null, isMistaken: boolean): number => {
+  if (mistake === null || !isMistaken) {
+    return 0;
+  }
 
-function Hand({ game, playCard }: HandProps): JSX.Element {
+  return mistake.attempt;
+};
+
+type HandProps = Readonly<{
+  game: Game;
+  hints: boolean;
+  mistake: Mistake | null;
+  playCard: (card: Card, from: DOMRect) => void;
+}>;
+
+function Hand({ game, hints, mistake, playCard }: HandProps): JSX.Element {
   const isHumansTurn = whoseTurn(game) === 'human';
   const valid = validCards(game);
 
   return (
-    <ul class={handClass(isHumansTurn)} aria-label="Your hand">
-      {sortHand(game.hands.human).map((card) => (
-        <li key={cardName(card)}>
-          <button
-            type="button"
-            aria-label={cardName(card)}
-            title={cardTip(game, card)}
-            disabled={!isHumansTurn || !hasCard(valid, card)}
-            onClick={(event: TargetedMouseEvent<HTMLButtonElement>) =>
-              playCard(card, event.currentTarget.getBoundingClientRect())
-            }
-          >
-            <CardFace card={card} />
-          </button>
-        </li>
-      ))}
+    <ul class="hand" aria-label="Your hand">
+      {sortHand(game.hands.human).map((card) => {
+        const isMistaken = isMistakenCard(mistake, card);
+
+        return (
+          <li key={cardName(card)}>
+            <button
+              type="button"
+              class={mistakenClass(isMistaken)}
+              aria-label={cardName(card)}
+              title={cardTip(game, card, hints)}
+              disabled={!isHumansTurn || (hints && !hasCard(valid, card))}
+              onClick={(event: TargetedMouseEvent<HTMLButtonElement>) =>
+                playCard(card, event.currentTarget.getBoundingClientRect())
+              }
+            >
+              <CardFace key={shakeKey(mistake, isMistaken)} card={card} />
+            </button>
+          </li>
+        );
+      })}
     </ul>
+  );
+}
+
+type KnockButtonProps = Readonly<{ game: Game; hints: boolean; mistake: Mistake | null; onClick: () => void }>;
+
+function KnockButton({ game, hints, mistake, onClick }: KnockButtonProps): JSX.Element {
+  const isMistaken = isMistakenKnock(mistake);
+
+  return (
+    <button
+      type="button"
+      class={`knock-button ${mistakenClass(isMistaken)}`}
+      title={knockTip(game, hints)}
+      disabled={whoseTurn(game) !== 'human' || (hints && !canKnock(game))}
+      onClick={onClick}
+    >
+      <span key={shakeKey(mistake, isMistaken)} class="knock-label">
+        Knock
+      </span>
+    </button>
   );
 }
 
@@ -88,17 +132,30 @@ const knockedIn = (session: GameSession): readonly Player[] => {
   return session.knocked;
 };
 
-/** Bumps the hand when the human knocks, just as a bot's box bumps. */
-const railClass = (lastMove: LastMove | null): string => {
+const mistakeIn = (session: GameSession): Mistake | null => {
+  if (session.screen === 'results') {
+    return null;
+  }
+
+  return session.mistake;
+};
+
+/** Bumps the hand when the human knocks, just as a bot's box bumps. Hints only show on the human's turn. */
+const railClass = ({ game, lastMove, hints }: GameSession): string => {
   if (lastMove?.player === 'human' && lastMove.move.type === 'knock') {
     return 'rail knocking';
+  }
+
+  if (hints && whoseTurn(game) === 'human') {
+    return 'rail hinting';
   }
 
   return 'rail';
 };
 
 export function GameScreen({ session, dispatch }: Props): JSX.Element {
-  const { game, lastMove } = session;
+  const { game, lastMove, hints } = session;
+  const mistake = mistakeIn(session);
   const knocked = knockedIn(session);
   const railRef = useRef<HTMLElement>(null);
   const seatsRef = useRef<HTMLDivElement>(null);
@@ -130,25 +187,18 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
             key={suit}
             suit={suit}
             run={game.table[suit]}
+            hints={hints}
             findStart={() => findStartOf(lastMove, seatsRef.current, chosenFrom)}
           />
         ))}
       </section>
-      <section class={railClass(lastMove)} aria-label="Your turn" ref={railRef}>
+      <section class={railClass(session)} aria-label="Your turn" ref={railRef}>
         <MoveAnnouncement lastMove={lastMove} />
         <p class="status" role="status">
-          {statusLine(game)}
+          {statusLine(game, { hints, mistake })}
         </p>
-        <Hand game={game} playCard={playCard} />
-        <button
-          type="button"
-          class="knock-button"
-          title={knockTip(game)}
-          disabled={whoseTurn(game) !== 'human' || !canKnock(game)}
-          onClick={() => dispatch({ type: 'knock' })}
-        >
-          Knock
-        </button>
+        <Hand game={game} hints={hints} mistake={mistake} playCard={playCard} />
+        <KnockButton game={game} hints={hints} mistake={mistake} onClick={() => dispatch({ type: 'knock' })} />
       </section>
     </main>
   );

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { openGame, ROUND_OF_BOTS } from './helpers';
+import { flipSetting, openGame, ROUND_OF_BOTS } from './helpers';
 
 /** Notes each sound as it starts, and keeps hold of the page's audio so the test can tell when it is allowed to play. */
 const LISTEN = `
@@ -41,7 +41,7 @@ test('a knock is two raps that the browser really plays', async ({ page }) => {
 test('a knock is silent with sound turned off', async ({ page }) => {
   await page.addInitScript({ content: LISTEN });
   await openGame(page);
-  await page.getByText('Sound', { exact: true }).click();
+  await flipSetting(page, 'Sound');
   await dealWithAKnock(page);
 
   expect(await soundsStarted(page)).toEqual([]);

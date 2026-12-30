@@ -168,6 +168,7 @@ describe('settings', () => {
     const switches = within(screen.getByRole('dialog', { name: 'Settings' })).getAllByRole('switch');
 
     expect(switches.map((element) => element.closest('.switch')?.querySelector('label')?.textContent)).toEqual([
+      'Show hints',
       'Faster bots',
       'Sound',
       'Animations',

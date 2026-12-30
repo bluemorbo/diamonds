@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Card } from '../../src/engine/cards';
 import { DECK } from '../../src/engine/cards';
 import type { PlayingSession } from '../../src/session/session';
-import { openGame, openSavedGame, ROUND_OF_BOTS, scrollableDistance } from './helpers';
+import { openGame, openSavedGame, ROUND_OF_BOTS, scrollableDistance, turnOnHints } from './helpers';
 
 /** Every Spade but the King is on the table, and the human can finish the suit. */
 const almostCompleteSuit = (): PlayingSession => {
@@ -19,12 +19,14 @@ const almostCompleteSuit = (): PlayingSession => {
   return {
     screen: 'playing',
     dialog: null,
+    hints: true,
     fasterBots: false,
     sound: true,
     animations: true,
     seed: 1,
     lastMove: { player: 'vector', move: { type: 'play', card: { suit: 'spades', rank: 12 } } },
     knocked: [],
+    mistake: null,
     game: {
       status: 'playing',
       turn: 'human',
@@ -65,6 +67,7 @@ const HOLD_MOVEMENTS = '*, *::before, *::after { animation-play-state: paused !i
 
 test("the human's card slides from where it was in the hand", async ({ page }) => {
   await openGame(page);
+  await turnOnHints(page);
   await page.getByRole('button', { name: 'Deal the cards' }).click();
   await page.clock.runFor(ROUND_OF_BOTS);
   await page.addStyleTag({ content: HOLD_MOVEMENTS });
@@ -86,6 +89,7 @@ test("the human's card slides from where it was in the hand", async ({ page }) =
 
 test('a card on its way to the table does not block a click', async ({ page }) => {
   await openGame(page);
+  await turnOnHints(page);
   await page.getByRole('button', { name: 'Deal the cards' }).click();
   await page.clock.runFor(ROUND_OF_BOTS);
   await page.addStyleTag({ content: HOLD_MOVEMENTS });

@@ -81,7 +81,7 @@ const PANELS: readonly Panel[] = [
   {
     Picture: HandPicture,
     rules: [
-      { title: 'If you can play, you must.', detail: 'Cards you can play are raised.' },
+      { title: 'If you can play, you must.', detail: 'Turn on "Show hints" if you want help spotting a card.' },
       { title: 'Nothing to play? Knock.', detail: 'Your turn passes to the next player.' },
     ],
   },

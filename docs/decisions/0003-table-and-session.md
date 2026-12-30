@@ -21,20 +21,29 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 
 ### The human's turn
 
-- Valid cards are raised with a gold outline. Invalid cards are shaded and cannot be selected.
-- On a bot's turn, no cards are shaded, so the player can plan ahead.
+- Finding a card to play is part of the fun, so the game doesn't point them out unless hints are on (see below).
+- The player can try any card. If it isn't valid, it shakes and stays in the hand, and the status line says why. There is no penalty, and they can try again.
+- On a bot's turn, the cards look the same but can't be played, so the player can plan ahead.
 - A single click or tap plays a card. There is no dragging.
-- On a keyboard, the left and right arrows move between valid cards and Enter plays the selected one. The selected card is highlighted.
-- When there is no valid card, the Knock button is selected instead, and Enter knocks.
-- The player presses a Knock button to end their turn when they have no valid card. The button is disabled whenever they hold one, and lights up when it is needed.
+- On a keyboard, the left and right arrows move between the cards and the Knock button, and Enter plays the selected one. The selected card is highlighted.
+- The player presses a Knock button to end their turn when they have no valid card. If they do have one, the button shakes and the status line tells them so, but not which card.
 - There is no turn timer.
 - The hand is grouped by suit, each from Ace to King. The suits are always in the same order as the table: Spades, Hearts, Clubs, then Diamonds. This alternates black and red, so Hearts and Diamonds are easy to tell apart. When a suit runs out the others stay where they are, even if two of the same colour end up side by side, because cards switching places is confusing.
+
+### Hints
+
+"Show hints" is off by default. With it on:
+
+- Valid cards are raised with a gold outline. Invalid cards are shaded and can't be chosen.
+- The Knock button is disabled whenever there is a valid card, and lights up when it is needed.
+- The arrow keys only move between valid cards. When there are none, Knock is selected instead.
+- The status line and tooltips say what to do next, such as "Play the 7 of Diamonds" and "Next: 4 or 10 of Spades".
 
 ### What the human can see
 
 - The cards on the table and their own hand
 - How many cards each bot has left
-- Tooltips on hover, such as which cards a suit needs next, or why a card or Knock can't be used
+- Tooltips on hover, such as how far a suit has got, or how many cards a bot has left
 - Whose turn it is, including while a bot is thinking
 - When a player knocks. A bot's box bumps twice, and a bright "Knocked" label stays on it until its next turn. There is also a short knocking sound for every player's knock, including the human's.
 - Each bot's name and face. Difficulty is not shown, but the faces hint at it.
@@ -43,23 +52,23 @@ The game rules are in [0002](0002-game-rules.md) and the bots are described in [
 
 A short line beside the player's hand says what is happening or what to do next. Screen readers announce it when it changes.
 
-- First turn, holding the 7 of Diamonds: "Play the 7 of Diamonds"
-- Any other turn with a valid card: "Play a card"
-- No valid card: "No card to play, so knock"
+- The human's turn: "Your turn", or "You go first" at the start of a game
+- After a card that isn't valid: "That card doesn't fit yet", or "The 7 of Diamonds goes first" at the start of a game
+- After a knock with a valid card in hand: "You have a card to play"
+- The human's turn with hints on: "Play the 7 of Diamonds", "Play a card" or "No card to play, so knock"
 - A bot's turn: "Waiting for Vector…"
 - The end of the game: "That's your last card!" or "That's Vector's last card!"
 
 ### Starting a new game
 
 - The start screen introduces the three bots, with a "Deal the cards" button and a "How to play" link.
+- A "Show hints" switch points out the cards that can be played (see above). It is off by default, and has an "i" that explains it too.
 - A "Faster bots" switch shortens the bots' thinking time (see [0001](0001-bots.md)). It is off by default. An "i" beside it explains what it does, on hover, tap or keyboard focus.
-- A "Sound" switch turns the sound off. It is on by default.
-- An "Animations" switch turns off all movement. It is on by default.
 
 ### Menu and settings
 
 - The menu button is in the top right corner of every screen. It offers "How to play" and "Settings", and "New game" while there is a game to leave.
-- "Settings" has the same three switches as the start screen. The game pauses while it is open, and changes take effect straight away, so the bots can be made faster partway through a game.
+- "Settings" has the two switches from the start screen, and two more that are on by default: "Sound", and "Animations", which turns off all movement. Four switches would not fit on the start screen of a small phone. The game pauses while it is open, and changes take effect straight away, so hints can be turned on partway through a turn.
 
 ### Learning the rules
 

@@ -84,8 +84,8 @@ export const nextCardsText = (suit: Suit, run: Run): string => {
 };
 
 /** The tooltip for a card in the human's hand. */
-export const cardTip = (game: Game, card: Card): string => {
-  if (whoseTurn(game) !== 'human') {
+export const cardTip = (game: Game, card: Card, hints: boolean): string => {
+  if (!hints || whoseTurn(game) !== 'human') {
     return cardName(card);
   }
 
@@ -96,10 +96,23 @@ export const cardTip = (game: Game, card: Card): string => {
   return `The ${cardName(card)} can't be played yet`;
 };
 
+/** The tooltip for a suit on the table. */
+export const rowTip = (suit: Suit, run: Run, hints: boolean): string => {
+  if (!hints) {
+    return runText(suit, run);
+  }
+
+  return nextCardsText(suit, run);
+};
+
 /** The tooltip for the Knock button. */
-export const knockTip = (game: Game): string => {
+export const knockTip = (game: Game, hints: boolean): string => {
   if (whoseTurn(game) !== 'human') {
     return 'Wait for your turn';
+  }
+
+  if (!hints) {
+    return 'End your turn if you have no card to play';
   }
 
   if (canKnock(game)) {

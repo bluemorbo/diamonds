@@ -15,6 +15,7 @@ const handFrom = (seat: number): readonly Card[] => unplayed.filter((_, index) =
 const manyLeftovers: ResultsSession = {
   screen: 'results',
   dialog: null,
+  hints: false,
   fasterBots: false,
   sound: true,
   animations: true,

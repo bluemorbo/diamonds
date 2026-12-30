@@ -68,17 +68,22 @@ describe('tooltips', () => {
   const botsTurn = gameWith({ turn: 'cog' });
 
   test('say whether a card can be played', () => {
-    expect(cardTip(game, diamonds(8))).toBe('Play the 8 of Diamonds');
-    expect(cardTip(game, spades(2))).toBe("The 2 of Spades can't be played yet");
+    expect(cardTip(game, diamonds(8), true)).toBe('Play the 8 of Diamonds');
+    expect(cardTip(game, spades(2), true)).toBe("The 2 of Spades can't be played yet");
   });
 
   test("only name the card on a bot's turn", () => {
-    expect(cardTip(botsTurn, clubs(13))).toBe('King of Clubs');
+    expect(cardTip(botsTurn, clubs(13), true)).toBe('King of Clubs');
   });
 
   test('say whether the human can knock', () => {
-    expect(knockTip(stuck)).toBe('End your turn without playing a card');
-    expect(knockTip(game)).toBe('You can only knock when you have no card to play');
-    expect(knockTip(botsTurn)).toBe('Wait for your turn');
+    expect(knockTip(stuck, true)).toBe('End your turn without playing a card');
+    expect(knockTip(game, true)).toBe('You can only knock when you have no card to play');
+    expect(knockTip(botsTurn, true)).toBe('Wait for your turn');
+  });
+  test('give nothing away when hints are off', () => {
+    expect(cardTip(game, diamonds(8), false)).toBe('8 of Diamonds');
+    expect(cardTip(game, spades(2), false)).toBe('2 of Spades');
+    expect(knockTip(stuck, false)).toBe(knockTip(game, false));
   });
 });

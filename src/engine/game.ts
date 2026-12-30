@@ -60,10 +60,10 @@ export const whoseTurn = (game: Game): Player | null => {
   return game.turn;
 };
 
-export const isValidCard = (table: Table, card: Card): boolean => {
-  const isFirstTurn = SUITS.every((suit) => table[suit] === null);
+export const isFirstTurn = (table: Table): boolean => SUITS.every((suit) => table[suit] === null);
 
-  if (isFirstTurn) {
+export const isValidCard = (table: Table, card: Card): boolean => {
+  if (isFirstTurn(table)) {
     return isSameCard(card, OPENING_CARD);
   }
 

@@ -6,13 +6,22 @@ import type { Result } from '../engine/result';
 import type { Session } from './session';
 
 /** Increase this whenever a change to the game means older saves no longer make sense. */
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 
 export type SaveError = 'damaged' | 'outdated';
 
-/** The session as text. Dialogs are left out, so none are open when the player comes back. */
+/** Leaves out dialogs and mistakes, so that neither is showing when the player comes back. */
+const withoutInterruptions = (session: Session): Session => {
+  if (session.screen === 'playing') {
+    return { ...session, dialog: null, mistake: null };
+  }
+
+  return { ...session, dialog: null };
+};
+
+/** The session as text. */
 export const writeSave = (session: Session): string =>
-  JSON.stringify({ version: SAVE_VERSION, session: { ...session, dialog: null } });
+  JSON.stringify({ version: SAVE_VERSION, session: withoutInterruptions(session) });
 
 // Saves come from outside the code, so nothing about them is trusted until it has been checked.
 
@@ -116,8 +125,8 @@ const isSession = (value: unknown): value is Session => {
     return false;
   }
 
-  const { screen, dialog, fasterBots, sound, animations, seed, game, lastMove, knocked } = value;
-  const hasSettings = [fasterBots, sound, animations].every((setting) => typeof setting === 'boolean');
+  const { screen, dialog, hints, fasterBots, sound, animations, seed, game, lastMove, knocked, mistake } = value;
+  const hasSettings = [hints, fasterBots, sound, animations].every((setting) => typeof setting === 'boolean');
 
   if (!hasSettings || !Number.isInteger(seed) || dialog !== null) {
     return false;
@@ -127,7 +136,12 @@ const isSession = (value: unknown): value is Session => {
     case 'start':
       return true;
     case 'playing':
-      return isPlayingGame(game) && (lastMove === null || isLastMove(lastMove)) && isListOfPlayers(knocked);
+      return (
+        isPlayingGame(game) &&
+        (lastMove === null || isLastMove(lastMove)) &&
+        isListOfPlayers(knocked) &&
+        mistake === null
+      );
     case 'results':
       return isWonGame(game) && isLastMove(lastMove);
     default:

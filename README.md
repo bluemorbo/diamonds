@@ -10,7 +10,7 @@ It runs in your browser, on a phone or a computer. There's nothing to install, n
 
 1. **Start with the 7 of Diamonds.** Whoever holds it goes first.
 2. **Build each suit out from its 7.** On your turn, play a 7, or the next card at either end of a suit: down to the Ace, or up to the King.
-3. **If you can play, you must.** The cards you can play are raised.
+3. **If you can play, you must.** If you'd like help spotting which cards you can play, turn on "Show hints".
 4. **Nothing to play? Knock.** Your turn passes to the next player.
 5. **Empty your hand first to win.**
 

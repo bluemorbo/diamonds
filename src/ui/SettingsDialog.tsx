@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import type { Settings } from '../session/session';
 import { closeDialog, Dialog } from './Dialog';
-import { AnimationsSwitch, FasterBotsSwitch, SoundSwitch } from './Switches';
+import { AnimationsSwitch, FasterBotsSwitch, HintsSwitch, SoundSwitch } from './Switches';
 import type { Dispatch } from './useSession';
 
 type Props = Readonly<{ settings: Settings; dispatch: Dispatch; onClose: () => void }>;
@@ -11,6 +11,7 @@ export function SettingsDialog({ settings, dispatch, onClose }: Props): JSX.Elem
   return (
     <Dialog title="Settings" onClose={onClose}>
       <div class="settings">
+        <HintsSwitch isOn={settings.hints} dispatch={dispatch} />
         <FasterBotsSwitch isOn={settings.fasterBots} dispatch={dispatch} />
         <SoundSwitch isOn={settings.sound} dispatch={dispatch} />
         <AnimationsSwitch isOn={settings.animations} dispatch={dispatch} />

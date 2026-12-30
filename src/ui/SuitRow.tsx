@@ -3,7 +3,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { Card, Rank, Suit } from '../engine/cards';
 import { RANKS } from '../engine/cards';
 import type { Run } from '../engine/game';
-import { isComplete, nextCardsText, runText } from '../session/wording';
+import { isComplete, rowTip, runText } from '../session/wording';
 import { CardFace, SuitIcon } from './CardFace';
 import type { FindStart } from './useArrival';
 import { useArrival } from './useArrival';
@@ -71,9 +71,9 @@ function FinishedPile({ suit, run }: Readonly<{ suit: Suit; run: Run }>): JSX.El
   return <Pile suit={suit} />;
 }
 
-type Props = Readonly<{ suit: Suit; run: Run; findStart: FindStart }>;
+type RowCardsProps = Readonly<{ suit: Suit; run: Run; findStart: FindStart }>;
 
-function RowCards({ suit, run, findStart }: Props): JSX.Element {
+function RowCards({ suit, run, findStart }: RowCardsProps): JSX.Element {
   // Only cards played while the table is being watched need to arrive. The others were here already.
   const [firstRun] = useState(run);
   const ranks = ranksIn(run);
@@ -102,9 +102,11 @@ const rowCardsClass = (run: Run): string => {
   return 'row-cards';
 };
 
-export function SuitRow({ suit, run, findStart }: Props): JSX.Element {
+type Props = RowCardsProps & Readonly<{ hints: boolean }>;
+
+export function SuitRow({ suit, run, hints, findStart }: Props): JSX.Element {
   return (
-    <div class="suit-row" role="img" aria-label={runText(suit, run)} title={nextCardsText(suit, run)}>
+    <div class="suit-row" role="img" aria-label={runText(suit, run)} title={rowTip(suit, run, hints)}>
       <div class={rowCardsClass(run)}>
         <RowCards suit={suit} run={run} findStart={findStart} />
       </div>

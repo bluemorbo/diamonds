@@ -7,13 +7,14 @@ import { BotFace } from './BotFace';
 import { CardFace } from './CardFace';
 import { Logo } from './Logo';
 import { Menu } from './Menu';
-import { AnimationsSwitch, FasterBotsSwitch, SoundSwitch } from './Switches';
+import { FasterBotsSwitch, HintsSwitch } from './Switches';
 import type { Dispatch } from './useSession';
 
 const TITLE_RANKS: readonly Rank[] = [6, 7, 8];
 
 type Props = Readonly<{ session: StartSession; dispatch: Dispatch }>;
 
+/** Only offers the settings that change how the game plays. The rest are in the menu, so everything fits on a phone. */
 export function StartScreen({ session, dispatch }: Props): JSX.Element {
   return (
     <main class="panel-screen">
@@ -38,9 +39,8 @@ export function StartScreen({ session, dispatch }: Props): JSX.Element {
         ))}
       </ul>
       <div class="panel">
+        <HintsSwitch isOn={session.hints} dispatch={dispatch} />
         <FasterBotsSwitch isOn={session.fasterBots} dispatch={dispatch} />
-        <SoundSwitch isOn={session.sound} dispatch={dispatch} />
-        <AnimationsSwitch isOn={session.animations} dispatch={dispatch} />
         <button type="button" class="main-button" onClick={() => dispatch({ type: 'deal' })}>
           Deal the cards
         </button>

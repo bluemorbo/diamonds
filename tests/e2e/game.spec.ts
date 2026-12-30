@@ -1,9 +1,10 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { heading, nextButtonKey, openGame, playToTheEnd, ROUND_OF_BOTS, scrollableDistance } from './helpers';
+import { flipSetting, heading, nextButtonKey, openGame, playToTheEnd, ROUND_OF_BOTS, scrollableDistance, turnOnHints } from './helpers';
 
 test('a whole game can be played by clicking or tapping', async ({ page }) => {
   await openGame(page);
+  await turnOnHints(page);
   await page.getByRole('button', { name: 'Deal the cards' }).click();
 
   await playToTheEnd(page, () => page.locator('.rail button:enabled').first().click());
@@ -18,15 +19,16 @@ test('a whole game can be played with only a keyboard', async ({ page, browserNa
   await page.keyboard.press(nextButtonKey(browserName));
   await expect(page.getByRole('button', { name: 'Menu' })).toBeFocused();
   await page.keyboard.press(nextButtonKey(browserName));
+  await expect(page.getByRole('button', { name: 'About hints' })).toBeFocused();
+  await page.keyboard.press(nextButtonKey(browserName));
+  await expect(page.getByRole('switch', { name: 'Show hints' })).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.keyboard.press(nextButtonKey(browserName));
   await expect(page.getByRole('button', { name: 'About faster bots' })).toBeFocused();
   await expect(page.getByRole('tooltip')).toBeVisible();
   await page.keyboard.press(nextButtonKey(browserName));
   await expect(page.getByRole('tooltip')).toBeHidden();
   await expect(page.getByRole('switch', { name: 'Faster bots' })).toBeFocused();
-  await page.keyboard.press(nextButtonKey(browserName));
-  await expect(page.getByRole('switch', { name: 'Sound' })).toBeFocused();
-  await page.keyboard.press(nextButtonKey(browserName));
-  await expect(page.getByRole('switch', { name: 'Animations' })).toBeFocused();
   await page.keyboard.press(nextButtonKey(browserName));
   await expect(page.getByRole('button', { name: 'Deal the cards' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -58,7 +60,8 @@ test('the faster bots explanation opens on hover or tap', async ({ page, hasTouc
 
 test('a game carries on after the page is refreshed', async ({ page }) => {
   await openGame(page);
-  await page.getByText('Sound', { exact: true }).click();
+  await turnOnHints(page);
+  await flipSetting(page, 'Sound');
   await page.getByRole('button', { name: 'Deal the cards' }).click();
   await page.clock.runFor(ROUND_OF_BOTS);
   await page.locator('.rail button:enabled').first().click();
@@ -175,6 +178,7 @@ test('the start and results screens fit on a small screen', async ({ page, isMob
 
   expect(await scrollableDistance(page)).toEqual({ sideways: 0, downwards: 0 });
 
+  await turnOnHints(page);
   await page.getByRole('button', { name: 'Deal the cards' }).click();
   await playToTheEnd(page, () => page.locator('.rail button:enabled').first().click());
 
