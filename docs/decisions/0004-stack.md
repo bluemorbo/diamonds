@@ -16,6 +16,13 @@ The game runs entirely in the browser and is hosted as a static website, with mo
 - **Preact** for the UI. It works like React but is only a few KB. We'll review this as we build.
 - **No fixed size limit yet.** Each build reports the compressed download size, and we'll set a limit once there is a working version to measure.
 
+### Browsers
+
+- The game supports these versions and later: Chrome and Edge 114 (May 2023), Safari 17 on Mac, iPhone and iPad (September 2023), and Firefox 125 (April 2024).
+- The menu sets this limit, because it uses the browser's built-in pop-ups. Everything else we use, including WebP images, works in older versions than these.
+- Older browsers aren't tested, and get no fallbacks or extra code. That keeps the download small.
+- Before using a newer browser feature, check that these versions support it.
+
 ### Code
 
 - TypeScript in strict mode, with type errors failing the build.
@@ -63,14 +70,15 @@ The game runs entirely in the browser and is hosted as a static website, with mo
 - Vitest for the engine, including full bot-only games that check the rules always hold.
 - Testing Library for UI components, testing what the player sees and does.
 - Effort goes where mistakes would hurt most: the rules, the bots, playing a card, knocking, keyboard control and saving. There is no coverage target, and no tests for states that can't happen.
-- Playwright for a few complete games in a real browser, at phone and desktop sizes. It also compares screenshots, to catch accidental changes to the look.
+- Playwright for complete games and anything else that needs a real browser, such as layout, sound, saving and colour contrast. It uses Chrome at desktop and phone sizes, Firefox, and Safari's engine as an iPhone.
+- Playwright will also compare screenshots, to catch accidental changes to the look. These will be added once the cards' movement is finished.
 - None of these are included in the download.
 
 ### Keeping it small
 
 - Cards are drawn with HTML and CSS, using four small SVG suit shapes that are reused, instead of 52 separate images.
 - The illustrated Jacks, Queens and Kings (see [0005](0005-visual-design.md)) are separate files, only requested on larger screens. Phones never download them.
-- Shadows, gradients and card edges are CSS. The felt is one small repeating texture, not a full-size photo.
+- Shadows, gradients and card edges are CSS. The felt and wood are small repeating textures, not full-size photos.
 
 ## Options considered
 

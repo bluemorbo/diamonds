@@ -9,7 +9,7 @@ All code must follow the readability, functional style and strictness rules in [
 Run `npm install` first. Requires Node 24 or later.
 
 - `npm run check`: type check, lint, unit tests, build and size report. Run this before calling any work finished.
-- `npm run test:e2e`: builds the game, then runs the Playwright browser tests at desktop and phone sizes. Not part of `check`, so run it after UI changes. If the browser is missing, run `npx playwright install chromium`.
+- `npm run test:e2e`: builds the game, then runs the Playwright browser tests in Chrome (desktop and phone), Firefox and Safari's engine (iPhone). Not part of `check`, so run it after UI changes. If a browser is missing, run `npx playwright install chromium firefox webkit`.
 - `npm run dev`: starts the game locally and reloads on changes.
 - `npm test`: runs the unit tests once. Use `npm run test:watch` to rerun them on changes.
 - `npm run typecheck`: runs the TypeScript compiler without building.

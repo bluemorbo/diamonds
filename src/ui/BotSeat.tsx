@@ -2,6 +2,7 @@ import type { JSX } from 'preact';
 import type { Bot } from '../engine/bots';
 import type { LastMove, PlayingSession } from '../session/session';
 import { PLAYER_NAMES } from '../session/wording';
+import { BotFace } from './BotFace';
 
 const countText = (count: number): string => {
   if (count === 1) {
@@ -10,6 +11,25 @@ const countText = (count: number): string => {
 
   return `${count} cards left`;
 };
+
+/** Phones show the number on one card back. Larger screens have room to show every card. */
+function CardsLeft({ count }: Readonly<{ count: number }>): JSX.Element {
+  const cards = Array.from({ length: count }, (_, index) => index);
+
+  return (
+    <>
+      <span class="visually-hidden">{countText(count)}</span>
+      <span class="card-back card-count" aria-hidden="true">
+        {count}
+      </span>
+      <span class="card-fan" aria-hidden="true">
+        {cards.map((card) => (
+          <span key={card} class="card-back" />
+        ))}
+      </span>
+    </>
+  );
+}
 
 const isKnock = (bot: Bot, lastMove: LastMove | null): boolean =>
   lastMove?.player === bot && lastMove.move.type === 'knock';
@@ -57,11 +77,9 @@ export function BotSeat({ bot, session: { game, lastMove, knocked } }: Props): J
       aria-label={name}
       title={`${name} has ${countText(count)}`}
     >
+      <BotFace bot={bot} />
       <span class="seat-name">{name}</span>
-      <span class="card-back">
-        <span aria-hidden="true">{count}</span>
-        <span class="visually-hidden">{countText(count)}</span>
-      </span>
+      <CardsLeft count={count} />
       <Badge isThinking={isThinking} hasKnocked={knocked.includes(bot)} />
     </div>
   );

@@ -9,7 +9,7 @@ import type { LastMove, PlayingSession } from '../session/session';
 import { statusLine } from '../session/statusLine';
 import { cardName, cardTip, knockTip, moveText } from '../session/wording';
 import { BotSeat } from './BotSeat';
-import { CardFace } from './CardFace';
+import { CardFace, SuitIcon } from './CardFace';
 import { Menu } from './Menu';
 import { SuitRow } from './SuitRow';
 import { useCardKeys } from './useCardKeys';
@@ -79,7 +79,10 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
   return (
     <main class="game">
       <header class="game-header">
-        <h1>Diamonds</h1>
+        <h1>
+          <SuitIcon suit="diamonds" />
+          Diamonds
+        </h1>
         <Menu sound={session.sound} dispatch={dispatch} />
       </header>
       <div class="seats">

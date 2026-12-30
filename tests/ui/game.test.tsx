@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/preact';
+import { act, screen, within } from '@testing-library/preact';
 import { describe, expect, test } from 'vitest';
 import type { Session } from '../../src/session/session';
 import { clubs, diamonds, gameWith, hearts, run, spades, tableWith } from '../engine/testHelpers';
@@ -107,6 +107,20 @@ describe("the human's turn", () => {
     expect(handNames()).toHaveLength(4);
     expect(status()).toBe('Waiting for Rusty…');
     expect(screen.getByText('You played the 8 of Diamonds')).toBeDefined();
+  });
+
+  test('ignores a second card clicked before the screen has caught up', async () => {
+    show(humanTurn);
+    const first = button('8 of Diamonds');
+    const second = button('6 of Diamonds');
+
+    await act(() => {
+      first.click();
+      second.click();
+    });
+
+    expect(handNames()).toEqual(['3 of Spades', '7 of Hearts', '2 of Clubs', '6 of Diamonds']);
+    expect(status()).toBe('Waiting for Rusty…');
   });
 
   test('knocks when there is nothing to play', async () => {

@@ -31,7 +31,8 @@ The finished game should look polished and feel like sitting at a real card tabl
 ### Look
 
 - The background is calm and doesn't compete with the cards. The felt has only a faint texture.
-- The wooden rail is the richest part: visible grain, a brass edge, stitching and a brass Knock button.
+- The wooden rail is the richest part: visible grain, a brass edge and a brass Knock button.
+- The felt and wood are two small repeating images, about 3 KB and 4 KB. They were generated from random noise, so there is no artist's licence to follow. They are grey, and darken the colour behind them, so the colours can be changed in the CSS.
 - Bots sit in flat, plain boxes. Card backs are blue with a muted border, not red or white.
 - Whose turn it is shows in the status line. On a bot's turn, that bot also has a gold outline and three dots.
 - Buttons, switches and playable cards get lighter under the cursor. When pressed, buttons and cards shrink and darken, as if pushed away from the player. Switches slide instead.
@@ -59,5 +60,5 @@ The finished game should look polished and feel like sitting at a real card tabl
 - The whole game can be played with a keyboard. See [0003](0003-table-and-session.md) for the controls.
 - The selected card has a strong highlight that looks clearly different from the one marking valid cards, for example a raised card with a thick outline.
 - Nothing relies on colour alone, including suits, valid cards and whose turn it is.
-- Text and card values have strong contrast against their background.
+- Text and card values have a contrast of at least 4.5:1 against their background, including on disabled buttons and shaded cards.
 - Screen readers announce each card, play and knock, and whose turn it is.

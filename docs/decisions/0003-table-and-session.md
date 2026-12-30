@@ -56,10 +56,10 @@ A short line beside the player's hand says what is happening or what to do next.
 ### Learning the rules
 
 - "How to play" is available when starting a new game, and at any point during one from the menu.
-- It opens a short, plain-English version of the rules in [0002](0002-game-rules.md), with a small picture of cards being played either side of a 7.
+- It opens a short, plain-English version of the rules in [0002](0002-game-rules.md). They are split over three panels, each with a small picture, so they are comfortable to read on a phone: how to start and build, when to play or knock, and how to win.
 - The game pauses while it is open, and carries on from the same point when it is closed.
 - It never opens by itself, so returning players aren't interrupted.
-- It works with a keyboard and screen reader, and Escape closes it.
+- It works with a keyboard and screen reader. Escape or a click outside closes it.
 
 ### End of the game
 

@@ -1,14 +1,16 @@
-/* Plain styling for now. The felt, wood, bot faces and movement in docs/decisions/0005-visual-design.md come later. */
+/* The look is described in docs/decisions/0005-visual-design.md. Light comes from the top left, so shadows fall to the bottom right. */
 
 :root {
-  --felt: #17603c;
-  --felt-dark: #114a2e;
-  --wood: #5b3216;
+  --felt: url('./textures/felt.webp') 0 0 / 107px, radial-gradient(ellipse at 28% 14%, #2f9160, #17603c 58%, #0d4528);
+  --wood: url('./textures/wood.webp') 0 0 / 512px, linear-gradient(#8a5328, #43240e);
+  --brass: linear-gradient(#f7dc8f, #c9983a);
+  --paper: linear-gradient(155deg, #fffefa, #ece7da);
+  --sunken: rgb(0 0 0 / 18%);
   --gold: #ffd34d;
   --card-ratio: 1.42;
   --serif: Palatino, 'Palatino Linotype', 'Book Antiqua', serif;
   color: #fff;
-  background: var(--felt);
+  background: #145633;
   font-family: system-ui, sans-serif;
   line-height: 1.4;
 }
@@ -30,6 +32,13 @@ ul {
 
 ul {
   list-style: none;
+}
+
+/* The textures are grey, and darken the colours behind them. */
+#app {
+  min-height: 100dvh;
+  background: var(--felt);
+  background-blend-mode: multiply;
 }
 
 button {
@@ -71,8 +80,10 @@ h1 {
   width: var(--card-width);
   height: calc(var(--card-width) * var(--card-ratio));
   border-radius: calc(var(--card-width) * 0.1);
-  background: #fbf9f2;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 45%);
+  background: #fff var(--paper);
+  box-shadow:
+    0 1px 0 #b9b19c,
+    1px 2px 3px rgb(0 0 0 / 38%);
   color: #17191c;
   font: 700 calc(var(--card-width) * 0.32) / 1 var(--serif);
 }
@@ -119,16 +130,21 @@ h1 {
 .knock-button {
   min-height: 48px;
   padding: 0 24px;
-  border: 0;
+  border: 1px solid #6d4c12;
   border-radius: 12px;
-  background: #e6bd5a;
+  background: var(--brass);
+  box-shadow:
+    inset 0 1px 0 #fff3c8,
+    1px 4px 6px rgb(0 0 0 / 45%);
   color: #2b1a05;
   font-weight: 700;
 }
 
 .knock-button:disabled {
-  background: #6f5a30;
-  color: #e9dcc0;
+  border-color: #a98a4a;
+  background: #1f120a;
+  box-shadow: inset 1px 3px 6px rgb(0 0 0 / 70%);
+  color: #f6ebcf;
 }
 
 .link-button {
@@ -209,6 +225,7 @@ h1 {
   color: inherit;
   border-radius: 16px;
   background-color: rgb(0 0 0 / 40%);
+  box-shadow: inset 1px 2px 4px rgb(0 0 0 / 40%);
 }
 
 /* The part that slides across. */
@@ -219,6 +236,7 @@ h1 {
   margin: 4px;
   border-radius: 50%;
   background-color: currentcolor;
+  box-shadow: 1px 1px 3px rgb(0 0 0 / 50%);
   transition:
     translate 0.2s ease-out,
     background-color 0.2s;
@@ -240,54 +258,134 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 20px;
-  width: min(100%, 460px);
+  justify-content: space-between;
+  gap: min(14px, 1.4dvh);
   min-height: 100dvh;
-  margin: auto;
-  padding: 24px 16px;
+  padding-top: min(40px, 3dvh);
   text-align: center;
 }
 
+.panel-screen > p {
+  padding: 0 16px;
+}
+
 .title {
-  font-size: 48px;
+  font-size: clamp(34px, 6dvh, 50px);
+  text-shadow: 1px 2px 4px rgb(0 0 0 / 35%);
 }
 
 .title:focus {
   outline: none;
 }
 
+.bot-face {
+  display: block;
+  flex: none;
+  width: 26px;
+  filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 35%));
+}
+
+.title-cards {
+  --card-width: clamp(48px, 13dvh - 14px, 112px);
+  display: flex;
+  padding: 4px 0 calc(var(--card-width) * 0.2);
+}
+
+.title-cards .card {
+  margin: 0 calc(var(--card-width) * -0.11);
+  box-shadow:
+    0 2px 0 #aaa28e,
+    3px 8px 12px rgb(0 0 0 / 45%);
+}
+
+.title-cards .card:first-child {
+  transform: translateY(16%) rotate(-13deg);
+}
+
+.title-cards .card:last-child {
+  transform: translateY(16%) rotate(13deg);
+}
+
 .opponents {
   display: flex;
   justify-content: space-around;
-  width: 100%;
+  width: min(100%, 420px);
   font-weight: 600;
+}
+
+.opponents li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.opponents .bot-face {
+  width: clamp(36px, 7.6dvh, 64px);
+}
+
+.winner {
+  --card-width: clamp(44px, 10dvh, 92px);
+  transform: rotate(-5deg);
+}
+
+.winner .bot-face {
+  width: clamp(56px, 14dvh, 140px);
+  transform: rotate(5deg);
 }
 
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: min(12px, 1.2dvh);
   width: 100%;
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--wood);
+  padding: min(20px, 2.4dvh) 24px min(22px, 2.6dvh);
+}
+
+/* On phones the panel is the edge of the table. There is room for it to be a plaque on larger screens. */
+@media (min-width: 700px) {
+  .panel-screen {
+    justify-content: center;
+    gap: min(22px, 1.8dvh);
+    padding: min(24px, 2dvh) 0;
+  }
+
+  .panel {
+    width: 460px;
+    border: 4px solid #c79a4b;
+    border-radius: 18px;
+    box-shadow:
+      inset 0 2px 2px rgb(255 220 160 / 35%),
+      3px 10px 20px rgb(0 0 0 / 45%);
+  }
+}
+
+.leftovers-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: min(100% - 32px, 460px);
 }
 
 .leftovers {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
-  padding: 10px 12px;
+  padding: min(8px, 0.8dvh) 12px;
   border-radius: 12px;
-  background: var(--felt-dark);
+  background: var(--sunken);
 }
 
 .leftovers h2 {
-  width: 56px;
-  font-size: 16px;
-  text-align: left;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 60px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.leftovers .bot-face {
+  width: 36px;
 }
 
 .leftovers ul {
@@ -314,21 +412,28 @@ h1 {
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 10px;
-  width: min(100%, 700px);
   height: 100dvh;
   min-height: 560px;
-  margin: auto;
 }
 
 .game-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 8px 0 16px;
+  padding: 6px max(8px, 50% - 340px) 0 max(16px, 50% - 334px);
 }
 
 .game-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 22px;
+  text-shadow: 1px 1px 3px rgb(0 0 0 / 35%);
+}
+
+.game-header .suit-icon {
+  width: 0.75em;
+  color: #ff6b61;
 }
 
 .menu-button,
@@ -351,7 +456,7 @@ h1 {
 
 .menu {
   position: fixed;
-  inset: 54px 8px auto auto;
+  inset: 54px max(8px, 50% - 340px) auto auto;
   margin: 0;
   padding: 6px;
   border: 0;
@@ -394,20 +499,33 @@ h1 {
 .seats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 0 10px;
+  gap: 7px;
+  padding: 0 max(10px, 50% - 340px);
 }
 
 .seat {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 7px 4px;
-  border-radius: 10px;
-  background: var(--felt-dark);
+  gap: 5px;
+  height: 52px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--sunken);
+  font-size: 15px;
   font-weight: 600;
+}
+
+@media (max-width: 379px) {
+  .seat {
+    gap: 3px;
+    padding: 0 4px;
+    font-size: 13px;
+  }
+
+  .seat .bot-face {
+    width: 21px;
+  }
 }
 
 .seat.thinking {
@@ -416,12 +534,22 @@ h1 {
 
 .card-back {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 28px;
-  height: 38px;
+  width: 26px;
+  height: 36px;
   border: 1.5px solid #7d93a8;
   border-radius: 4px;
-  background: #22466f;
+  background: repeating-linear-gradient(45deg, #2c4f74 0 3px, #243f5e 3px 6px);
+  box-shadow: 1px 1px 3px rgb(0 0 0 / 35%);
+}
+
+.card-count {
+  margin-left: auto;
+}
+
+.card-fan {
+  display: none;
 }
 
 .badge {
@@ -487,7 +615,7 @@ h1 {
   flex-direction: column;
   justify-content: center;
   gap: 8px;
-  margin: 0 10px;
+  margin: 0 max(10px, 50% - 340px);
 }
 
 /* A quarter of the table each, less the gaps between them. The cards then fit whichever way is tighter. */
@@ -496,9 +624,23 @@ h1 {
   --card-width: min((var(--row-height) - 10px) / var(--card-ratio), 16cqw);
   flex: none;
   height: var(--row-height);
+  position: relative;
+  overflow: hidden;
   padding: 0 6px;
   border-radius: 12px;
-  background: var(--felt-dark);
+  background: rgb(0 0 0 / 15%);
+}
+
+/* The rim's shadow falls over the cards, because they sit below the surface of the table. */
+.suit-row::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 1px 2px 4px rgb(0 0 0 / 28%),
+    inset 0 -1px 0 rgb(255 255 255 / 10%);
+  pointer-events: none;
+  content: '';
 }
 
 .row-cards {
@@ -544,13 +686,26 @@ h1 {
     'hand hand' auto / 1fr auto;
   align-items: center;
   gap: 16px 12px;
-  padding: 12px 14px 16px;
+  padding: 14px max(16px, 50% - 334px) 18px;
+}
+
+.rail,
+.panel {
+  position: relative;
+  border-top: 4px solid #c79a4b;
   background: var(--wood);
+  background-blend-mode: multiply;
+  box-shadow:
+    inset 0 2px 2px rgb(255 220 160 / 35%),
+    0 -6px 14px rgb(0 0 0 / 45%);
 }
 
 .status {
   grid-area: status;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1.25;
+  text-shadow: 1px 1px 2px rgb(0 0 0 / 60%);
 }
 
 .knock-button {
@@ -581,21 +736,46 @@ h1 {
   background: none;
 }
 
+/* Cards in the hand are above the table, so they have a thicker edge and a deeper shadow. */
+.hand .card {
+  box-shadow:
+    0 2px 0 #aaa28e,
+    2px 5px 6px rgb(0 0 0 / 42%);
+}
+
+.hand button:enabled .card {
+  box-shadow:
+    0 5px 0 3px #a98a2c,
+    5px 14px 14px rgb(0 0 0 / 50%);
+}
+
 .hand button:enabled {
   outline: 3px solid var(--gold);
   outline-offset: 0;
   transform: translateY(-6px);
 }
 
-.hand.choosing button:disabled {
-  filter: brightness(0.7);
+/* Only the paper gets darker. The ink stays strong, so the cards are still easy to read. */
+.hand.choosing button:disabled .card {
+  background: linear-gradient(155deg, #c4c3be, #b3afa5);
+}
+
+.hand.choosing button:disabled .hearts,
+.hand.choosing button:disabled .diamonds {
+  color: #8a0b15;
 }
 
 /* The next card still overlaps this one, so that its value can be read. */
 .hand button:focus-visible {
   outline: 5px solid #fff;
-  box-shadow: 0 0 0 8px #12507e;
+  box-shadow:
+    0 0 0 8px #12507e,
+    6px 18px 16px rgb(0 0 0 / 50%);
   transform: translateY(-12px);
+}
+
+.hand button:focus-visible .card {
+  box-shadow: none;
 }
 
 .knock-button:focus-visible {
@@ -644,8 +824,9 @@ button,
     outline: 4px solid #fff0b0;
   }
 
+  /* Uncovers the white that is always behind the paper. Fading it in instead would make the card see-through. */
   .hand button:enabled:hover .card {
-    background: #fff;
+    background-image: none;
   }
 }
 
@@ -682,7 +863,10 @@ button:enabled:active::after {
   padding: 22px;
   border: 0;
   border-radius: 18px;
-  background: #fbf9f2;
+  background: var(--paper);
+  box-shadow:
+    0 2px 0 #aaa28e,
+    4px 16px 30px rgb(0 0 0 / 50%);
   color: #22231f;
 }
 
@@ -692,6 +876,7 @@ button:enabled:active::after {
 
 .dialog h2 {
   margin-bottom: 16px;
+  outline: none;
   font: 700 28px/1.1 var(--serif);
 }
 
@@ -699,13 +884,17 @@ button:enabled:active::after {
   margin-bottom: 16px;
 }
 
-.dialog ol {
-  margin: 16px 0;
-  padding-left: 22px;
+.dialog ul {
+  margin: 20px 0;
 }
 
 .dialog li {
-  margin-bottom: 10px;
+  margin-bottom: 14px;
+  font-size: 17px;
+}
+
+.dialog strong {
+  display: block;
 }
 
 .dialog .main-button,
@@ -719,28 +908,80 @@ button:enabled:active::after {
   right: 12px;
 }
 
-.example {
-  --card-width: 48px;
+/* Every panel of How to play is as tall as the longest one, so the buttons stay still. */
+.panel-content {
+  min-height: 352px;
+}
+
+.picture {
+  --card-width: min(56px, 14.5vw);
   font-size: 14px;
   font-weight: 600;
 }
 
-.example-cards {
+.picture-cards {
   display: flex;
+  align-items: center;
   justify-content: center;
+  height: 124px;
   margin-bottom: 8px;
-  padding: 12px 0;
   border-radius: 12px;
   background: var(--felt);
+  background-blend-mode: multiply;
 }
 
-.example-cards .card + .card {
-  margin-left: -8px;
+.picture-cards .card + .card {
+  margin-left: -10px;
 }
 
-.example-ends {
+.picture-cards.apart {
+  gap: 14px;
+}
+
+.picture-ends {
   display: flex;
   justify-content: space-between;
+}
+
+.unplayable {
+  filter: brightness(0.74);
+}
+
+.playable {
+  border-radius: calc(var(--card-width) * 0.1);
+  outline: 3px solid var(--gold);
+  transform: translateY(-8px);
+}
+
+.playable .card {
+  box-shadow:
+    0 5px 0 3px #a98a2c,
+    5px 14px 14px rgb(0 0 0 / 50%);
+}
+
+.last-card {
+  transform: rotate(-5deg);
+}
+
+.panel-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-controls .link-button {
+  grid-column: 1;
+}
+
+.panel-controls .panel-position {
+  grid-column: 2;
+  color: #55564e;
+  font-size: 15px;
+}
+
+.panel-controls .main-button {
+  grid-column: 3;
 }
 
 /* Desktop: the bots sit around the table, and the hand is in one row. */
@@ -751,7 +992,6 @@ button:enabled:active::after {
   .game {
     grid-template: 'top top top' 1fr 'rusty table vector' minmax(0, 456px) 'rail rail rail' 1fr / minmax(166px, 1fr) minmax(0, 640px) minmax(166px, 1fr);
     gap: 14px 16px;
-    width: 100%;
   }
 
   .game-header {
@@ -773,10 +1013,40 @@ button:enabled:active::after {
   }
 
   .seat {
+    display: grid;
     place-self: center;
-    gap: 14px;
-    padding: 16px 24px;
+    justify-items: center;
+    gap: 8px;
+    height: auto;
+    padding: 12px 16px 16px;
+    border-radius: 18px;
     font-size: 18px;
+  }
+
+  .seat .bot-face {
+    width: 84px;
+  }
+
+  .card-count {
+    display: none;
+  }
+
+  /* As wide as 13 cards, so that the box doesn't shrink during the game. */
+  .card-fan {
+    display: flex;
+    justify-content: center;
+    width: 122px;
+  }
+
+  .card-fan .card-back {
+    width: 38px;
+    height: 52px;
+    border-radius: 5px;
+    box-shadow: -1px 1px 3px rgb(0 0 0 / 35%);
+  }
+
+  .card-fan .card-back + .card-back {
+    margin-left: -31px;
   }
 
   .seat.rusty {
@@ -785,17 +1055,20 @@ button:enabled:active::after {
 
   .seat.cog {
     grid-area: top;
+    grid-template: 'face name' auto 'face cards' auto / auto auto;
+    align-items: center;
+    column-gap: 14px;
     margin-top: 14px;
-    padding-block: 10px;
+    padding: 6px 18px 10px;
+  }
+
+  .seat.cog .bot-face {
+    grid-area: face;
+    width: 72px;
   }
 
   .seat.vector {
     grid-area: vector;
-  }
-
-  .card-back {
-    width: 38px;
-    height: 52px;
   }
 
   .table {
@@ -807,7 +1080,7 @@ button:enabled:active::after {
     align-self: end;
     --card-width: clamp(74px, 7.4vw, 94px);
     grid-template: 'status hand knock' auto / 130px minmax(0, 1fr) 130px;
-    padding: 26px 28px 22px;
+    padding: 28px 30px 24px;
   }
 
   .hand {
