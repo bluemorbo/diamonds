@@ -17,6 +17,7 @@ const manyLeftovers: ResultsSession = {
   dialog: null,
   fasterBots: false,
   sound: true,
+  animations: true,
   seed: 1,
   lastMove: { player: 'cog', move: { type: 'play', card: { suit: 'clubs', rank: 9 } } },
   game: {

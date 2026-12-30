@@ -61,6 +61,16 @@ export function FasterBotsSwitch({ isOn, dispatch }: Props): JSX.Element {
   );
 }
 
+export function AnimationsSwitch({ isOn, dispatch }: Props): JSX.Element {
+  return (
+    <Switch
+      label="Animations"
+      isOn={isOn}
+      onChange={(animations) => dispatch({ type: 'set-animations', animations })}
+    />
+  );
+}
+
 export function SoundSwitch({ isOn, dispatch }: Props): JSX.Element {
   return <Switch label="Sound" isOn={isOn} onChange={(sound) => dispatch({ type: 'set-sound', sound })} />;
 }

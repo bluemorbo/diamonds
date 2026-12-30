@@ -286,7 +286,7 @@ h1 {
 }
 
 .title-cards {
-  --card-width: clamp(48px, 13dvh - 14px, 112px);
+  --card-width: clamp(48px, 13dvh - 18px, 112px);
   display: flex;
   padding: 4px 0 calc(var(--card-width) * 0.2);
 }
@@ -404,6 +404,70 @@ h1 {
 
 .leftovers .card-symbol {
   display: none;
+}
+
+/* Confetti.tsx scatters the pieces by giving each its own numbers. */
+
+.confetti {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+}
+
+.confetti {
+  --piece: 9px;
+}
+
+.confetti span {
+  position: absolute;
+  top: -30px;
+  left: calc(var(--across) * 100%);
+  width: var(--piece);
+  height: calc(var(--piece) * 1.5);
+  background: var(--colour);
+  animation:
+    fall calc(2.6s + var(--speed) * 1s) calc(var(--delay) * 1.4s) cubic-bezier(0.3, 0.2, 0.7, 0.8) both,
+    flutter calc(0.9s + var(--speed) * 0.1s) linear 5;
+}
+
+.confetti span:nth-child(3n) {
+  width: calc(var(--piece) * 1.5);
+  height: calc(var(--piece) * 2);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* Larger screens have more space to fill, and phones have less to draw. */
+@media (min-width: 700px) {
+  .confetti {
+    --piece: 13px;
+  }
+}
+
+@media (max-width: 699px) {
+  .confetti span:nth-child(n + 71) {
+    display: none;
+  }
+}
+
+@keyframes fall {
+  to {
+    translate: calc(var(--sway) * 180px) calc(100dvh + 60px);
+  }
+}
+
+@keyframes flutter {
+  to {
+    transform: rotate3d(1, 0.6, 0.4, 360deg);
+  }
 }
 
 /* Game screen */
@@ -579,7 +643,9 @@ h1 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .seat.knocking {
+  .seat.knocking,
+  .rail.knocking .hand,
+  .rail.knocking .knock-button {
     animation: knock 0.4s;
   }
 
@@ -609,8 +675,11 @@ h1 {
   }
 }
 
+/* Above the seats and the rail, so that cards pass over them on their way here. */
 .table {
   container-type: size;
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -625,7 +694,6 @@ h1 {
   flex: none;
   height: var(--row-height);
   position: relative;
-  overflow: hidden;
   padding: 0 6px;
   border-radius: 12px;
   background: rgb(0 0 0 / 15%);
@@ -650,12 +718,11 @@ h1 {
 
 .row-place {
   position: absolute;
-  top: 50%;
+  top: calc(50% - var(--card-width) * var(--card-ratio) / 2);
   left: calc((100% - var(--card-width)) * var(--place) / 12);
-  transform: translateY(-50%);
 }
 
-.row-place:not(:last-child) .card-symbol {
+.row-place:not(:last-child, .pile) .card-symbol {
   display: none;
 }
 
@@ -676,6 +743,75 @@ h1 {
     2px 2px 0 #cfc8b6,
     4px 4px 0 #fbf9f2,
     6px 6px 4px rgb(0 0 0 / 45%);
+}
+
+/* A card on its way to the table never gets in the way of a click on the hand. */
+.arriving {
+  pointer-events: none;
+}
+
+/* Once a suit is finished, only its pile is left. */
+.finished .row-place:not(.pile) {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .table {
+    --arrive-time: 0.5s;
+    --gather-time: 0.3s;
+  }
+
+  .arriving {
+    animation: arrive var(--arrive-time) cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .finished .row-place:not(.pile) {
+    animation: gather var(--gather-time) var(--arrive-time) ease-in-out both;
+  }
+
+  .finished .arriving:not(.pile) {
+    animation:
+      arrive var(--arrive-time) cubic-bezier(0.3, 0, 0.2, 1),
+      gather var(--gather-time) var(--arrive-time) ease-in-out both;
+  }
+
+  .finished .pile {
+    animation: wait-for-cards calc(var(--arrive-time) + var(--gather-time));
+  }
+}
+
+/* From the player's hand to the card's place on the table. useArrival.ts works out how far that is. */
+@keyframes arrive {
+  from {
+    z-index: 1;
+    translate: var(--from-x, 0) var(--from-y, 0);
+    scale: var(--from-scale, 1);
+  }
+
+  to {
+    z-index: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/* The cards of a finished suit slide together in the middle of the row. */
+@keyframes gather {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    left: calc((100% - var(--card-width)) / 2);
+    visibility: hidden;
+  }
+}
+
+@keyframes wait-for-cards {
+  from,
+  to {
+    visibility: hidden;
+  }
 }
 
 .rail {
@@ -853,6 +989,14 @@ button:enabled:active::after {
   .hand .card {
     transition: none;
   }
+}
+
+/* The Animations switch is off. */
+.still *,
+.still *::before,
+.still *::after {
+  animation: none !important;
+  transition: none !important;
 }
 
 /* Dialogs */

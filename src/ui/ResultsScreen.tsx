@@ -6,6 +6,7 @@ import type { LastMove, ResultsSession } from '../session/session';
 import { cardName, PLAYER_NAMES } from '../session/wording';
 import { BotFace } from './BotFace';
 import { CardFace } from './CardFace';
+import { Confetti } from './Confetti';
 import { focusOnArrival } from './focusOnArrival';
 import { FasterBotsSwitch } from './Switches';
 import type { Dispatch } from './useSession';
@@ -77,13 +78,22 @@ function Leftovers({ player, cards }: LeftoverHand): JSX.Element {
   );
 }
 
-type Props = Readonly<{ session: ResultsSession; dispatch: Dispatch }>;
+function Celebration({ isCelebrating }: Readonly<{ isCelebrating: boolean }>): JSX.Element | null {
+  if (!isCelebrating) {
+    return null;
+  }
 
-export function ResultsScreen({ session, dispatch }: Props): JSX.Element {
-  const { game, lastMove, fasterBots } = session;
+  return <Confetti />;
+}
+
+type Props = Readonly<{ session: ResultsSession; hasJustFinished: boolean; dispatch: Dispatch }>;
+
+export function ResultsScreen({ session, hasJustFinished, dispatch }: Props): JSX.Element {
+  const { game, lastMove, fasterBots, animations } = session;
 
   return (
     <main class="panel-screen">
+      <Celebration isCelebrating={hasJustFinished && animations && game.winner === 'human'} />
       <Winner player={lastMove.player} move={lastMove.move} />
       <h1 class="title" tabIndex={-1} ref={focusOnArrival}>
         {heading(game.winner)}

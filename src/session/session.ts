@@ -9,7 +9,7 @@ import { thinkingTime } from './thinkingTime';
 
 export type LastMove = Readonly<{ player: Player; move: Move }>;
 
-type Settings = Readonly<{ fasterBots: boolean; sound: boolean }>;
+type Settings = Readonly<{ fasterBots: boolean; sound: boolean; animations: boolean }>;
 
 type Shared = Settings & Readonly<{ seed: Seed }>;
 
@@ -35,6 +35,7 @@ export type Session = StartSession | PlayingSession | ResultsSession;
 export type Action =
   | Readonly<{ type: 'set-faster-bots'; fasterBots: boolean }>
   | Readonly<{ type: 'set-sound'; sound: boolean }>
+  | Readonly<{ type: 'set-animations'; animations: boolean }>
   | Readonly<{ type: 'deal' }>
   | Readonly<{ type: 'play-card'; card: Card }>
   | Readonly<{ type: 'knock' }>
@@ -56,20 +57,22 @@ export const newSession = (seed: Seed): StartSession => ({
   dialog: null,
   fasterBots: false,
   sound: true,
+  animations: true,
   seed,
 });
+
+const settingsOf = ({ fasterBots, sound, animations }: Session): Settings => ({ fasterBots, sound, animations });
 
 const deal = (session: Session): Update => {
   if (session.screen === 'playing') {
     return NOT_AVAILABLE;
   }
 
-  const { fasterBots, sound } = session;
   const { value: game, seed } = newGame(session.seed);
 
   return {
     ok: true,
-    value: { screen: 'playing', game, lastMove: null, knocked: [], dialog: null, fasterBots, sound, seed },
+    value: { ...settingsOf(session), screen: 'playing', game, lastMove: null, knocked: [], dialog: null, seed },
   };
 };
 
@@ -115,10 +118,9 @@ const makeMove = (session: Session, lastMove: LastMove): Update => {
   }
 
   const game = result.value;
-  const { fasterBots, sound, seed } = session;
 
   if (game.status === 'won') {
-    return { ok: true, value: { screen: 'results', game, lastMove, dialog: null, fasterBots, sound, seed } };
+    return { ok: true, value: { ...settingsOf(session), screen: 'results', game, lastMove, dialog: null, seed: session.seed } };
   }
 
   return { ok: true, value: { ...session, game, lastMove, knocked: updateKnocked(session.knocked, lastMove) } };
@@ -149,9 +151,7 @@ const confirmNewGame = (session: Session): Update => {
     return NOT_AVAILABLE;
   }
 
-  const { fasterBots, sound, seed } = session;
-
-  return { ok: true, value: { screen: 'start', dialog: null, fasterBots, sound, seed } };
+  return { ok: true, value: { ...settingsOf(session), screen: 'start', dialog: null, seed: session.seed } };
 };
 
 /** The session after an action, or the reason the action was refused. */
@@ -162,6 +162,8 @@ export const update = (session: Session, action: Action): Update => {
       return setFasterBots(session, action.fasterBots);
     case 'set-sound':
       return { ok: true, value: { ...session, sound: action.sound } };
+    case 'set-animations':
+      return { ok: true, value: { ...session, animations: action.animations } };
     case 'deal':
       return deal(session);
     case 'play-card':

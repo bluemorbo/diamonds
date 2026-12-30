@@ -44,10 +44,14 @@ The finished game should look polished and feel like sitting at a real card tabl
 
 ### Movement
 
-- Played cards slide from the player's seat to the table, and a knock has its own small movement.
-- Movement is unhurried and easy to follow. A card takes about half a second to reach the table, to be tuned by eye.
+- Played cards slide to the table, growing or shrinking to fit as they go. A bot's card comes from its seat, and the human's from its place in the hand.
+- When a suit is finished, its cards slide together into a pile once the last one has landed.
+- A knock is two quick bumps, in time with the sound: a bot's box, or the human's hand and Knock button.
+- Movement is unhurried and easy to follow. A card takes about half a second to reach the table, to be tuned by eye. The next player's thinking time starts straight away, so the movement never slows the game down.
+- When the player wins, confetti falls once over the results, for about five seconds. Some pieces are diamonds. It never blocks a click.
+- Cards already on the table stay still when a saved game is reopened.
 - The "fast" option shortens the bots' thinking time, not the movement.
-- Players who have asked their device for reduced motion get little or no animation.
+- Players who have asked their device for reduced motion get no animation: cards and piles go straight to their places, and there is no confetti. The "Animations" switch does the same for everyone else.
 
 ### Possible future updates
 

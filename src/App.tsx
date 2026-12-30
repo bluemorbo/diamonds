@@ -7,19 +7,25 @@ import { HowToPlay } from './ui/HowToPlay';
 import { ResultsScreen } from './ui/ResultsScreen';
 import { StartScreen } from './ui/StartScreen';
 import { useKnockSound } from './ui/useKnockSound';
-import type { Dispatch } from './ui/useSession';
+import type { Dispatch, Ending } from './ui/useSession';
 import { useSession } from './ui/useSession';
 
 type Props = Readonly<{ session: Session; dispatch: Dispatch }>;
 
-function CurrentScreen({ session, dispatch }: Props): JSX.Element {
+type ScreenProps = Props & Readonly<{ ending: Ending }>;
+
+function CurrentScreen({ session, ending, dispatch }: ScreenProps): JSX.Element {
   switch (session.screen) {
     case 'start':
       return <StartScreen session={session} dispatch={dispatch} />;
     case 'playing':
       return <GameScreen session={session} dispatch={dispatch} />;
     case 'results':
-      return <ResultsScreen session={session} dispatch={dispatch} />;
+      if (ending === 'last-card') {
+        return <GameScreen session={session} dispatch={dispatch} />;
+      }
+
+      return <ResultsScreen session={session} hasJustFinished={ending === 'results'} dispatch={dispatch} />;
   }
 }
 
@@ -38,6 +44,15 @@ function CurrentDialog({ session, dispatch }: Props): JSX.Element | null {
   }
 }
 
+/** The styles turn off all movement inside "still". */
+const gameClass = (animations: boolean): string => {
+  if (animations) {
+    return '';
+  }
+
+  return 'still';
+};
+
 type GameProps = Readonly<{
   initialSession: Session;
   playKnock: () => void;
@@ -45,15 +60,15 @@ type GameProps = Readonly<{
 }>;
 
 function Game({ initialSession, playKnock, saveSession }: GameProps): JSX.Element {
-  const [session, dispatch] = useSession(initialSession, saveSession);
+  const { session, ending, dispatch } = useSession(initialSession, saveSession);
 
   useKnockSound(session, playKnock);
 
   return (
-    <>
-      <CurrentScreen session={session} dispatch={dispatch} />
+    <div class={gameClass(session.animations)}>
+      <CurrentScreen session={session} ending={ending} dispatch={dispatch} />
       <CurrentDialog session={session} dispatch={dispatch} />
-    </>
+    </div>
   );
 }
 

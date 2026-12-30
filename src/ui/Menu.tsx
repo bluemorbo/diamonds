@@ -1,14 +1,14 @@
 import type { JSX, TargetedMouseEvent } from 'preact';
 import type { Action } from '../session/session';
-import { SoundSwitch } from './Switches';
+import { AnimationsSwitch, SoundSwitch } from './Switches';
 import type { Dispatch } from './useSession';
 
 const MENU_ID = 'menu';
 
-type Props = Readonly<{ sound: boolean; dispatch: Dispatch }>;
+type Props = Readonly<{ sound: boolean; animations: boolean; dispatch: Dispatch }>;
 
 /** The browser opens the menu, closes it on Escape or an outside click, and returns the focus to the button. */
-export function Menu({ sound, dispatch }: Props): JSX.Element {
+export function Menu({ sound, animations, dispatch }: Props): JSX.Element {
   // The menu closes first, so its button has the focus again by the time a dialog opens and takes it.
   const closeMenuThen =
     (action: Action) =>
@@ -32,6 +32,7 @@ export function Menu({ sound, dispatch }: Props): JSX.Element {
           New game
         </button>
         <SoundSwitch isOn={sound} dispatch={dispatch} />
+        <AnimationsSwitch isOn={animations} dispatch={dispatch} />
       </div>
     </>
   );

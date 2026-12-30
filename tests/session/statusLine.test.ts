@@ -34,4 +34,13 @@ describe('status line', () => {
 
     expect(statusLine(game)).toBe('Waiting for Cog…');
   });
+
+  test.each([
+    ['human', "That's your last card!"],
+    ['cog', "That's Cog's last card!"],
+  ] as const)('announces the last card of %s', (winner, expected) => {
+    const { hands, table } = gameWith({});
+
+    expect(statusLine({ status: 'won', hands, table, winner })).toBe(expected);
+  });
 });

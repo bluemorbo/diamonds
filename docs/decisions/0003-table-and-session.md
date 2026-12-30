@@ -46,12 +46,14 @@ A short line beside the player's hand says what is happening or what to do next.
 - Any other turn with a valid card: "Play a card"
 - No valid card: "No card to play, so knock"
 - A bot's turn: "Waiting for Vector…"
+- The end of the game: "That's your last card!" or "That's Vector's last card!"
 
 ### Starting a new game
 
 - The start screen introduces the three bots, with a "Deal the cards" button and a "How to play" link.
 - A "Faster bots" switch shortens the bots' thinking time (see [0001](0001-bots.md)). It is off by default. An "i" beside it explains what it does, on hover, tap or keyboard focus.
 - A "Sound" switch turns the sound off. It is on by default, and is also in the menu during a game.
+- An "Animations" switch turns off all movement. It is on by default, and is also in the menu during a game.
 
 ### Learning the rules
 
@@ -63,8 +65,10 @@ A short line beside the player's hand says what is happening or what to do next.
 
 ### End of the game
 
-- The player sees the results: who won, and the cards everyone else had left. If a bot won, the player's own leftover cards come first.
+- The table stays on the screen for a second after the last card is played, so that everyone sees it land. The game is already saved as finished.
+- Then the player sees the results: who won, and the cards everyone else had left. If a bot won, the player's own leftover cards come first.
 - They can start a new game from there, with the same "Faster bots" switch.
+- Confetti falls if the player won. It doesn't fall again if the page is refreshed.
 
 ### Games in progress
 

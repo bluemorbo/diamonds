@@ -24,6 +24,8 @@ test('a whole game can be played with only a keyboard', async ({ page, browserNa
   await page.keyboard.press(nextButtonKey(browserName));
   await expect(page.getByRole('switch', { name: 'Sound' })).toBeFocused();
   await page.keyboard.press(nextButtonKey(browserName));
+  await expect(page.getByRole('switch', { name: 'Animations' })).toBeFocused();
+  await page.keyboard.press(nextButtonKey(browserName));
   await expect(page.getByRole('button', { name: 'Deal the cards' })).toBeFocused();
   await page.keyboard.press('Enter');
 
@@ -74,7 +76,7 @@ test('a damaged save is replaced by a fresh start', async ({ page }) => {
   await openGame(page);
   await page.getByRole('button', { name: 'Deal the cards' }).click();
   await page.evaluate(() => {
-    Object.keys(localStorage).forEach((key) => localStorage.setItem(key, '{"version":1,"session":{"screen":"playing"}}'));
+    Object.keys(localStorage).forEach((key) => localStorage.setItem(key, '{"version":2,"session":{"screen":"playing"}}'));
   });
   await page.reload();
 

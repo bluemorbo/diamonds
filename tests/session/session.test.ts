@@ -16,8 +16,8 @@ const results: Session = act(playingWith({ game: gameWith({ hands: { human: [dia
 const botsTurn = playingWith({ game: gameWith({ hands: { rusty: [diamonds(8), spades(2)] }, turn: 'rusty' }) });
 
 describe('starting', () => {
-  test('begins on the start screen, with faster bots off and sound on', () => {
-    expect(newSession(1)).toEqual({ screen: 'start', dialog: null, fasterBots: false, sound: true, seed: 1 });
+  test('begins on the start screen, with faster bots off, and sound and animations on', () => {
+    expect(newSession(1)).toEqual({ screen: 'start', dialog: null, fasterBots: false, sound: true, animations: true, seed: 1 });
   });
 
   test('deals a new game', () => {
@@ -179,12 +179,12 @@ describe('abandoning a game', () => {
 
   test('returns to the start screen once confirmed, keeping the settings', () => {
     const session = act(
-      playingWith({ fasterBots: true, sound: false, seed: 9 }),
+      playingWith({ fasterBots: true, sound: false, animations: false, seed: 9 }),
       { type: 'ask-for-new-game' },
       { type: 'confirm-new-game' },
     );
 
-    expect(session).toEqual({ screen: 'start', dialog: null, fasterBots: true, sound: false, seed: 9 });
+    expect(session).toEqual({ screen: 'start', dialog: null, fasterBots: true, sound: false, animations: false, seed: 9 });
   });
 
   test('is refused without asking first', () => {
@@ -265,6 +265,28 @@ describe('sound', () => {
     const lastCard = playingWith({ game: gameWith({ hands: { human: [diamonds(8)] } }), sound: false });
 
     expect(act(lastCard, { type: 'play-card', card: diamonds(8) })).toHaveProperty('sound', false);
+  });
+});
+
+describe('animations', () => {
+  test.each([
+    ['start', newSession(1)],
+    ['game', playingWith()],
+    ['results', results],
+  ])('can be turned off from the %s screen', (_, session) => {
+    const still = act(session, { type: 'set-animations', animations: false });
+
+    expect(still).toEqual({ ...session, animations: false });
+  });
+
+  test('stays off when a new game is dealt', () => {
+    expect(act(newSession(1), { type: 'set-animations', animations: false }, { type: 'deal' })).toHaveProperty('animations', false);
+  });
+
+  test('stays off when a game ends', () => {
+    const lastCard = playingWith({ game: gameWith({ hands: { human: [diamonds(8)] } }), animations: false });
+
+    expect(act(lastCard, { type: 'play-card', card: diamonds(8) })).toHaveProperty('animations', false);
   });
 });
 

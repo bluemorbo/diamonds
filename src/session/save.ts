@@ -6,7 +6,7 @@ import type { Result } from '../engine/result';
 import type { Session } from './session';
 
 /** Increase this whenever a change to the game means older saves no longer make sense. */
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
 
 export type SaveError = 'damaged' | 'outdated';
 
@@ -116,8 +116,8 @@ const isSession = (value: unknown): value is Session => {
     return false;
   }
 
-  const { screen, dialog, fasterBots, sound, seed, game, lastMove, knocked } = value;
-  const hasSettings = typeof fasterBots === 'boolean' && typeof sound === 'boolean';
+  const { screen, dialog, fasterBots, sound, animations, seed, game, lastMove, knocked } = value;
+  const hasSettings = [fasterBots, sound, animations].every((setting) => typeof setting === 'boolean');
 
   if (!hasSettings || !Number.isInteger(seed) || dialog !== null) {
     return false;

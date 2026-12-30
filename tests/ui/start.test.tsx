@@ -45,6 +45,18 @@ describe('start screen', () => {
     expect(screen.getByRole('switch', { name: 'Sound' })).toHaveProperty('checked', true);
   });
 
+  test('has a switch for animations, which is on to begin with and stays as it was left in the menu', async () => {
+    const user = show(newSession(1));
+    const animations = screen.getByRole('switch', { name: 'Animations' });
+
+    expect(animations).toHaveProperty('checked', true);
+
+    await user.click(animations);
+    await user.click(button('Deal the cards'));
+
+    expect(screen.getByRole('switch', { name: 'Animations', hidden: true })).toHaveProperty('checked', false);
+  });
+
   test('explains how to play', async () => {
     const user = show(newSession(1));
 

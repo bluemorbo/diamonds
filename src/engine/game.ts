@@ -51,6 +51,15 @@ export const newGame = (seed: Seed): Random<PlayingGame> => {
   return { value: { status: 'playing', hands, table: EMPTY_TABLE, turn }, seed: nextSeed };
 };
 
+/** The player due to move, or null once somebody has won. */
+export const whoseTurn = (game: Game): Player | null => {
+  if (game.status === 'won') {
+    return null;
+  }
+
+  return game.turn;
+};
+
 export const isValidCard = (table: Table, card: Card): boolean => {
   const isFirstTurn = SUITS.every((suit) => table[suit] === null);
 

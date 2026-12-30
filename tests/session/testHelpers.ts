@@ -18,6 +18,7 @@ export const playingWith = (changes: Partial<PlayingSession> = {}): PlayingSessi
     dialog: null,
     fasterBots: false,
     sound: true,
+    animations: true,
     seed: 1,
     ...changes,
   });

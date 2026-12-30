@@ -5,7 +5,7 @@ import type { StartSession } from '../session/session';
 import { PLAYER_NAMES } from '../session/wording';
 import { BotFace } from './BotFace';
 import { CardFace } from './CardFace';
-import { FasterBotsSwitch, SoundSwitch } from './Switches';
+import { AnimationsSwitch, FasterBotsSwitch, SoundSwitch } from './Switches';
 import type { Dispatch } from './useSession';
 
 const TITLE_RANKS: readonly Rank[] = [6, 7, 8];
@@ -33,6 +33,7 @@ export function StartScreen({ session, dispatch }: Props): JSX.Element {
       <div class="panel">
         <FasterBotsSwitch isOn={session.fasterBots} dispatch={dispatch} />
         <SoundSwitch isOn={session.sound} dispatch={dispatch} />
+        <AnimationsSwitch isOn={session.animations} dispatch={dispatch} />
         <button type="button" class="main-button" onClick={() => dispatch({ type: 'deal' })}>
           Deal the cards
         </button>

@@ -4,9 +4,33 @@ import { nextBotTurn, update } from '../session/session';
 
 export type Dispatch = (action: Action) => void;
 
-type State = Readonly<{ session: Session; crash: Error | null }>;
+/** How long the table stays on the screen after the last card is played, so that everyone sees it land. */
+const LAST_CARD_TIME = 1000;
 
-const applyAction = (state: State, action: Action): State => {
+/** A game that has ended since the page was opened: first its last card lands, and then the results are shown. */
+export type Ending = 'last-card' | 'results' | null;
+
+type State = Readonly<{ session: Session; ending: Ending; crash: Error | null }>;
+
+type LastCardLanded = Readonly<{ type: 'last-card-landed' }>;
+
+const nextEnding = ({ session, ending }: State, nextSession: Session): Ending => {
+  if (nextSession.screen !== 'results') {
+    return null;
+  }
+
+  if (session.screen === 'playing') {
+    return 'last-card';
+  }
+
+  return ending;
+};
+
+const applyAction = (state: State, action: Action | LastCardLanded): State => {
+  if (action.type === 'last-card-landed') {
+    return { ...state, ending: 'results' };
+  }
+
   try {
     const result = update(state.session, action);
 
@@ -15,7 +39,7 @@ const applyAction = (state: State, action: Action): State => {
       return state;
     }
 
-    return { session: result.value, crash: null };
+    return { session: result.value, ending: nextEnding(state, result.value), crash: null };
   } catch (error) {
     return { ...state, crash: new Error(`The action "${action.type}" failed`, { cause: error }) };
   }
@@ -25,8 +49,12 @@ const applyAction = (state: State, action: Action): State => {
 export const useSession = (
   initialSession: Session,
   saveSession: (session: Session) => void,
-): readonly [Session, Dispatch] => {
-  const [{ session, crash }, dispatch] = useReducer(applyAction, { session: initialSession, crash: null });
+): Readonly<{ session: Session; ending: Ending; dispatch: Dispatch }> => {
+  const [{ session, ending, crash }, dispatch] = useReducer(applyAction, {
+    session: initialSession,
+    ending: null,
+    crash: null,
+  });
 
   // CrashGuard only sees errors thrown while drawing the screen, so any from a click or a bot's timer are thrown here.
   if (crash !== null) {
@@ -54,5 +82,19 @@ export const useSession = (
     };
   }, [session]);
 
-  return [session, dispatch];
+  useEffect(() => {
+    if (ending !== 'last-card') {
+      return undefined;
+    }
+
+    const timer = setTimeout(() => {
+      dispatch({ type: 'last-card-landed' });
+    }, LAST_CARD_TIME);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [ending]);
+
+  return { session, ending, dispatch };
 };

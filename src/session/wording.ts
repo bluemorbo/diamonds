@@ -1,7 +1,7 @@
 import type { Card, Rank, Suit } from '../engine/cards';
 import { hasCard, RANKS } from '../engine/cards';
-import type { Player, PlayingGame, Run } from '../engine/game';
-import { canKnock, validCards } from '../engine/game';
+import type { Game, Player, Run } from '../engine/game';
+import { canKnock, validCards, whoseTurn } from '../engine/game';
 import type { LastMove } from './session';
 
 export const PLAYER_NAMES: Readonly<Record<Player, string>> = {
@@ -84,8 +84,8 @@ export const nextCardsText = (suit: Suit, run: Run): string => {
 };
 
 /** The tooltip for a card in the human's hand. */
-export const cardTip = (game: PlayingGame, card: Card): string => {
-  if (game.turn !== 'human') {
+export const cardTip = (game: Game, card: Card): string => {
+  if (whoseTurn(game) !== 'human') {
     return cardName(card);
   }
 
@@ -97,8 +97,8 @@ export const cardTip = (game: PlayingGame, card: Card): string => {
 };
 
 /** The tooltip for the Knock button. */
-export const knockTip = (game: PlayingGame): string => {
-  if (game.turn !== 'human') {
+export const knockTip = (game: Game): string => {
+  if (whoseTurn(game) !== 'human') {
     return 'Wait for your turn';
   }
 

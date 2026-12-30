@@ -16,7 +16,7 @@ const damaged = { ok: false, error: 'damaged' };
 
 /** A real save with some of its session replaced. */
 const saveWith = (session: Session, changes: object): string =>
-  JSON.stringify({ version: 1, session: { ...session, ...changes } });
+  JSON.stringify({ version: 2, session: { ...session, ...changes } });
 
 const gameIn = (session: Session) => {
   if (session.screen === 'start') {
@@ -36,7 +36,10 @@ describe('saving', () => {
   });
 
   test('keeps the settings', () => {
-    const session = act(start, { type: 'set-faster-bots', fasterBots: true }, { type: 'set-sound', sound: false });
+    const session = act(start, { type: 'set-faster-bots', fasterBots: true }, { type: 'set-sound', sound: false }, {
+      type: 'set-animations',
+      animations: false,
+    });
 
     expect(readSave(writeSave(session))).toEqual({ ok: true, value: session });
   });
@@ -53,9 +56,10 @@ describe('a save that cannot be used', () => {
     ['null', 'null'],
     ['a number', '5'],
     ['a list', '[]'],
-    ['no session', '{"version":1}'],
+    ['no session', '{"version":2}'],
     ['an unknown screen', saveWith(midGame, { screen: 'shop' })],
     ['a missing setting', saveWith(start, { sound: undefined })],
+    ['a missing animations setting', saveWith(start, { animations: undefined })],
     ['a setting of the wrong type', saveWith(start, { fasterBots: 'yes' })],
     ['a seed that is not a number', saveWith(start, { seed: null })],
     ['no game', saveWith(midGame, { game: undefined })],
@@ -105,7 +109,7 @@ describe('a save that cannot be used', () => {
   });
 
   test('is refused if it came from another version of the game', () => {
-    expect(readSave(JSON.stringify({ version: 2, session: start }))).toEqual({ ok: false, error: 'outdated' });
+    expect(readSave(JSON.stringify({ version: 1, session: start }))).toEqual({ ok: false, error: 'outdated' });
   });
 });
 

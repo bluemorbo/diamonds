@@ -1,6 +1,8 @@
 import type { JSX } from 'preact';
 import type { Bot } from '../engine/bots';
-import type { LastMove, PlayingSession } from '../session/session';
+import type { Game } from '../engine/game';
+import { whoseTurn } from '../engine/game';
+import type { LastMove } from '../session/session';
 import { PLAYER_NAMES } from '../session/wording';
 import { BotFace } from './BotFace';
 
@@ -63,10 +65,10 @@ const seatClass = (bot: Bot, isThinking: boolean, isKnocking: boolean): string =
   return `seat ${bot}`;
 };
 
-type Props = Readonly<{ bot: Bot; session: PlayingSession }>;
+type Props = Readonly<{ bot: Bot; game: Game; lastMove: LastMove | null; hasKnocked: boolean }>;
 
-export function BotSeat({ bot, session: { game, lastMove, knocked } }: Props): JSX.Element {
-  const isThinking = game.turn === bot;
+export function BotSeat({ bot, game, lastMove, hasKnocked }: Props): JSX.Element {
+  const isThinking = whoseTurn(game) === bot;
   const count = game.hands[bot].length;
   const name = PLAYER_NAMES[bot];
 
@@ -80,7 +82,7 @@ export function BotSeat({ bot, session: { game, lastMove, knocked } }: Props): J
       <BotFace bot={bot} />
       <span class="seat-name">{name}</span>
       <CardsLeft count={count} />
-      <Badge isThinking={isThinking} hasKnocked={knocked.includes(bot)} />
+      <Badge isThinking={isThinking} hasKnocked={hasKnocked} />
     </div>
   );
 }
