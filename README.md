@@ -4,6 +4,8 @@
 
 Diamonds is a quick card game for one. You and three robots are each dealt 13 cards, and the first to play them all wins.
 
+**[Play it now](https://diamonds-76x.pages.dev)**
+
 It runs in your browser, on a phone or a computer. There's nothing to install, no account and no adverts.
 
 ## How to play
