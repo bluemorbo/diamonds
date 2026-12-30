@@ -78,7 +78,7 @@ The game runs entirely in the browser and is hosted as a static website, with mo
 ### Keeping it small
 
 - Cards are drawn with HTML and CSS, using four small SVG suit shapes that are reused, instead of 52 separate images.
-- The illustrated Jacks, Queens and Kings (see [0005](0005-visual-design.md)) are separate files, only requested on screens large enough for the desktop layout. Phones never download them. The twelve come to about 64 KB, against about 34 KB for everything else.
+- The illustrated Jacks, Queens and Kings (see [0005](0005-visual-design.md)) are separate files, only requested on screens large enough to show them well: desktops, and tablets held upright. Phones never download them. The twelve come to about 64 KB, against about 34 KB for everything else.
 - Shadows, gradients and card edges are CSS. The felt and wood are small repeating textures, not full-size photos.
 
 ## Options considered

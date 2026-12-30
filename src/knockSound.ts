@@ -34,8 +34,11 @@ const prepareKnock = (context: AudioContext): (() => void) => {
       return;
     }
 
-    rap(context, context.currentTime);
-    rap(context, context.currentTime + SECONDS_BETWEEN_RAPS);
+    // Read once, because the clock can move on between the two raps.
+    const now = context.currentTime;
+
+    rap(context, now);
+    rap(context, now + SECONDS_BETWEEN_RAPS);
   };
 };
 

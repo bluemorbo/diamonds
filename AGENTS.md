@@ -34,5 +34,6 @@ Run `npm install` first. Requires Node 24 or later.
 - `public/`: files copied into the site as they are, such as the tab icons and the picture for shared links.
 - `.env`: the site's address, used in shared links. It has no secrets, and is committed.
 - `scripts/`: development scripts.
+- `.github/workflows/checks.yml`: runs `check` and the browser tests on every push to `main` and every pull request.
 
 Work test-first: write a failing test before the code that makes it pass. Focus tests on important behaviour, such as the rules and the bots, not on a coverage number.

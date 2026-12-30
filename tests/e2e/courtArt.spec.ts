@@ -68,3 +68,11 @@ test('the pictures arrive when a small window is made larger', async ({ page, is
 
   await expect(symbols(page).first()).toBeHidden();
 });
+
+test('tablets held upright show the pictures too', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones stay the same size');
+  await page.setViewportSize({ width: 820, height: 1106 });
+  await openSavedGame(page, dealt);
+
+  await expect(symbols(page).first()).toBeHidden();
+});

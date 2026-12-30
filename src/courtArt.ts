@@ -3,8 +3,8 @@ const PICTURES = Object.values(
   import.meta.glob<string>('./courts/*.svg', { eager: true, query: '?url', import: 'default' }),
 );
 
-/** The same as the desktop layout in styles.css. Any smaller, and the detail in the pictures is lost. */
-const LARGE_SCREEN = '(min-width: 960px) and (min-height: 600px)';
+/** The same as for the illustrated cards in styles.css. Any smaller, and the detail in the pictures is lost. */
+const LARGE_SCREEN = '(min-width: 960px) and (min-height: 600px), (min-width: 700px) and (min-height: 700px)';
 
 const download = async (address: string): Promise<void> => {
   const picture = new Image();

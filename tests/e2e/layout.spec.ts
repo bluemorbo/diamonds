@@ -16,6 +16,8 @@ const SCREENS = [
   ['tablet', 820, 1106],
   ['tablet on its side', 1106, 746],
   ['short desktop window', 1280, 500],
+  ['desktop monitor', 1920, 970],
+  ['large monitor', 2560, 1300],
 ] as const;
 
 const NO_SCROLLING = { sideways: 0, downwards: 0 };
@@ -111,11 +113,15 @@ SCREENS.forEach(([name, width, height]) => {
   });
 });
 
+// The least that each screen should manage, so that small ones can be read and large ones aren't mostly empty.
 [
-  [375, 553],
-  [360, 560],
-].forEach(([width = 0, height = 0]) => {
-  test(`cards on the table are big enough to read on a small phone (${width} by ${height})`, async ({ page }, { project }) => {
+  [375, 553, 28],
+  [360, 560, 28],
+  [820, 1106, 85],
+  [1920, 970, 80],
+  [2560, 1300, 105],
+].forEach(([width = 0, height = 0, smallest = 0]) => {
+  test(`cards on the table suit the size of the screen (${width} by ${height})`, async ({ page }, { project }) => {
     test.skip(project.name === 'phone', 'One of each browser engine is enough');
     await page.setViewportSize({ width, height });
     await openGame(page);
@@ -124,6 +130,31 @@ SCREENS.forEach(([name, width, height]) => {
 
     // Cards change size on their way to the table, so this waits for one to land.
     const cardWidth = async () => (await page.locator('.table .card').first().boundingBox())?.width;
-    await expect.poll(cardWidth).toBeGreaterThanOrEqual(28);
+    await expect.poll(cardWidth).toBeGreaterThanOrEqual(smallest);
   });
+});
+
+test('Knock stays close to the hand on a large monitor', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones are never this wide');
+  await page.setViewportSize({ width: 2560, height: 1300 });
+  await openGame(page);
+  await page.getByRole('button', { name: 'Deal the cards' }).click();
+
+  const lastCard = await page.locator('.hand button').last().boundingBox();
+  const knock = await page.getByRole('button', { name: 'Knock' }).boundingBox();
+  const gap = (knock?.x ?? Infinity) - ((lastCard?.x ?? 0) + (lastCard?.width ?? 0));
+
+  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeLessThan(150);
+});
+
+test('buttons in a dialog stay in proportion to it on a large monitor', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones are never this wide');
+  await page.setViewportSize({ width: 2560, height: 1300 });
+  await openGame(page);
+  await page.getByRole('button', { name: 'How to play' }).click();
+
+  const next = await page.getByRole('button', { name: 'Next' }).boundingBox();
+
+  expect(next?.height).toBe(48);
 });

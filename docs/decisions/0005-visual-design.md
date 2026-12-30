@@ -14,7 +14,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 - The table has a green felt texture.
 - Drop shadows give the cards and table depth.
 - On phones, Jacks, Queens and Kings show a large letter and suit, because fine detail gets lost on small screens.
-- On desktop, Jacks, Queens and Kings are fully illustrated. They show the phone version until all the artwork has loaded, and wherever cards are drawn very small, such as the leftover cards on the results screen.
+- On desktop, and on tablets held upright, Jacks, Queens and Kings are fully illustrated. They show the phone version until all the artwork has loaded, and wherever cards are drawn very small, such as the leftover cards on the results screen.
 - The artwork is from [Adrian Kennard's SVG playing cards](https://www.me.uk/cards/), based on 19th century Goodall & Son designs. He released them under CC0: public domain, with no attribution needed.
 - We kept only the figures and their frames, changed the colours to the game's own, and simplified the files with SVGO. A corner of each picture is left out, so the letter and suit are as easy to read as on any other card.
 - Light comes from one direction, so all shadows agree. A card's shadow grows as it lifts and shrinks as it lands.
@@ -28,6 +28,8 @@ The finished game should look polished and feel like sitting at a real card tabl
 - The player's hand is in two rows on phones and one row on anything wider, on a wooden rail. The rail has no title, only the status line described in [0003](0003-table-and-session.md).
 - "How to play", "Settings" and "New game" are behind a menu button, because they are rarely needed once someone knows the game.
 - On desktop, the table is in the middle of the screen when there is room, with Cog halfway between it and the top. Nothing needs scrolling.
+- The desktop layout is designed for a laptop, 1280 by 800. On larger screens everything grows in proportion, except the dialogs, menu and settings switches. On very wide screens, the status line and Knock stay near the hand.
+- Tablets held upright use the phone layout, with a bigger table.
 - On desktop, the start, how to play and results screens use the same content as on phones, in the middle of the table.
 
 ### Look

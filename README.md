@@ -48,8 +48,19 @@ Run `npm run check` before you finish. It checks the types and code style, runs 
 
 `npm run build` makes a `dist` folder that any static web host can serve. Set the address in [.env](.env) first, so that links to the game show a picture when they're shared.
 
+We use [Cloudflare Pages](https://pages.cloudflare.com), which publishes the game whenever `main` is pushed to GitHub. Its settings are:
+
+- Build command: `npm run check`, so that nothing is published if the types, lint or unit tests fail
+- Output folder: `dist`
+
+The browser tests run separately, in [GitHub Actions](.github/workflows/checks.yml). They report problems, but don't stop the game being published.
+
 ## Thanks
 
 The Jacks, Queens and Kings are by [Adrian Kennard](https://www.me.uk/cards/), who generously put them in the public domain.
 
 The lettering in the logo is from [Limelight](https://fonts.google.com/specimen/Limelight) by Sorkin Type, used under the SIL Open Font License.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The card pictures are in the public domain.

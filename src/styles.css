@@ -8,6 +8,11 @@
   --sunken: rgb(0 0 0 / 18%);
   --gold: #ffd34d;
   --card-ratio: 1.42;
+  /* A pixel, or more on large screens. See the desktop layout below. */
+  --unit: 1px;
+  /* Half the width of the table when the bots are in a strip above it. */
+  --half-table: 340px;
+  --tallest-row: 108px;
   --serif: Palatino, 'Palatino Linotype', 'Book Antiqua', serif;
   color: #fff;
   background: #145633;
@@ -130,7 +135,7 @@ h1 {
 
 .main-button,
 .knock-button {
-  min-height: 48px;
+  min-height: calc(var(--unit) * 48);
   padding: 0 24px;
   border: 1px solid #6d4c12;
   border-radius: 12px;
@@ -257,6 +262,7 @@ h1 {
 /* Start and results screens */
 
 .panel-screen {
+  font-size: calc(var(--unit) * 16);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -272,7 +278,7 @@ h1 {
 }
 
 .title {
-  font-size: clamp(34px, 6dvh, 50px);
+  font-size: clamp(34px, 6dvh, calc(var(--unit) * 50));
   text-shadow: 1px 2px 4px rgb(0 0 0 / 35%);
 }
 
@@ -297,7 +303,7 @@ h1 {
 }
 
 .logo {
-  height: clamp(48px, 9.3dvh, 104px);
+  height: clamp(48px, 9.3dvh, calc(var(--unit) * 104));
   /* Leaves room for the menu button beside it on narrow phones. */
   max-width: calc(100vw - 104px);
 }
@@ -319,7 +325,7 @@ h1 {
 }
 
 .title-cards {
-  --card-width: clamp(44px, 13dvh - 26px, 112px);
+  --card-width: clamp(44px, 13dvh - 26px, calc(var(--unit) * 112));
   display: flex;
   padding: 4px 0 calc(var(--card-width) * 0.2);
 }
@@ -475,7 +481,7 @@ h1 {
 .opponents {
   display: flex;
   justify-content: space-around;
-  width: min(100%, 420px);
+  width: min(100%, calc(var(--unit) * 420));
   font-weight: 600;
 }
 
@@ -486,16 +492,16 @@ h1 {
 }
 
 .opponents .bot-face {
-  width: clamp(36px, 7.6dvh, 64px);
+  width: clamp(36px, 7.6dvh, calc(var(--unit) * 64));
 }
 
 .winner {
-  --card-width: clamp(44px, 10dvh, 92px);
+  --card-width: clamp(44px, 10dvh, calc(var(--unit) * 92));
   transform: rotate(-5deg);
 }
 
 .winner .bot-face {
-  width: clamp(56px, 14dvh, 140px);
+  width: clamp(56px, 14dvh, calc(var(--unit) * 140));
   transform: rotate(5deg);
 }
 
@@ -516,7 +522,7 @@ h1 {
   }
 
   .panel {
-    width: 460px;
+    width: calc(var(--unit) * 460);
     border: 4px solid #c79a4b;
     border-radius: 18px;
     box-shadow:
@@ -533,14 +539,14 @@ h1 {
 }
 
 .results > .main-button {
-  width: min(100% - 32px, 460px);
+  width: min(100% - 32px, calc(var(--unit) * 460));
 }
 
 .leftovers-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  width: min(100% - 32px, 460px);
+  width: min(100% - 32px, calc(var(--unit) * 460));
 }
 
 .leftovers {
@@ -556,26 +562,26 @@ h1 {
   display: grid;
   justify-items: center;
   gap: 2px;
-  width: 60px;
-  font-size: 15px;
+  width: calc(var(--unit) * 60);
+  font-size: calc(var(--unit) * 15);
   line-height: 1.2;
 }
 
 .leftovers .bot-face {
-  width: 36px;
+  width: calc(var(--unit) * 36);
 }
 
 .leftovers ul {
-  --card-width: 40px;
+  --card-width: calc(var(--unit) * 40);
   display: flex;
   flex: 1;
   min-width: 0;
-  padding-right: 18px;
+  padding-right: calc(var(--unit) * 18);
 }
 
 /* Cards overlap, and squeeze closer together when there are a lot of them. */
 .leftovers li {
-  flex: 0 1 26px;
+  flex: 0 1 calc(var(--unit) * 26);
   min-width: 0;
 }
 
@@ -661,7 +667,7 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px max(8px, 50% - 340px) 0 max(16px, 50% - 334px);
+  padding: 6px max(8px, 50% - var(--half-table)) 0 max(16px, 50% - var(--half-table) + 6px);
 }
 
 .menu-button,
@@ -686,12 +692,12 @@ h1 {
 .corner {
   position: absolute;
   top: 6px;
-  right: max(8px, 50% - 340px);
+  right: max(8px, 50% - var(--half-table));
 }
 
 .menu {
   position: fixed;
-  inset: 54px max(8px, 50% - 340px) auto auto;
+  inset: 54px max(8px, 50% - var(--half-table)) auto auto;
   margin: 0;
   padding: 6px;
   border: 0;
@@ -727,7 +733,7 @@ h1 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 7px;
-  padding: 0 max(10px, 50% - 340px);
+  padding: 0 max(10px, 50% - var(--half-table));
 }
 
 .seat {
@@ -875,7 +881,7 @@ h1 {
   }
 
   .game .suit-row {
-    --row-height: min(108px, (100cqh - 15px) / 4);
+    --row-height: min(var(--tallest-row), (100cqh - 15px) / 4);
     --card-width: min((var(--row-height) - 5px) / var(--card-ratio), 16cqw);
   }
 
@@ -895,12 +901,12 @@ h1 {
   flex-direction: column;
   justify-content: center;
   gap: 8px;
-  margin: 0 max(10px, 50% - 340px);
+  margin: 0 max(10px, 50% - var(--half-table));
 }
 
 /* A quarter of the table each, less the gaps between them. The cards then fit whichever way is tighter. */
 .suit-row {
-  --row-height: min(108px, (100cqh - 24px) / 4);
+  --row-height: min(var(--tallest-row), (100cqh - 24px) / 4);
   --card-width: min((var(--row-height) - 10px) / var(--card-ratio), 16cqw);
   /* How much of each card the next one covers, at the least. Rows are never so wide that their cards spread out. */
   --overlap: 0.25;
@@ -1037,7 +1043,7 @@ h1 {
     'hand hand' auto / 1fr auto;
   align-items: center;
   gap: 16px 12px;
-  padding: 14px max(16px, 50% - 334px) 18px;
+  padding: 14px max(16px, 50% - var(--half-table) + 6px) 18px;
 }
 
 .rail,
@@ -1224,6 +1230,8 @@ button:enabled:active::after {
 /* Dialogs */
 
 .dialog {
+  /* Dialogs stay the same size on every screen, so what is inside them does too. */
+  --unit: 1px;
   width: min(100% - 32px, 460px);
   max-height: calc(100dvh - 32px);
   padding: 22px;
@@ -1448,7 +1456,7 @@ button:enabled:active::after {
   }
 
   .suit-row {
-    --row-height: min(108px, (100cqh - 18px) / 4);
+    --row-height: min(var(--tallest-row), (100cqh - 18px) / 4);
     --card-width: min((var(--row-height) - 6px) / var(--card-ratio), 16cqw);
     --overlap: 0.45;
   }
@@ -1572,13 +1580,43 @@ button:enabled:active::after {
   }
 }
 
+/* Tablets held upright have the same layout as phones, with room for a much bigger table. */
+@media (min-width: 700px) and (max-width: 959px) and (min-height: 900px) {
+  :root {
+    --half-table: 380px;
+    --tallest-row: 150px;
+  }
+
+  .suit-row {
+    --overlap: 0.4;
+  }
+
+  .seat {
+    height: 64px;
+    gap: 10px;
+    padding: 0 14px;
+    font-size: 18px;
+  }
+
+  .seat .bot-face {
+    width: 38px;
+  }
+}
+
 /* Desktop: the bots sit around the table. */
 
 @media (min-width: 960px) and (min-height: 600px) {
-  /* The table takes its full height of 456px if there is room. The top and the rail share the rest equally, which puts
+  /* Everything below is sized for a laptop, 1280 by 800. On larger screens each of these units is more than a pixel, so
+     the whole table grows to match. */
+  :root {
+    --unit: max(1px, min(100vw / 1280, 100dvh / 800));
+    --tallest-row: calc(var(--unit) * 108);
+  }
+
+  /* The table takes its full height if there is room. The top and the rail share the rest equally, which puts
      the table in the middle of the screen. On shorter screens the rail needs more than its share, so the table moves up. */
   .game {
-    grid-template: 'top top top' 1fr 'rusty table vector' minmax(0, 456px) 'rail rail rail' 1fr / minmax(166px, 1fr) minmax(0, 640px) minmax(166px, 1fr);
+    grid-template: 'top top top' 1fr 'rusty table vector' minmax(0, calc(var(--unit) * 456)) 'rail rail rail' 1fr / minmax(calc(var(--unit) * 166), 1fr) minmax(0, calc(var(--unit) * 640)) minmax(calc(var(--unit) * 166), 1fr);
     gap: 14px 16px;
   }
 
@@ -1589,7 +1627,7 @@ button:enabled:active::after {
   }
 
   .small-logo {
-    height: 34px;
+    height: calc(var(--unit) * 34);
   }
 
   .corner {
@@ -1608,15 +1646,15 @@ button:enabled:active::after {
     display: grid;
     place-self: center;
     justify-items: center;
-    gap: 8px;
+    gap: calc(var(--unit) * 8);
     height: auto;
-    padding: 12px 16px 16px;
+    padding: calc(var(--unit) * 12) calc(var(--unit) * 16) calc(var(--unit) * 16);
     border-radius: 18px;
-    font-size: 18px;
+    font-size: calc(var(--unit) * 18);
   }
 
   .seat .bot-face {
-    width: 84px;
+    width: calc(var(--unit) * 84);
   }
 
   .card-count {
@@ -1627,18 +1665,18 @@ button:enabled:active::after {
   .card-fan {
     display: flex;
     justify-content: center;
-    width: 122px;
+    width: calc(var(--unit) * 122);
   }
 
   .card-fan .card-back {
-    width: 38px;
-    height: 52px;
+    width: calc(var(--unit) * 38);
+    height: calc(var(--unit) * 52);
     border-radius: 5px;
     box-shadow: -1px 1px 3px rgb(0 0 0 / 35%);
   }
 
   .card-fan .card-back + .card-back {
-    margin-left: -31px;
+    margin-left: calc(var(--unit) * -31);
   }
 
   .seat.rusty {
@@ -1649,14 +1687,14 @@ button:enabled:active::after {
     grid-area: top;
     grid-template: 'face name' auto 'face cards' auto / auto auto;
     align-items: center;
-    column-gap: 14px;
+    column-gap: calc(var(--unit) * 14);
     margin-top: 14px;
-    padding: 6px 18px 10px;
+    padding: calc(var(--unit) * 6) calc(var(--unit) * 18) calc(var(--unit) * 10);
   }
 
   .seat.cog .bot-face {
     grid-area: face;
-    width: 72px;
+    width: calc(var(--unit) * 72);
   }
 
   .seat.vector {
@@ -1670,15 +1708,32 @@ button:enabled:active::after {
   .rail {
     grid-area: rail;
     align-self: end;
-    --card-width: clamp(74px, 7.4vw, 94px);
-    grid-template: 'status hand knock' auto / 130px minmax(0, 1fr) 130px;
-    padding: 28px 30px 24px;
+    --card-width: clamp(74px, 7.4vw, calc(var(--unit) * 94));
+    grid-template: 'status hand knock' auto / calc(var(--unit) * 130) minmax(0, 1fr) calc(var(--unit) * 130);
+    /* On a very wide screen, the status line and Knock stay near the hand. */
+    padding: 28px max(30px, 50% - var(--unit) * 610) 24px;
+  }
+
+  .status {
+    font-size: calc(var(--unit) * 18);
+  }
+
+  .knock-button {
+    font-size: calc(var(--unit) * 16);
+  }
+
+  .empty-place {
+    font-size: calc(var(--unit) * 16);
   }
 
   .hand button:focus-visible {
     transform: translateY(-18px);
   }
+}
 
+/* Screens with room for cards big enough to show pictures: desktops, and tablets held upright. courtArt.ts has the same
+   sizes. */
+@media (min-width: 960px) and (min-height: 600px), (min-width: 700px) and (min-height: 700px) {
   /* Illustrated cards. The pictures are see-through, so they darken with the paper. App.tsx adds "illustrated" once
      they have all arrived. Until then, and wherever cards are too small for them, these look like the other cards. */
 
