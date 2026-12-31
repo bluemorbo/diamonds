@@ -647,6 +647,7 @@ a.main-button {
 }
 
 .places {
+  --card-width: calc(var(--unit) * 32);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -658,7 +659,6 @@ a.main-button {
 }
 
 .leftover-cards {
-  --card-width: calc(var(--unit) * 32);
   --card-step: calc(var(--unit) * 21);
   display: flex;
   justify-content: flex-end;
@@ -685,6 +685,18 @@ a.main-button {
 
 .leftover-cards .card-symbol {
   display: none;
+}
+
+/* The same size as the leftover cards, and in line with the last of them. */
+.face-down-cards {
+  justify-self: end;
+  margin-right: 4px;
+}
+
+.face-down-cards .card-back {
+  width: var(--card-width);
+  height: calc(var(--card-width) * var(--card-ratio));
+  font-size: calc(var(--unit) * 16);
 }
 
 .places > li {

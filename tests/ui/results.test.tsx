@@ -15,6 +15,9 @@ const finishingPlaces = (): readonly string[] =>
     (row) => `${row.querySelector('.place')?.textContent} ${row.querySelector('.place-name')?.textContent}`,
   );
 
+const finishingRows = (): readonly (string | null)[] =>
+  Array.from(screen.getByRole('list', { name: 'Finishing order' }).children, (row) => row.textContent);
+
 const aboutToWin = playingWith({
   game: gameWith({
     table: tableWith({ spades: run(1, 13), hearts: run(1, 13), clubs: run(1, 13), diamonds: run(1, 7) }),
@@ -182,6 +185,22 @@ describe('playing on', () => {
     { type: 'take-bot-turn', bot: 'vector' },
   );
 
+  test("doesn't give away the bots' cards first, only how many they have left", () => {
+    show(vectorWon);
+
+    expect(finishingRows()).toEqual([
+      expect.not.stringContaining('left'),
+      expect.not.stringContaining('left'),
+      expect.stringContaining('2 cards left'),
+      expect.stringContaining('2 cards left'),
+    ]);
+    expect(screen.queryByRole('list', { name: 'Rusty' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Cog' })).toBeNull();
+    expect(document.querySelectorAll('.places .card')).toHaveLength(1);
+    expect(leftovers('You')).toEqual(['9 of Diamonds']);
+    expect(screen.getByText("Here's how many cards everyone else has left.")).toBeDefined();
+  });
+
   test('goes back to the table, with the winner marked as first', async () => {
     const user = show(vectorWon);
 
@@ -202,6 +221,8 @@ describe('playing on', () => {
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('You came second');
     expect(finishingPlaces()).toEqual(['1st Vector', '2nd You', '3rd Rusty', '4th Cog']);
+    expect(leftovers('Rusty')).toEqual(['10 of Diamonds', 'Queen of Diamonds']);
+    expect(leftovers('Cog')).toEqual(['Jack of Diamonds', 'King of Diamonds']);
     expect(humanFace()).toBe('human-face normal');
     expect(confetti()).toBeNull();
     expect(screen.queryByRole('button', { name: 'Play on' })).toBeNull();

@@ -96,6 +96,7 @@ A short line beside the player's hand says what is happening or what to do next.
 - Then the player sees the results.
   - If they won, they see the order everyone finished in, and the cards each bot had left at the moment they won, so they can tell a close game from a runaway win. The bots' remaining turns are worked out behind the scenes, so there is nothing to watch or wait for. The order stays the same if the page is refreshed.
   - If a bot won, they see the same list with the bot in 1st, and a dash instead of a place for everyone still holding cards. The player comes straight after the winner, then the bots in their usual order, so the dashes don't suggest who is ahead. A "Play on" button below "New game" lets them play for the other places. It is a choice, so nobody has to finish a game they have lost.
+  - Until the game is over, each bot only shows how many cards it has left, which the player could already see at the table. Showing which cards they are would give an unfair advantage to anyone who plays on. The player's own cards are still shown. Someone who starts a new game instead never sees what the bots were holding.
   - If they played on, they see where they came, such as "You came second", then the finishing order and any cards that were left.
 - A "New game" button deals again straight away, with the same settings.
 - A "Your results" link is below it, beside "Play on" when that is there, so that the smallest phones still don't need to scroll.

@@ -8,7 +8,7 @@ import type { Mood } from '../session/mood';
 import { moodAtEnd } from '../session/mood';
 import type { ResultsSession } from '../session/session';
 import { canPlayOn } from '../session/session';
-import { cardName, PLACE_LABELS, placeName, PLAYER_NAMES } from '../session/wording';
+import { cardName, cardsLeftText, PLACE_LABELS, placeName, PLAYER_NAMES } from '../session/wording';
 import { BotFace } from './BotFace';
 import { CardFace } from './CardFace';
 import { Confetti } from './Confetti';
@@ -37,7 +37,7 @@ const summary = (session: ResultsSession): string => {
   const { player, move } = session.lastMove;
 
   if (canPlayOn(session)) {
-    return 'Here are the cards everyone else had left.';
+    return "Here's how many cards everyone else has left.";
   }
 
   if (player === 'human' && move.type === 'play') {
@@ -99,6 +99,29 @@ function LeftoverCards({ player, cards }: LeftoverCardsProps): JSX.Element | nul
   );
 }
 
+/** The number of cards a bot is holding, without giving away which ones they are. */
+function FaceDownCards({ count }: Readonly<{ count: number }>): JSX.Element {
+  return (
+    <span class="face-down-cards">
+      <span class="visually-hidden">{cardsLeftText(count)}</span>
+      <span class="card-back" aria-hidden="true">
+        {count}
+      </span>
+    </span>
+  );
+}
+
+type CardsProps = LeftoverCardsProps & Readonly<{ isStillPlaying: boolean }>;
+
+/** Seeing the bots' cards would be an unfair advantage if the human plays on, so they stay hidden until the game is over. */
+function Cards({ player, cards, isStillPlaying }: CardsProps): JSX.Element {
+  if (isStillPlaying && player !== 'human') {
+    return <FaceDownCards count={cards.length} />;
+  }
+
+  return <LeftoverCards player={player} cards={cards} />;
+}
+
 type PlaceProps = Readonly<{ label: string | undefined }>;
 
 function Place({ label }: PlaceProps): JSX.Element {
@@ -138,7 +161,7 @@ function FinishingOrder({ order, finished, placeCount, hands }: OrderProps): JSX
           <Place label={labels[index]} />
           <Face player={player} mood={moodAtEnd(player, finished)} />
           <span class="place-name">{PLAYER_NAMES[player]}</span>
-          <LeftoverCards player={player} cards={sortHand(hands[player])} />
+          <Cards player={player} cards={sortHand(hands[player])} isStillPlaying={labels[index] === undefined} />
         </li>
       ))}
     </ol>

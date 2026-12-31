@@ -100,6 +100,15 @@ export const nextCardsText = (suit: Suit, run: Run): string => {
   return `Next: ${ranks.map((rank) => rankName(rank)).join(' or ')} of ${SUIT_NAMES[suit]}`;
 };
 
+/** How many cards a bot is holding. */
+export const cardsLeftText = (count: number): string => {
+  if (count === 1) {
+    return '1 card left';
+  }
+
+  return `${count} cards left`;
+};
+
 /** The tooltip for a card in the human's hand. */
 export const cardTip = (game: Game, card: Card, hints: boolean): string => {
   if (!hints || whoseTurn(game) !== 'human') {

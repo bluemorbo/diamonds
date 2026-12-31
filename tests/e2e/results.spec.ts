@@ -118,7 +118,7 @@ const smallestGap = (page: Page): Promise<number> =>
       words.selectNodeContents(row.querySelector('.place [aria-hidden]') ?? row.querySelector('.place') ?? row);
       const parts = [
         words.getBoundingClientRect(),
-        ...['.bot-face, .human-face', '.place-name', '.card'].map((part) => (row.querySelector(part) ?? row).getBoundingClientRect()),
+        ...['.bot-face, .human-face', '.place-name', '.card, .card-back'].map((part) => (row.querySelector(part) ?? row).getBoundingClientRect()),
       ];
 
       return parts.slice(1).map((part, index) => part.left - (parts[index]?.right ?? Infinity));
@@ -133,9 +133,9 @@ const FONTS = [
 ] as const;
 
 FONTS.flatMap(([name, isWide]) => [
-  [`${name}, when a bot wins`, isWide, manyLeftovers] as const,
-  [`${name}, when the human wins`, isWide, runawayWin] as const,
-]).forEach(([name, isWide, session]) => {
+  [`${name}, when a bot wins`, isWide, manyLeftovers, 12] as const,
+  [`${name}, when the human wins`, isWide, runawayWin, 36] as const,
+]).forEach(([name, isWide, session, cardCount]) => {
   test(`places, faces, names and cards never touch on the smallest phone, in ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await openSavedGame(page, session);
@@ -144,15 +144,15 @@ FONTS.flatMap(([name, isWide]) => [
       await useWideFont(page);
     }
 
-    await expect(page.locator('.places .card')).toHaveCount(36);
+    await expect(page.locator('.places .card')).toHaveCount(cardCount);
     expect(await smallestGap(page)).toBeGreaterThan(2);
   });
 });
 
 FONTS.flatMap(([name, isWide]) => [
-  [`${name}, when a bot wins`, isWide, manyLeftovers, 'Cog won'] as const,
-  [`${name}, when the human wins`, isWide, runawayWin, 'You won!'] as const,
-]).forEach(([name, isWide, session, title]) => {
+  [`${name}, when a bot wins`, isWide, manyLeftovers, 'Cog won', 12] as const,
+  [`${name}, when the human wins`, isWide, runawayWin, 'You won!', 36] as const,
+]).forEach(([name, isWide, session, title, cardCount]) => {
   test(`a lot of leftover cards can all be read on the smallest phone, in ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await openSavedGame(page, session);
@@ -180,7 +180,7 @@ FONTS.flatMap(([name, isWide]) => [
         .map((card) => card.parentElement?.getAttribute('aria-label')),
     );
 
-    await expect(page.locator('.leftover-cards .card')).toHaveCount(36);
+    await expect(page.locator('.leftover-cards .card')).toHaveCount(cardCount);
     expect(hiddenValues).toEqual([]);
     expect(await scrollableDistance(page)).toEqual({ sideways: 0, downwards: 0 });
   });
@@ -208,6 +208,22 @@ const vectorWon: ResultsSession = {
     },
   },
 };
+
+[...SMALL_SCREENS, [1280, 800] as const].forEach(([width, height]) => {
+  test(`the bots' face-down cards are the same size as the human's cards, and line up with them (${width} by ${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openSavedGame(page, vectorWon);
+
+    const card = await page.locator('.leftover-cards .card').boundingBox();
+    const backs = page.locator('.places .card-back');
+    await expect(backs).toHaveText(['2', '2']);
+    const back = await backs.first().boundingBox();
+
+    expect(back?.x).toBeCloseTo(card?.x ?? 0, 0);
+    expect(back?.width).toBeCloseTo(card?.width ?? 0, 0);
+    expect(back?.height).toBeCloseTo(card?.height ?? 0, 0);
+  });
+});
 
 test("the human's face is the same size as the bots' and lines up with them", async ({ page }) => {
   await openSavedGame(page, humanWon);

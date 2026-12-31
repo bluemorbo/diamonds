@@ -5,17 +5,9 @@ import type { Game, Player } from '../engine/game';
 import { whoseTurn } from '../engine/game';
 import { moodOf } from '../session/mood';
 import type { LastMove } from '../session/session';
-import { cardName, PLACE_LABELS, PLAYER_NAMES, rankLabel } from '../session/wording';
+import { cardName, cardsLeftText, PLACE_LABELS, PLAYER_NAMES, rankLabel } from '../session/wording';
 import { BotFace } from './BotFace';
 import { SuitIcon } from './CardFace';
-
-const countText = (count: number): string => {
-  if (count === 1) {
-    return '1 card left';
-  }
-
-  return `${count} cards left`;
-};
 
 /** The front card of a fan is the last one, because each covers the one before it. */
 const numberOn = (card: number, count: number): number | null => {
@@ -42,7 +34,7 @@ function CardsLeft({ count }: Readonly<{ count: number }>): JSX.Element {
 
   return (
     <>
-      <span class="visually-hidden">{countText(count)}</span>
+      <span class="visually-hidden">{cardsLeftText(count)}</span>
       <span class="card-back card-count" aria-hidden="true">
         {count}
       </span>
@@ -119,7 +111,7 @@ const seatTip = (name: string, count: number, place: string | undefined): string
     return `${name} finished ${place}`;
   }
 
-  return `${name} has ${countText(count)}`;
+  return `${name} has ${cardsLeftText(count)}`;
 };
 
 type Props = Readonly<{
