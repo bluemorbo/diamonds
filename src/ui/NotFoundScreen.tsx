@@ -20,8 +20,10 @@ export function NotFoundScreen(): JSX.Element {
         </span>
         <CardFace card={FOUR} />
       </div>
-      <h1 class="title">Page not found</h1>
-      <p>There's nothing at this address.</p>
+      <div class="explanation">
+        <h1 class="title">Page not found</h1>
+        <p>There's nothing at this address.</p>
+      </div>
       <div class="panel">
         <a class="main-button" href="/">
           Go to the game

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { statusLine } from '../../src/session/statusLine';
+import { statusLine, statusTone } from '../../src/session/statusLine';
 import { diamonds, gameWith, spades, tableWith } from '../engine/testHelpers';
 
 const WITH_HINTS = { hints: true, mistake: null };
@@ -73,5 +73,27 @@ describe('status line without hints', () => {
       "That card doesn't fit yet",
     );
     expect(statusLine(game, { hints: false, mistake: wrongKnock })).toBe('You have a card to play');
+  });
+});
+
+describe('the tone of the status line', () => {
+  const humansTurn = gameWith({ hands: { human: [spades(2), diamonds(8)] } });
+  const mistake = { move: { type: 'knock' }, attempt: 1 } as const;
+
+  test("stands out most when it announces the human's turn", () => {
+    expect(statusTone(humansTurn, WITHOUT_HINTS)).toBe('your-turn');
+  });
+
+  test('is quieter while waiting for a bot, even if there was a mistake or hints are on', () => {
+    expect(statusTone(gameWith({ turn: 'cog' }), WITHOUT_HINTS)).toBe('waiting');
+    expect(statusTone(gameWith({ turn: 'cog' }), { hints: true, mistake })).toBe('waiting');
+  });
+
+  test('is in between for longer messages', () => {
+    const { hands, table } = humansTurn;
+
+    expect(statusTone(humansTurn, WITH_HINTS)).toBe('message');
+    expect(statusTone(humansTurn, { hints: false, mistake })).toBe('message');
+    expect(statusTone({ status: 'won', hands, table, winner: 'cog' }, WITHOUT_HINTS)).toBe('message');
   });
 });

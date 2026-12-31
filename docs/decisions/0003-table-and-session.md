@@ -53,7 +53,7 @@ With "Show hints" off, a player who seems stuck is offered a hint, so that nobod
 ### What the human can see
 
 - The cards on the table and their own hand
-- How many cards each bot has left
+- How many cards each bot has left, as a number on a card back on every screen
 - Tooltips on hover, such as how far a suit has got, or how many cards a bot has left
 - Whose turn it is, including while a bot is thinking
 - When a player knocks. A bot's box bumps twice, and a bright "Knocked" label stays on it until its next turn. There is also a short knocking sound for every player's knock, including the human's.
@@ -61,7 +61,7 @@ With "Show hints" off, a player who seems stuck is offered a hint, so that nobod
 
 ### Status line
 
-A short line beside the player's hand says what is happening or what to do next. Screen readers announce it when it changes.
+A short line beside the player's hand says what is happening or what to do next. Screen readers announce it when it changes. How it stands out is in [0005](0005-visual-design.md).
 
 - The human's turn: "Your turn", or "You go first" at the start of a game
 - After a card that isn't valid: "That card doesn't fit yet", or "7 of Diamonds goes first" at the start of a game

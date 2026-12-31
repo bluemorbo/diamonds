@@ -15,7 +15,16 @@ const countText = (count: number): string => {
   return `${count} cards left`;
 };
 
-/** Phones show the number on one card back. Larger screens have room to show every card. */
+/** The front card of a fan is the last one, because each covers the one before it. */
+const numberOn = (card: number, count: number): number | null => {
+  if (card === count - 1) {
+    return count;
+  }
+
+  return null;
+};
+
+/** Phones show one card back. Larger screens have room to show every card. Both have the number on the front one. */
 function CardsLeft({ count }: Readonly<{ count: number }>): JSX.Element {
   const cards = Array.from({ length: count }, (_, index) => index);
 
@@ -27,7 +36,9 @@ function CardsLeft({ count }: Readonly<{ count: number }>): JSX.Element {
       </span>
       <span class="card-fan" aria-hidden="true">
         {cards.map((card) => (
-          <span key={card} class="card-back" />
+          <span key={card} class="card-back">
+            {numberOn(card, count)}
+          </span>
         ))}
       </span>
     </>

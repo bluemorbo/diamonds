@@ -8,7 +8,7 @@ import { canKnock, validCards, whoseTurn } from '../engine/game';
 import { sortHand } from '../session/hands';
 import type { LastMove, Mistake, PlayingSession, ResultsSession } from '../session/session';
 import { isHinting } from '../session/session';
-import { statusLine } from '../session/statusLine';
+import { statusLine, statusTone } from '../session/statusLine';
 import { cardName, cardTip, knockTip, moveText } from '../session/wording';
 import { BotSeat } from './BotSeat';
 import { CardFace } from './CardFace';
@@ -197,10 +197,10 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
           />
         ))}
       </section>
-      <section class={railClass(session)} aria-label="Your turn" ref={railRef}>
+      <section class={railClass(session)} aria-label="Your cards" ref={railRef}>
         <MoveAnnouncement lastMove={lastMove} />
         <div class="prompt">
-          <p class="status" role="status">
+          <p class={`status ${statusTone(game, { hints, mistake })}`} role="status">
             {/* Screen readers only speak when something is added, so each mistake adds its words again. */}
             <span key={mistake?.attempt}>{statusLine(game, { hints, mistake })}</span>
           </p>

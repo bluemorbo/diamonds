@@ -116,7 +116,7 @@ test.describe('contrast', () => {
     await openGame(page);
     await turnOnHints(page);
     await page.getByRole('button', { name: 'Deal the cards' }).click();
-    await expectGoodContrast(page, ['h1', '.seat-name', '.status', '.knock-button', '.thinking .badge', RED_CARD]);
+    await expectGoodContrast(page, ['h1', '.seat-name', '.status.waiting', '.knock-button', '.thinking .badge', RED_CARD]);
 
     await page.clock.runFor(ROUND_OF_BOTS);
     await expectGoodContrast(page, ['.badge.knocked', '.empty-place', SHADED_RED_CARD]);
@@ -128,7 +128,7 @@ test.describe('contrast', () => {
     await page.clock.runFor(ROUND_OF_BOTS + 20_000);
     await expect(page.locator('.hint-button')).toHaveCSS('opacity', '1');
 
-    await expectGoodContrast(page, ['.hint-button']);
+    await expectGoodContrast(page, ['.hint-button', '.status.your-turn']);
   });
 
   test('is good on the results', async ({ page }) => {

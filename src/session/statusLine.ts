@@ -69,3 +69,22 @@ export const statusLine = (game: Game, { hints, mistake }: Help): string => {
 
   return turnText(game);
 };
+
+/** How much the status line should stand out. The styles use these names. */
+export type StatusTone = 'your-turn' | 'waiting' | 'message';
+
+export const statusTone = (game: Game, { hints, mistake }: Help): StatusTone => {
+  if (game.status === 'won') {
+    return 'message';
+  }
+
+  if (game.turn !== 'human') {
+    return 'waiting';
+  }
+
+  if (hints || mistake !== null) {
+    return 'message';
+  }
+
+  return 'your-turn';
+};

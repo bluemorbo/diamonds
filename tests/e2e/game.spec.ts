@@ -205,7 +205,7 @@ const verticalPosition = async (element: Locator): Promise<Readonly<{ top: numbe
   return { top: box.y, middle: box.y + box.height / 2, bottom: box.y + box.height };
 };
 
-test('bots have one face-down card for each card they hold on a large screen, and a number on a phone', async ({
+test('bots have one face-down card for each card they hold on a large screen, and a number on every screen', async ({
   page,
   isMobile,
 }) => {
@@ -214,14 +214,12 @@ test('bots have one face-down card for each card they hold on a large screen, an
 
   const rusty = page.getByRole('group', { name: 'Rusty' });
   const faceDownCards = rusty.locator('.card-fan .card-back');
-  const count = rusty.getByText('13', { exact: true });
   await expect(faceDownCards).toHaveCount(13);
+  await expect(rusty.getByText('13', { exact: true }).filter({ visible: true })).toHaveCount(1);
 
   if (isMobile) {
-    await expect(count).toBeVisible();
     await expect(faceDownCards.first()).toBeHidden();
   } else {
-    await expect(count).toBeHidden();
     await expect(faceDownCards.first()).toBeVisible();
   }
 });

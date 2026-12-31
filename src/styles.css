@@ -564,6 +564,32 @@ a.main-button {
   width: min(100% - 32px, calc(var(--unit) * 460));
 }
 
+/* The message and its button sit together in the middle, instead of spreading out to fill the screen. */
+.crash {
+  justify-content: center;
+  gap: 20px;
+  padding: 24px 16px;
+}
+
+.crash > p {
+  max-width: 24em;
+}
+
+.explanation {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+/* The wooden panel is the edge of the table on a phone held upright. Around a single button on a wide screen, it is only a frame. */
+@media (orientation: landscape) {
+  .not-found .panel {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
 .leftovers-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1121,15 +1147,16 @@ a.main-button {
 .hint-button {
   position: relative;
   display: block;
+  /* More to tap, while the words still line up with the status line. */
+  margin-left: -12px;
   padding: 0 12px;
   border: 0;
-  border-radius: 13px;
-  background: #fbf9f2;
-  box-shadow: 1px 2px 4px rgb(0 0 0 / 45%);
-  color: #22231f;
+  background: none;
   font-size: calc(var(--unit) * 14);
   font-weight: 600;
   line-height: calc(var(--unit) * 26);
+  text-decoration: underline;
+  text-underline-offset: 4px;
   white-space: nowrap;
 }
 
@@ -1162,6 +1189,11 @@ a.main-button {
   text-shadow: 1px 1px 2px rgb(0 0 0 / 60%);
 }
 
+.status.waiting {
+  color: #eadfc6;
+  font-weight: 500;
+}
+
 .knock-button {
   grid-area: knock;
 }
@@ -1171,6 +1203,10 @@ a.main-button {
   .status {
     font-size: clamp(13px, 4.3vw, 18px);
   }
+}
+
+.status.your-turn {
+  font-size: clamp(17px, 5.2vw, 22px);
 }
 
 @media (max-width: 399px) {
@@ -1281,6 +1317,7 @@ button,
   }
 
   .link-button:hover,
+  .hint-button:hover,
   .menu-button:hover,
   .info-button:hover {
     border-radius: 12px;
@@ -1593,6 +1630,11 @@ button:enabled:active::after {
     font-size: 15px;
   }
 
+  .status.your-turn {
+    font-size: 18px;
+    line-height: 19px;
+  }
+
   /* As tall as the status line, so the offer of a hint spreads into the space around it. */
   .prompt {
     height: 19px;
@@ -1615,8 +1657,12 @@ button:enabled:active::after {
   }
 
   /* Keeps the panel clear of the menu button. On the results, the leftover cards are never tall enough to reach it. */
-  .panel-screen:not(.results) {
+  .panel-screen:not(.results, .crash) {
     padding-right: 60px;
+  }
+
+  .panel-screen.crash {
+    display: flex;
   }
 
   .panel-screen > * {
@@ -1644,6 +1690,15 @@ button:enabled:active::after {
   .not-found .panel {
     grid-area: 1 / 2 / span 4;
     align-self: center;
+  }
+
+  .not-found .panel {
+    grid-row-end: span 3;
+  }
+
+  .explanation {
+    gap: min(12px, 3dvh);
+    padding: 0;
   }
 
   .results > .main-button {
@@ -1796,6 +1851,8 @@ button:enabled:active::after {
     height: calc(var(--unit) * 52);
     border-radius: 5px;
     box-shadow: -1px 1px 3px rgb(0 0 0 / 35%);
+    font-size: calc(var(--unit) * 20);
+    font-weight: 700;
   }
 
   .card-fan .card-back + .card-back {
@@ -1839,6 +1896,10 @@ button:enabled:active::after {
 
   .status {
     font-size: calc(var(--unit) * 18);
+  }
+
+  .status.your-turn {
+    font-size: calc(var(--unit) * 23);
   }
 
   .prompt {

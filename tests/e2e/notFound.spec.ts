@@ -44,3 +44,28 @@ test('a missing page leads back to the game', async ({ page }) => {
     expect(await scrollableDistance(page)).toEqual({ sideways: 0, downwards: 0 });
   });
 });
+
+[
+  [390, 664, true],
+  [844, 340, false],
+  [1280, 800, false],
+].forEach(([width, height, hasPanel]) => {
+  test(`the missing page has its wooden panel only on upright screens (${String(width)} by ${String(height)})`, async ({ page }) => {
+    await page.setViewportSize({ width: Number(width), height: Number(height) });
+    await openMissingPage(page);
+
+    const wood = await page.locator('.panel').evaluate((panel) => getComputedStyle(panel).backgroundImage);
+
+    expect(wood !== 'none').toBe(hasPanel);
+  });
+});
+
+test('the missing page keeps its explanation close to its heading on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await openMissingPage(page);
+
+  const title = await heading(page).boundingBox();
+  const explanation = await page.getByText("There's nothing at this address.").boundingBox();
+
+  expect((explanation?.y ?? Infinity) - ((title?.y ?? 0) + (title?.height ?? 0))).toBeLessThan(24);
+});

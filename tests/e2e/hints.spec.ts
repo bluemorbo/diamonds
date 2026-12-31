@@ -6,7 +6,7 @@ import { newSession } from '../../src/session/session';
 import { seeds } from '../engine/testHelpers';
 import { cardName } from '../../src/session/wording';
 import { act, playThrough } from '../session/testHelpers';
-import { heading, openGame, openSavedGame, ROUND_OF_BOTS, scrollableDistance, useWideFont } from './helpers';
+import { heading, HINT_TIME, openGame, openSavedGame, ROUND_OF_BOTS, scrollableDistance, useWideFont } from './helpers';
 
 const status = (page: Page) => page.getByRole('status');
 
@@ -209,4 +209,49 @@ test('hints mark Knock when there is no card to play', async ({ page }) => {
   const knock = page.getByRole('button', { name: 'Knock' });
   await expect(knock).toHaveCSS('outline-style', 'solid');
   await expect(knock).toHaveCSS('outline-color', GOLD);
+});
+
+test('"Your turn" is larger than "Waiting for…", and starts in the same place', async ({ page }) => {
+  await openGame(page);
+  await page.getByRole('button', { name: 'Deal the cards' }).click();
+
+  const look = () =>
+    page.locator('.status span').evaluate((words) => ({
+      size: Number.parseFloat(getComputedStyle(words).fontSize),
+      weight: Number(getComputedStyle(words).fontWeight),
+      start: words.getBoundingClientRect().left,
+    }));
+
+  await expect(status(page)).toHaveText(/^Waiting/);
+  const waiting = await look();
+  await page.clock.runFor(ROUND_OF_BOTS);
+  await expect(status(page)).toHaveText('Your turn');
+  const yourTurn = await look();
+
+  expect(yourTurn.size).toBeGreaterThan(waiting.size);
+  expect(yourTurn.weight).toBeGreaterThan(waiting.weight);
+  expect(yourTurn.start).toBe(waiting.start);
+});
+
+const styleOf = (button: Locator) =>
+  button.evaluate((element) => {
+    const { color, backgroundColor, boxShadow, fontWeight, textDecorationLine } = getComputedStyle(element);
+
+    return { color, backgroundColor, boxShadow, fontWeight, textDecorationLine };
+  });
+
+const startOfWords = (element: Locator) =>
+  element.evaluate((words) => words.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(words).paddingLeft));
+
+test('the offer of a hint looks like the other secondary buttons, and lines up with the status line', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await openGame(page);
+  const secondary = await styleOf(page.getByRole('button', { name: 'How to play' }));
+  await page.getByRole('button', { name: 'Deal the cards' }).click();
+  await page.clock.runFor(ROUND_OF_BOTS + HINT_TIME);
+
+  const offer = page.getByRole('button', { name: 'Need a hint?' });
+  await expect(offer).toBeVisible();
+  expect(await styleOf(offer)).toEqual(secondary);
+  expect(await startOfWords(offer)).toBeCloseTo(await startOfWords(page.locator('.status span')), 0);
 });

@@ -18,7 +18,7 @@ export function CrashGuard({ restart, children }: Props): JSX.Element {
   }
 
   return (
-    <main class="panel-screen">
+    <main class="panel-screen crash">
       <h1 class="title" tabIndex={-1} ref={focusOnArrival}>
         Something went wrong
       </h1>

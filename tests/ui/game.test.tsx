@@ -79,6 +79,14 @@ describe('the table', () => {
     expect(within(seat('Rusty')).getByText('2 cards left')).toBeDefined();
     expect(within(seat('Cog')).getByText('1 card left')).toBeDefined();
   });
+
+  test('names the area with the hand after the cards, because it is there on every turn', () => {
+    show(botsTurn);
+
+    const area = screen.getByRole('region', { name: 'Your cards' });
+
+    expect(within(area).getByRole('list', { name: 'Your hand' })).toBeDefined();
+  });
 });
 
 describe("the human's turn", () => {
