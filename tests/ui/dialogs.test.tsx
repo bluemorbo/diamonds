@@ -144,7 +144,7 @@ describe('the menu', () => {
     const menu = document.getElementById(button('Menu').getAttribute('popovertarget') ?? '');
     const items = Array.from(menu?.querySelectorAll('button') ?? []).map(({ textContent }) => textContent);
 
-    expect(items.slice(0, 2)).toEqual(['How to play', 'Settings']);
+    expect(items.slice(0, 3)).toEqual(['How to play', 'Your results', 'Settings']);
     expect(items.includes('New game')).toBe(hasNewGame);
   });
 });

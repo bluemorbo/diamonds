@@ -19,28 +19,6 @@ Before building it:
 
 It would show visits, countries, devices and where people came from. It would not show how many games are played or finished.
 
-## Wins and losses
-
-To give players a reason to come back, by showing how they have done over time, as Wordle does.
-
-- Count games won and lost.
-- Also count how often the player came first, second, third and fourth, as a small bar chart like Wordle's. Only first place is a win.
-- A player who doesn't play on has no finishing place. Decided: count those games as losses in a row of their own, called "Didn't play on", so that the chart still adds up to every finished game. Don't guess a place for them, because they didn't earn it.
-- Show them on the results screen.
-- A button there clears them, after asking the player to confirm.
-- Leaving a game partway through doesn't count as a loss. Nobody is competing with anyone else.
-- Hints make no difference: a win with hints is still a win.
-- Keep them in the player's own browser. There are no accounts, so they would not follow a player to another device.
-
-Left out:
-
-- Winning streaks, because the deal decides so much that they are largely out of the player's control.
-- Which bot wins most often, for now.
-
-This would change [0002](decisions/0002-game-rules.md), which says that no results carry over between games.
-
-The record should be saved separately from the game, so that a crash, a damaged save or a new version of the game never wipes it.
-
 ## Ones to discuss
 
 Smaller ideas that have come up. We haven't talked them through, so some may not be worth doing.

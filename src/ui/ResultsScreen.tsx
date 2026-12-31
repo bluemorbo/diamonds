@@ -178,7 +178,7 @@ function PlayOnButton({ session, dispatch }: DispatchProps): JSX.Element | null 
       title="Carry on for second, third or fourth place"
       onClick={() => dispatch({ type: 'play-on' })}
     >
-      Play on
+      <span>Play on</span>
     </button>
   );
 }
@@ -212,7 +212,12 @@ export function ResultsScreen({ session, hasJustFinished, dispatch }: Props): JS
         <button type="button" class="main-button" onClick={() => dispatch({ type: 'deal' })}>
           New game
         </button>
-        <PlayOnButton session={session} dispatch={dispatch} />
+        <div class="results-links">
+          <PlayOnButton session={session} dispatch={dispatch} />
+          <button type="button" class="link-button" onClick={() => dispatch({ type: 'open-your-results' })}>
+            <span>Your results</span>
+          </button>
+        </div>
       </div>
     </main>
   );

@@ -40,8 +40,10 @@ export const PLACE_LABELS = ['1st', '2nd', '3rd', '4th'] as const;
 
 const PLACE_NAMES = ['first', 'second', 'third', 'fourth'] as const;
 
+export type Place = (typeof PLACE_NAMES)[number];
+
 /** Where a player came, such as "second". Undefined if they haven't finished. */
-export const placeName = (order: readonly Player[], player: Player): string | undefined => PLACE_NAMES[order.indexOf(player)];
+export const placeName = (order: readonly Player[], player: Player): Place | undefined => PLACE_NAMES[order.indexOf(player)];
 
 /** What a player has just done, including their place if it was their last card. */
 export const moveText = ({ player, move }: LastMove, finished: readonly Player[] = []): string => {

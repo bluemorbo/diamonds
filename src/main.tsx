@@ -4,6 +4,7 @@ import { whenCourtArtIsReady } from './courtArt';
 import type { Seed } from './engine/random';
 import { createKnockSound } from './knockSound';
 import { clearSession, loadSession, loadSettings, saveSession } from './savedSession';
+import { loadTally, saveTally } from './savedTally';
 import type { StartSession } from './session/session';
 import { newSession } from './session/session';
 import './styles.css';
@@ -34,6 +35,8 @@ render(
     initialSession={loadSession() ?? freshSession()}
     playKnock={createKnockSound()}
     saveSession={saveSession}
+    initialTally={loadTally()}
+    saveTally={saveTally}
     restart={restart}
     whenCourtArtIsReady={whenCourtArtIsReady}
   />,

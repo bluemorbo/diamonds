@@ -1,6 +1,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Session } from './session/session';
+import type { Tally } from './session/tally';
 import { ConfirmNewGame } from './ui/ConfirmNewGame';
 import { CrashGuard } from './ui/CrashGuard';
 import { GameScreen } from './ui/GameScreen';
@@ -9,8 +10,9 @@ import { ResultsScreen } from './ui/ResultsScreen';
 import { SettingsDialog } from './ui/SettingsDialog';
 import { StartScreen } from './ui/StartScreen';
 import { useKnockSound } from './ui/useKnockSound';
-import type { Dispatch, Ending } from './ui/useSession';
+import type { Dispatch, Ending, SessionProps } from './ui/useSession';
 import { useSession } from './ui/useSession';
+import { YourResults } from './ui/YourResults';
 
 type Props = Readonly<{ session: Session; dispatch: Dispatch }>;
 
@@ -31,7 +33,9 @@ function CurrentScreen({ session, ending, dispatch }: ScreenProps): JSX.Element 
   }
 }
 
-function CurrentDialog({ session, dispatch }: Props): JSX.Element | null {
+type DialogProps = Props & Readonly<{ tally: Tally; clearResults: () => void }>;
+
+function CurrentDialog({ session, tally, dispatch, clearResults }: DialogProps): JSX.Element | null {
   const onClose = (): void => {
     dispatch({ type: 'close-dialog' });
   };
@@ -39,6 +43,8 @@ function CurrentDialog({ session, dispatch }: Props): JSX.Element | null {
   switch (session.dialog) {
     case 'how-to-play':
       return <HowToPlay onClose={onClose} />;
+    case 'your-results':
+      return <YourResults tally={tally} clearResults={clearResults} onClose={onClose} />;
     case 'settings':
       return <SettingsDialog settings={session} dispatch={dispatch} onClose={onClose} />;
     case 'confirm-new-game':
@@ -66,15 +72,14 @@ const artClass = (hasCourtArt: boolean): string => {
   return '';
 };
 
-type GameProps = Readonly<{
-  initialSession: Session;
-  playKnock: () => void;
-  saveSession: (session: Session) => void;
-  whenCourtArtIsReady: (show: () => void) => void;
-}>;
+type GameProps = SessionProps &
+  Readonly<{
+    playKnock: () => void;
+    whenCourtArtIsReady: (show: () => void) => void;
+  }>;
 
-function Game({ initialSession, playKnock, saveSession, whenCourtArtIsReady }: GameProps): JSX.Element {
-  const { session, ending, dispatch } = useSession(initialSession, saveSession);
+function Game({ playKnock, whenCourtArtIsReady, ...saved }: GameProps): JSX.Element {
+  const { session, tally, ending, dispatch, clearResults } = useSession(saved);
 
   const [hasCourtArt, setHasCourtArt] = useState(false);
 
@@ -87,7 +92,7 @@ function Game({ initialSession, playKnock, saveSession, whenCourtArtIsReady }: G
   return (
     <div class={`${movementClass(session.animations)} ${artClass(hasCourtArt)}`}>
       <CurrentScreen session={session} ending={ending} dispatch={dispatch} />
-      <CurrentDialog session={session} dispatch={dispatch} />
+      <CurrentDialog session={session} tally={tally} dispatch={dispatch} clearResults={clearResults} />
     </div>
   );
 }

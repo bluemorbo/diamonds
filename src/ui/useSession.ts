@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useReducer } from 'preact/hooks';
 import type { Action, Session } from '../session/session';
 import { nextBotTurn, update } from '../session/session';
+import type { Tally } from '../session/tally';
+import { countGame, EMPTY_TALLY } from '../session/tally';
 
 export type Dispatch = (action: Action) => void;
 
@@ -10,9 +12,11 @@ const LAST_CARD_TIME = 1000;
 /** A game that has ended since the page was opened: first its last card lands, and then the results are shown. */
 export type Ending = 'last-card' | 'results' | null;
 
-type State = Readonly<{ session: Session; ending: Ending; crash: Error | null }>;
+type State = Readonly<{ session: Session; tally: Tally; ending: Ending; crash: Error | null }>;
 
 type LastCardLanded = Readonly<{ type: 'last-card-landed' }>;
+
+type ClearResults = Readonly<{ type: 'clear-results' }>;
 
 const nextEnding = ({ session, ending }: State, nextSession: Session): Ending => {
   if (nextSession.screen !== 'results') {
@@ -26,9 +30,13 @@ const nextEnding = ({ session, ending }: State, nextSession: Session): Ending =>
   return ending;
 };
 
-const applyAction = (state: State, action: Action | LastCardLanded): State => {
+const applyAction = (state: State, action: Action | LastCardLanded | ClearResults): State => {
   if (action.type === 'last-card-landed') {
     return { ...state, ending: 'results' };
+  }
+
+  if (action.type === 'clear-results') {
+    return { ...state, tally: EMPTY_TALLY };
   }
 
   try {
@@ -39,19 +47,37 @@ const applyAction = (state: State, action: Action | LastCardLanded): State => {
       return state;
     }
 
-    return { session: result.value, ending: nextEnding(state, result.value), crash: null };
+    return {
+      session: result.value,
+      tally: countGame(state.tally, state.session, result.value),
+      ending: nextEnding(state, result.value),
+      crash: null,
+    };
   } catch (error) {
     return { ...state, crash: new Error(`The action "${action.type}" failed`, { cause: error }) };
   }
 };
 
-/** Holds the session, saves it after every change, and plays each bot's turn once it has had time to think. */
-export const useSession = (
-  initialSession: Session,
-  saveSession: (session: Session) => void,
-): Readonly<{ session: Session; ending: Ending; dispatch: Dispatch }> => {
-  const [{ session, ending, crash }, dispatch] = useReducer(applyAction, {
+export type SessionProps = Readonly<{
+  initialSession: Session;
+  saveSession: (session: Session) => void;
+  initialTally: Tally;
+  saveTally: (tally: Tally) => void;
+}>;
+
+type SessionState = Readonly<{
+  session: Session;
+  tally: Tally;
+  ending: Ending;
+  dispatch: Dispatch;
+  clearResults: () => void;
+}>;
+
+/** Holds the session and the player's results, saves them after every change, and plays each bot's turn once it has had time to think. */
+export const useSession = ({ initialSession, saveSession, initialTally, saveTally }: SessionProps): SessionState => {
+  const [{ session, tally, ending, crash }, dispatch] = useReducer(applyAction, {
     session: initialSession,
+    tally: initialTally,
     ending: null,
     crash: null,
   });
@@ -65,6 +91,10 @@ export const useSession = (
   useLayoutEffect(() => {
     saveSession(session);
   }, [session, saveSession]);
+
+  useLayoutEffect(() => {
+    saveTally(tally);
+  }, [tally, saveTally]);
 
   useEffect(() => {
     const botTurn = nextBotTurn(session);
@@ -96,5 +126,9 @@ export const useSession = (
     };
   }, [ending]);
 
-  return { session, ending, dispatch };
+  const clearResults = (): void => {
+    dispatch({ type: 'clear-results' });
+  };
+
+  return { session, tally, ending, dispatch, clearResults };
 };

@@ -20,5 +20,5 @@ card per turn until they have no more to play.
 - A player wins once they have no more cards in their hand. Only first place is a win.
 - If the human wins, the bots carry on for second, third and fourth place. They keep to the same rules and make their own choices, and anyone who has finished is skipped. The last player holding cards is fourth. 
 - If a bot wins, the human chooses between a new game and playing on. Playing on carries on from the same table without the bot that won, starting with the next player to its left. If another bot finishes, the game carries on without stopping. The game ends when the human finishes, with any places left worked out as above, or when they are the last one holding cards, which makes them fourth.
-- Each game is standalone. There is no scoring, and no results carry over between games.
+- Each game is standalone. There are no points, and nothing that happened in one game affects the next. The game does count where the player finished each time (see [0003](0003-table-and-session.md#your-results)).
 - When a particular suit is completed, the suit is collapsed into a pile with the King on the top.

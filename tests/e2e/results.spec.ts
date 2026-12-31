@@ -272,18 +272,83 @@ test('the human can play on after a bot wins, and come second', async ({ page })
 });
 
 SMALL_SCREENS.forEach(([width, height]) => {
-  test(`"Play on" is below "New game" and as wide on a small phone (${width} by ${height})`, async ({ page }) => {
+  test(`"Play on" and "Your results" share the width of "New game" on a small phone (${width} by ${height})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openSavedGame(page, vectorWon);
     await useWideFont(page);
 
-    const playOn = await page.getByRole('button', { name: 'Play on' }).boundingBox();
-    const newGame = await page.getByRole('button', { name: 'New game' }).boundingBox();
+    const boxOf = async (name: string) => {
+      const box = await page.getByRole('button', { name }).boundingBox();
 
-    expect(playOn?.height).toBeCloseTo(44, 0);
-    expect(playOn?.y).toBeGreaterThanOrEqual((newGame?.y ?? Infinity) + (newGame?.height ?? 0));
-    expect(playOn?.x).toBeCloseTo(newGame?.x ?? 0, 0);
-    expect(playOn?.width).toBeCloseTo(newGame?.width ?? 0, 0);
+      if (box === null) {
+        throw new Error(`"${name}" is not on the screen`);
+      }
+
+      return { ...box, right: box.x + box.width, bottom: box.y + box.height };
+    };
+    const newGame = await boxOf('New game');
+    const playOn = await boxOf('Play on');
+    const yourResults = await boxOf('Your results');
+
+    expect(playOn.height).toBeCloseTo(44, 0);
+    expect(yourResults.height).toBeCloseTo(44, 0);
+    expect(playOn.y).toBeGreaterThanOrEqual(newGame.bottom);
+    expect(playOn.y).toBeCloseTo(yourResults.y, 0);
+    expect(playOn.x).toBeCloseTo(newGame.x, 0);
+    expect(yourResults.right).toBeCloseTo(newGame.right, 0);
+    expect(playOn.width).toBeCloseTo(yourResults.width, 0);
+    expect(yourResults.x - playOn.right).toBeCloseTo(16, 0);
+    await expect(page.getByRole('button', { name: 'Play on' })).toHaveCSS('text-align', 'left');
+    await expect(page.getByRole('button', { name: 'Your results' })).toHaveCSS('text-align', 'right');
     expect(await scrollableDistance(page)).toEqual({ sideways: 0, downwards: 0 });
   });
+});
+
+test('"Your results" is in the middle when it is on its own', async ({ page }) => {
+  await openSavedGame(page, humanWon);
+
+  const link = page.getByRole('button', { name: 'Your results' });
+  const newGame = await page.getByRole('button', { name: 'New game' }).boundingBox();
+
+  await expect(link).toHaveCSS('text-align', 'center');
+  expect((await link.boundingBox())?.width).toBeCloseTo(newGame?.width ?? 0, 0);
+});
+
+test('the highlights on "Play on" and "Your results" fit evenly around their words', async ({ page }) => {
+  await openSavedGame(page, vectorWon);
+
+  const expectSnugHighlight = async (name: string): Promise<void> => {
+    const link = page.getByRole('button', { name });
+    const label = link.locator('span');
+    await link.press('Shift');
+    await expect(label).toHaveCSS('outline-style', 'solid');
+    await expect(link).toHaveCSS('outline-style', 'none');
+
+    const { before, after } = await label.evaluate((element) => {
+      const words = document.createRange();
+      words.selectNodeContents(element);
+      const text = words.getBoundingClientRect();
+      const box = element.getBoundingClientRect();
+
+      return { before: text.left - box.left, after: box.right - text.right };
+    });
+
+    expect(before).toBeCloseTo(12, 0);
+    expect(after).toBeCloseTo(12, 0);
+  };
+
+  await expectSnugHighlight('Play on');
+  await expectSnugHighlight('Your results');
+});
+
+test('hovering over "Your results" only lights up its words', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones have no cursor');
+  await openSavedGame(page, vectorWon);
+
+  const link = page.getByRole('button', { name: 'Your results' });
+  // The far left of the area that can be tapped, away from the words.
+  await link.hover({ position: { x: 4, y: 20 } });
+
+  await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(link.locator('span')).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.16)');
 });

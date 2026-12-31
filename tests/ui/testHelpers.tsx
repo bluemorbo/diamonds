@@ -4,18 +4,21 @@ import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { App } from '../../src/App';
 import type { Session } from '../../src/session/session';
+import type { Tally } from '../../src/session/tally';
+import { EMPTY_TALLY } from '../../src/session/tally';
 
 /** Stands in for the real knocking sound. */
 export const playKnock = vi.fn<() => void>();
 
 export const saveSession = vi.fn<(session: Session) => void>();
+export const saveTally = vi.fn<(tally: Tally) => void>();
 export const restart = vi.fn<() => void>();
 
 /** Stands in for downloading the illustrated cards. Nothing arrives unless a test says so. */
 export const whenCourtArtIsReady = vi.fn<(show: () => void) => void>();
 
 /** Shows the game from the given point, with time standing still until it is moved on. */
-export const show = (session: Session): UserEvent => {
+export const show = (session: Session, tally: Tally = EMPTY_TALLY): UserEvent => {
   vi.useFakeTimers();
   vi.clearAllMocks();
   render(
@@ -23,6 +26,8 @@ export const show = (session: Session): UserEvent => {
       initialSession={session}
       playKnock={playKnock}
       saveSession={saveSession}
+      initialTally={tally}
+      saveTally={saveTally}
       restart={restart}
       whenCourtArtIsReady={whenCourtArtIsReady}
     />,

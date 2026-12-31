@@ -25,7 +25,7 @@ export type Settings = Readonly<{ hints: boolean; fasterBots: boolean; sound: bo
 type Shared = Settings & Readonly<{ seed: Seed }>;
 
 /** The dialogs that can be opened from any screen. */
-type InfoDialog = 'how-to-play' | 'settings';
+type InfoDialog = 'how-to-play' | 'your-results' | 'settings';
 
 export type StartSession = Shared & Readonly<{ screen: 'start'; dialog: InfoDialog | null }>;
 
@@ -70,6 +70,7 @@ export type Action =
   | Readonly<{ type: 'show-hint' }>
   | Readonly<{ type: 'take-bot-turn'; bot: Bot }>
   | Readonly<{ type: 'open-how-to-play' }>
+  | Readonly<{ type: 'open-your-results' }>
   | Readonly<{ type: 'open-settings' }>
   | Readonly<{ type: 'ask-for-new-game' }>
   | Readonly<{ type: 'confirm-new-game' }>
@@ -297,6 +298,8 @@ export const update = (session: Session, action: Action): Update => {
       return takeBotTurn(session, action.bot);
     case 'open-how-to-play':
       return { ok: true, value: { ...session, dialog: 'how-to-play' } };
+    case 'open-your-results':
+      return { ok: true, value: { ...session, dialog: 'your-results' } };
     case 'open-settings':
       return { ok: true, value: { ...session, dialog: 'settings' } };
     case 'ask-for-new-game':

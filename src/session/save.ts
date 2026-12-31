@@ -27,9 +27,9 @@ export const writeSave = (session: Session): string =>
 
 // Saves come from outside the code, so nothing about them is trusted until it has been checked.
 
-type Fields = Readonly<Record<string, unknown>>;
+export type Fields = Readonly<Record<string, unknown>>;
 
-const isFields = (value: unknown): value is Fields =>
+export const isFields = (value: unknown): value is Fields =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const isOneOf = <T>(options: readonly T[], value: unknown): value is T => options.some((option) => option === value);
@@ -178,7 +178,7 @@ const isSession = (value: unknown): value is Session => {
   }
 };
 
-const parseJson = (text: string): Result<unknown, 'damaged'> => {
+export const parseJson = (text: string): Result<unknown, 'damaged'> => {
   try {
     const value: unknown = JSON.parse(text);
 

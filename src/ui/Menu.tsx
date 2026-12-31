@@ -41,6 +41,9 @@ export function Menu({ hasGameToLeave, dispatch }: Props): JSX.Element {
         <button type="button" onClick={closeMenuThen({ type: 'open-how-to-play' })}>
           How to play
         </button>
+        <button type="button" onClick={closeMenuThen({ type: 'open-your-results' })}>
+          Your results
+        </button>
         <button type="button" onClick={closeMenuThen({ type: 'open-settings' })}>
           Settings
         </button>

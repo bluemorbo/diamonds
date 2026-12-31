@@ -26,7 +26,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 - The bots are in a strip along the top on phones, and seated around the table on desktop: Rusty left, Cog top, Vector right.
 - On a screen too short to stack everything, such as a phone on its side, the bots are in a column on the left of the table instead. The start and results screens are in two columns. The status line is above the hand, so that cards are wide enough to tap reliably.
 - The player's hand is in two rows on phones and one row on anything wider, on a wooden rail. The rail has no title, only the status line described in [0003](0003-table-and-session.md).
-- "How to play", "Settings" and "New game" are behind a menu button, because they are rarely needed once someone knows the game.
+- "How to play", "Your results", "Settings" and "New game" are behind a menu button, because they are rarely needed once someone knows the game.
 - On desktop, the table is in the middle of the screen when there is room, with Cog halfway between it and the top. Nothing needs scrolling.
 - The desktop layout is designed for a laptop, 1280 by 800. On larger screens everything grows in proportion, except the dialogs, menu and settings switches. On very wide screens, the status line and Knock stay near the hand.
 - Tablets held upright use the phone layout, with a bigger table.
@@ -46,6 +46,13 @@ The finished game should look polished and feel like sitting at a real card tabl
 - "Need a hint?" is underlined text that fades in on the rail. It is plainer than Knock, so it doesn't look like the next thing to press.
 - Whose turn it is shows in the status line. "Your turn" is the largest and boldest, and "Waiting for…" is lighter and thinner, so they are easy to tell apart without relying on colour. The words always start in the same place. On a bot's turn, that bot also has a gold outline and three dots.
 - Buttons, switches and cards that can be chosen get lighter under the cursor. When pressed, buttons and cards shrink and darken, as if pushed away from the player. Switches slide instead.
+
+### Your results
+
+- A paper dialog like the others. The title stands out most, then the bar chart. The games played and won are in a quiet strip between them, in plain lettering smaller than the title, with half the width each.
+- The bars are felt green, and "Didn't finish" is a muted brown, because it isn't a place. Every bar has its name and number beside it, so nothing relies on colour. The longest bar fills the width, and the rest are in proportion.
+- "Clear results" is underlined text, so it is plainer than "Done".
+- On the results screen, "Play on" and "Your results" each fill half the width of "New game", with a gap between them, so they are easy to tap without hitting the wrong one. Their words line up with its left and right edges. The highlight under the cursor, and the keyboard's outline, fit around the words. When "Your results" is on its own, it is in the middle.
 
 ### Bots
 

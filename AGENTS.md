@@ -56,7 +56,7 @@ Run `npm install` first. Requires Node 24 or later.
   - `src/engine/`: the rules and the bots.
   - `src/session/`: which screen the player is on, turns, pauses and wording. Like the engine, it is pure functions and knows nothing about the UI.
   - `src/ui/`: the screens, timers and keyboard focus.
-  - `src/main.tsx`: starts the game and connects it to the browser. Sound is in `src/knockSound.ts`, saving is in `src/savedSession.ts` and downloading the illustrated cards is in `src/courtArt.ts`.
+  - `src/main.tsx`: starts the game and connects it to the browser. Sound is in `src/knockSound.ts`, saving is in `src/savedSession.ts` and `src/savedTally.ts`, and downloading the illustrated cards is in `src/courtArt.ts`.
   - `src/notFound.tsx`: starts the page for addresses that don't exist. Its HTML is `404.html`, beside `index.html`.
   - `src/courts/`: the pictures for the Jacks, Queens and Kings. `src/styles.css` places them.
 

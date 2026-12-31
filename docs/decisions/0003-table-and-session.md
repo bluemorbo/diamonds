@@ -79,7 +79,7 @@ A short line beside the player's hand says what is happening or what to do next.
 
 ### Menu and settings
 
-- The menu button is in the top right corner of every screen. It offers "How to play" and "Settings", and "New game" while there is a game to leave.
+- The menu button is in the top right corner of every screen. It offers "How to play", "Your results" and "Settings", and "New game" while there is a game to leave.
 - "Settings" has the two switches from the start screen, and two more that are on by default: "Sound", and "Animations", which turns off all movement. Four switches would not fit on the start screen of a small phone. The game pauses while it is open, and changes take effect straight away, so hints can be turned on partway through a turn.
 
 ### Learning the rules
@@ -98,8 +98,25 @@ A short line beside the player's hand says what is happening or what to do next.
   - If a bot won, they see the same list with the bot in 1st, and a dash instead of a place for everyone still holding cards. The player comes straight after the winner, then the bots in their usual order, so the dashes don't suggest who is ahead. A "Play on" button below "New game" lets them play for the other places. It is a choice, so nobody has to finish a game they have lost.
   - If they played on, they see where they came, such as "You came second", then the finishing order and any cards that were left.
 - A "New game" button deals again straight away, with the same settings.
+- A "Your results" link is below it, beside "Play on" when that is there, so that the smallest phones still don't need to scroll.
 - While the player plays on, a bot that has finished shows its place, such as "1st", where its last card or "Knocked" would be. The place stays there until the end.
 - Confetti only falls if the player won. It doesn't fall for second or third. It doesn't fall again if the page is refreshed.
+
+### Your results
+
+"Your results" shows how the player has done over time, to give them a reason to come back.
+
+- It is a dialog, opened from the menu on any screen or from the results screen. The results screen itself has no room for it on a small phone. The game pauses while it is open.
+- It shows how many games were played and won, then a bar for each of first, second, third, fourth and "Didn't finish". The bars add up to the games played. Only first is a win.
+- As soon as a bot wins, the game counts as "Didn't finish". If the player plays on to the end, it moves to second, third or fourth. If they start a new game or never come back, it stays where it is, because we can't assume a place they didn't play for.
+- Leaving a game before anyone has won doesn't count.
+- Wins with hints count like any other.
+- Each game counts once, even if the page is refreshed. Everyone starts from zero, because earlier games weren't recorded.
+- "Clear results" sets everything back to zero, after asking for confirmation. If the player clears them and then finishes a game they were playing on, that game counts in its place, and "Didn't finish" never goes below zero.
+- Before any games have been counted, a sentence says what will appear, and there is nothing to clear.
+- They are kept in the player's own browser, so they don't follow the player to another device. They are saved separately from the game, so that a crash, a damaged save or a new version of the game doesn't wipe them.
+- They are checked before they are used, like a saved game. If the browser refuses to save, the game still works, but the results are lost when the page closes.
+- Left out: winning streaks, because the deal decides too much, and which bot wins most often.
 
 ### Games in progress
 

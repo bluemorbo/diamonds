@@ -580,6 +580,46 @@ a.main-button {
   width: min(100% - 32px, calc(var(--unit) * 460));
 }
 
+/* Each link fills half the width, so it is easy to tap, and its words line up with the edge of the button above. */
+.results-links {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.results-links .link-button {
+  padding: 0;
+  text-align: right;
+  /* Shrinks towards the words when pressed, instead of moving them sideways. */
+  transform-origin: right;
+}
+
+.results-links .link-button:first-child {
+  text-align: left;
+  transform-origin: left;
+}
+
+.results-links .link-button:only-child {
+  text-align: center;
+  transform-origin: center;
+}
+
+/* The highlights fit around the words, not the whole area that can be tapped. The margin cancels out the padding, so the words stay lined up. */
+.results-links span {
+  margin: 0 -12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+
+.results-links .link-button:focus-visible {
+  outline: none;
+}
+
+.results-links .link-button:focus-visible span {
+  outline: 3px solid #fff;
+}
+
 /* The message and its button sit together in the middle, instead of spreading out to fill the screen. */
 .crash {
   justify-content: center;
@@ -1044,6 +1084,15 @@ a.main-button {
   .game .hand button:focus-visible {
     transform: translateY(-6px);
   }
+
+  /* Makes room for the link at the bottom of the results, even below the longer message after a win. */
+  .winner {
+    --card-width: 42px;
+  }
+
+  .places {
+    gap: 5px;
+  }
 }
 
 /* Above the seats and the rail, so that cards pass over them on their way here. */
@@ -1401,6 +1450,14 @@ button,
     background-color: rgb(255 255 255 / 16%);
   }
 
+  .results-links .link-button:hover {
+    background: none;
+  }
+
+  .results-links .link-button:hover span {
+    background-color: rgb(255 255 255 / 16%);
+  }
+
   .dialog .link-button:hover,
   .close-button:hover {
     border-radius: 12px;
@@ -1505,6 +1562,77 @@ button:enabled:active::after {
 .dialog .main-button,
 .dialog .link-button {
   width: 100%;
+}
+
+.tally {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 0 20px;
+  padding: 10px 0;
+  border-radius: 12px;
+  background: rgb(60 45 15 / 8%);
+}
+
+.tally div {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.tally div + div {
+  border-left: 1px solid rgb(60 45 15 / 20%);
+}
+
+/* The number is first on the screen, but screen readers need its name first. */
+.tally dt {
+  order: 1;
+  color: #55513f;
+}
+
+.tally dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.dialog .chart {
+  --name-width: 7.6em;
+  --count-width: 3.6em;
+  display: grid;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+
+.dialog .chart li {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.bar-name {
+  flex: none;
+  width: var(--name-width);
+}
+
+/* High contrast mode would otherwise hide the bars. */
+.bar {
+  flex: none;
+  width: calc((100% - var(--name-width) - var(--count-width)) * var(--share));
+  height: 20px;
+  border-radius: 0 4px 4px 0;
+  background: #1f6b44;
+  forced-color-adjust: none;
+}
+
+.bar.unfinished {
+  background: #94836a;
+}
+
+.bar-count {
+  padding-left: 8px;
 }
 
 .close-button {
@@ -1782,6 +1910,10 @@ button:enabled:active::after {
     width: 100%;
   }
 
+  .winner {
+    --card-width: 36px;
+  }
+
   .places {
     grid-area: 1 / 2 / span 4;
     align-self: center;
@@ -1804,6 +1936,30 @@ button:enabled:active::after {
 
   .close-button {
     top: 6px;
+  }
+
+  .tally {
+    margin-bottom: 8px;
+    padding: 2px 0;
+  }
+
+  .dialog .chart {
+    gap: 2px;
+    margin-bottom: 10px;
+  }
+
+  .dialog .chart li {
+    font-size: 15px;
+  }
+
+  .bar {
+    height: 16px;
+  }
+
+  .your-results-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
 
   .settings {
