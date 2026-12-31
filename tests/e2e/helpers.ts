@@ -34,6 +34,15 @@ export const openGame = async (page: Page): Promise<void> => {
   await page.goto('/');
 };
 
+const WIDE_FONT = 'Verdana, "DejaVu Sans", sans-serif';
+
+/** Phones and computers use different fonts, and some are a lot wider. Call this once the page is open. */
+export const useWideFont = async (page: Page): Promise<void> => {
+  await page.addStyleTag({
+    content: `:root { --serif: ${WIDE_FONT} !important; } body, button { font-family: ${WIDE_FONT} !important; }`,
+  });
+};
+
 /** Without hints every card can be tried, so tests that need a valid card turn them on. */
 export const turnOnHints = async (page: Page): Promise<void> => {
   await page.locator('main').getByText('Show hints', { exact: true }).click();

@@ -3,7 +3,7 @@ import type { Card, Rank } from '../../src/engine/cards';
 import { DECK } from '../../src/engine/cards';
 import type { Run } from '../../src/engine/game';
 import type { ResultsSession } from '../../src/session/session';
-import { openSavedGame, scrollableDistance } from './helpers';
+import { openSavedGame, scrollableDistance, useWideFont } from './helpers';
 
 const PLAYED_RANKS: readonly Rank[] = [6, 7, 8, 9];
 const RUN: Run = { low: 6, high: 9 };
@@ -29,17 +29,18 @@ const manyLeftovers: ResultsSession = {
   },
 };
 
-// Android and Linux don't have Palatino, and the font they use in its place has wider numbers. Georgia's are as wide.
-const FONTS = [
-  ['the usual font', '/* No change */'],
-  ['a wide font', ':root { --serif: Georgia, serif !important; }'],
-] as const;
-
-FONTS.forEach(([name, css]) => {
+[
+  ['the usual font', false],
+  ['a wide font', true],
+].forEach(([name, isWide]) => {
   test(`a lot of leftover cards can all be read on the smallest phone, in ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await openSavedGame(page, manyLeftovers);
-    await page.addStyleTag({ content: css });
+
+    if (isWide === true) {
+      await useWideFont(page);
+    }
+
     await expect(page.getByRole('heading', { name: 'Cog won' })).toBeVisible();
 
     const hiddenValues = await page.locator('.leftovers .card').evaluateAll((cards) =>

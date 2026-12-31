@@ -6,7 +6,7 @@ import { newSession } from '../../src/session/session';
 import { seeds } from '../engine/testHelpers';
 import { cardName } from '../../src/session/wording';
 import { act, playThrough } from '../session/testHelpers';
-import { heading, openGame, openSavedGame, ROUND_OF_BOTS, scrollableDistance } from './helpers';
+import { heading, openGame, openSavedGame, ROUND_OF_BOTS, scrollableDistance, useWideFont } from './helpers';
 
 const status = (page: Page) => page.getByRole('status');
 
@@ -91,12 +91,20 @@ const paperOf = (card: Locator): Promise<string> =>
   card.locator('.card').evaluate((element) => getComputedStyle(element).backgroundImage);
 
 const OFFER_SCREENS = [
-  [320, 568],
-  [344, 780],
-  [375, 553],
-  [568, 320],
-  [820, 1106],
-  [1280, 800],
+  [320, 568, 'usual'],
+  [320, 568, 'wide'],
+  [344, 780, 'usual'],
+  [344, 780, 'wide'],
+  [360, 640, 'wide'],
+  [375, 553, 'usual'],
+  [375, 553, 'wide'],
+  [380, 700, 'wide'],
+  [393, 660, 'wide'],
+  [568, 320, 'usual'],
+  [568, 320, 'wide'],
+  [820, 1106, 'usual'],
+  [1280, 800, 'usual'],
+  [1280, 800, 'wide'],
 ] as const;
 
 /** Where everything that can be tapped is, apart from the offer itself. */
@@ -125,8 +133,8 @@ const isClear = (offer: Locator): Promise<boolean> =>
     return isBesideStatus && corners.every(([x, y]) => button.contains(document.elementFromPoint(x, y)));
   });
 
-OFFER_SCREENS.forEach(([width, height]) => {
-  test(`the offer of a hint fits without moving anything (${width} by ${height})`, async ({ page }, { project }) => {
+OFFER_SCREENS.forEach(([width, height, font]) => {
+  test(`the offer of a hint fits without moving anything (${width} by ${height}, ${font} font)`, async ({ page }, { project }) => {
     test.skip(project.name === 'phone', 'One of each browser engine is enough');
     const firstTurn = humanTurns.find(({ game }) => game.table.diamonds === null);
     const laterTurn = humanTurns.find(({ game }) => validCards(game).length > 0 && game.table.diamonds !== null);
@@ -142,6 +150,11 @@ OFFER_SCREENS.forEach(([width, height]) => {
       }
 
       await openSavedGame(page, { ...turn, hints: false });
+
+      if (font === 'wide') {
+        await useWideFont(page);
+      }
+
       const before = await tapTargets(page);
       const isWrong = (label: string | null): boolean =>
         !validCards(turn.game).some((card) => cardName(card) === label);

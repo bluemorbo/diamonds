@@ -613,6 +613,10 @@ a.main-button {
   font-size: min(calc(var(--card-width) * 0.32), 65cqw);
 }
 
+.leftovers .card-corner {
+  left: min(7%, 10cqw);
+}
+
 .leftovers .card-symbol {
   display: none;
 }
@@ -777,15 +781,31 @@ a.main-button {
   font-weight: 600;
 }
 
+/* Leaves room for the names in phones with a wide font. */
+@media (max-width: 399px) {
+  .seats {
+    gap: 5px;
+  }
+
+  .seat {
+    padding: 0 6px;
+    font-size: 3.75vw;
+  }
+}
+
 @media (max-width: 379px) {
+  .seats {
+    gap: 4px;
+  }
+
   .seat {
     gap: 3px;
-    padding: 0 4px;
+    padding: 0 3px;
     font-size: 13px;
   }
 
   .seat .bot-face {
-    width: 21px;
+    width: 19px;
   }
 }
 
@@ -1149,13 +1169,19 @@ a.main-button {
 /* The status line has to stay on one line beside Knock, or there would be no room for the offer of a hint below it. */
 @media (max-width: 559px) {
   .status {
-    font-size: clamp(14px, 4.6vw, 18px);
+    font-size: clamp(13px, 4.3vw, 18px);
   }
 }
 
-@media (max-width: 359px) {
+@media (max-width: 399px) {
   .rail .knock-button {
     padding: 0 14px;
+  }
+}
+
+@media (max-width: 339px) {
+  .rail .knock-button {
+    padding: 0 10px;
   }
 }
 
