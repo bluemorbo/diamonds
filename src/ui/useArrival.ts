@@ -29,7 +29,8 @@ export const findStartOf = (lastMove: LastMove | null, seats: Element | null, ch
     return null;
   }
 
-  return topCardBack(seat);
+  // A bot's last card leaves nothing behind on larger screens, so it comes from the bot itself.
+  return topCardBack(seat) ?? seat.querySelector('.bot-face')?.getBoundingClientRect() ?? null;
 };
 
 /** Tells the "arrive" animation in the styles how far a new card has to travel, and how big it was to begin with. */

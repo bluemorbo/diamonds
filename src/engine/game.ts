@@ -15,6 +15,7 @@ export type Run = Readonly<{ low: Rank; high: Rank }> | null;
 export type Table = Readonly<Record<Suit, Run>>;
 
 export type PlayingGame = Readonly<{ status: 'playing'; hands: Hands; table: Table; turn: Player }>;
+/** The winner is whoever has just run out of cards. Once a game has been played on, that may not be first place. */
 export type WonGame = Readonly<{ status: 'won'; hands: Hands; table: Table; winner: Player }>;
 export type Game = PlayingGame | WonGame;
 
@@ -31,6 +32,17 @@ const PLAYER_TO_LEFT: Readonly<Record<Player, Player>> = {
   rusty: 'cog',
   cog: 'vector',
   vector: 'human',
+};
+
+/** The next player clockwise. Anyone who has finished is skipped. */
+const nextToPlay = (hands: Hands, player: Player): Player => {
+  const next = PLAYER_TO_LEFT[player];
+
+  if (hands[next].length === 0) {
+    return nextToPlay(hands, next);
+  }
+
+  return next;
 };
 
 const deal = (cards: readonly Card[]): Hands => {
@@ -135,7 +147,7 @@ export const play = (game: Game, player: Player, card: Card): Result<Game, PlayE
     return { ok: true, value: { status: 'won', hands, table, winner: player } };
   }
 
-  return { ok: true, value: { status: 'playing', hands, table, turn: PLAYER_TO_LEFT[player] } };
+  return { ok: true, value: { status: 'playing', hands, table, turn: nextToPlay(hands, player) } };
 };
 
 export const knock = (game: Game, player: Player): Result<Game, KnockError> => {
@@ -151,5 +163,13 @@ export const knock = (game: Game, player: Player): Result<Game, KnockError> => {
     return { ok: false, error: 'has-valid-card' };
   }
 
-  return { ok: true, value: { ...game, turn: PLAYER_TO_LEFT[player] } };
+  return { ok: true, value: { ...game, turn: nextToPlay(game.hands, player) } };
 };
+
+/** Carries on for the next place, without the players who have finished. Somebody must still hold cards. */
+export const playOn = ({ hands, table, winner }: WonGame): PlayingGame => ({
+  status: 'playing',
+  hands,
+  table,
+  turn: nextToPlay(hands, winner),
+});

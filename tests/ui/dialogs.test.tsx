@@ -132,12 +132,12 @@ describe('new game', () => {
 });
 
 describe('the menu', () => {
-  const lastCard = { type: 'play-card', card: diamonds(8) } as const;
+  const vectorsLastCard = playingWith({ game: gameWith({ hands: { vector: [diamonds(8)] }, turn: 'vector' }) });
 
   test.each([
     ['start', newSession(1), false],
     ['game', botsTurn, true],
-    ['results', act(playingWith({ game: gameWith({ hands: { human: [diamonds(8)] } }) }), lastCard), false],
+    ['results', act(vectorsLastCard, { type: 'take-bot-turn', bot: 'vector' }), false],
   ])('is on the %s screen, and only offers a new game when there is one to leave', (_, session, hasNewGame) => {
     show(session);
 

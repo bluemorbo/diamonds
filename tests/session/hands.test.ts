@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import type { WonGame } from '../../src/engine/game';
 import { newGame } from '../../src/engine/game';
-import { leftoverHands, sortHand } from '../../src/session/hands';
-import { clubs, deepFreeze, diamonds, hearts, run, seeds, spades, tableWith } from '../engine/testHelpers';
+import { sortHand } from '../../src/session/hands';
+import { clubs, deepFreeze, diamonds, hearts, seeds, spades } from '../engine/testHelpers';
 
 describe('sorting a hand', () => {
   test('groups the suits, with Aces first and Kings last', () => {
@@ -33,35 +32,5 @@ describe('sorting a hand', () => {
 
     expect(before).toEqual([hearts(11), clubs(4), diamonds(2)]);
     expect(sortHand([clubs(4), hearts(11)])).toEqual([hearts(11), clubs(4)]);
-  });
-});
-
-describe('leftover cards', () => {
-  const table = tableWith({ diamonds: run(7, 7) });
-
-  test("show the human's own cards first when a bot wins", () => {
-    const game: WonGame = {
-      status: 'won',
-      winner: 'cog',
-      table,
-      hands: { human: [spades(3), spades(2)], rusty: [hearts(2)], cog: [], vector: [clubs(2)] },
-    };
-
-    expect(leftoverHands(game)).toEqual([
-      { player: 'human', cards: [spades(2), spades(3)] },
-      { player: 'rusty', cards: [hearts(2)] },
-      { player: 'vector', cards: [clubs(2)] },
-    ]);
-  });
-
-  test('show only the bots when the human wins', () => {
-    const game: WonGame = {
-      status: 'won',
-      winner: 'human',
-      table,
-      hands: { human: [], rusty: [hearts(2)], cog: [spades(2)], vector: [clubs(2)] },
-    };
-
-    expect(leftoverHands(game).map(({ player }) => player)).toEqual(['rusty', 'cog', 'vector']);
   });
 });

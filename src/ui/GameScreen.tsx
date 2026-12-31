@@ -3,7 +3,7 @@ import { useRef, useState } from 'preact/hooks';
 import { BOTS } from '../engine/bots';
 import type { Card } from '../engine/cards';
 import { hasCard, isSameCard, SUITS } from '../engine/cards';
-import type { Game } from '../engine/game';
+import type { Game, Player } from '../engine/game';
 import { canKnock, validCards, whoseTurn } from '../engine/game';
 import { sortHand } from '../session/hands';
 import type { LastMove, LatestMoves, Mistake, PlayingSession, ResultsSession } from '../session/session';
@@ -26,14 +26,14 @@ type GameSession = PlayingSession | ResultsSession;
 type Props = Readonly<{ session: GameSession; dispatch: Dispatch }>;
 
 /** Tells screen readers about each move. The status line then says whose turn it is. */
-function MoveAnnouncement({ lastMove }: Readonly<{ lastMove: LastMove | null }>): JSX.Element {
+function MoveAnnouncement({ lastMove, finished }: Readonly<{ lastMove: LastMove | null; finished: readonly Player[] }>): JSX.Element {
   if (lastMove === null) {
     return <p class="visually-hidden" aria-live="polite" />;
   }
 
   return (
     <p class="visually-hidden" aria-live="polite">
-      {moveText(lastMove)}
+      {moveText(lastMove, finished)}
     </p>
   );
 }
@@ -159,7 +159,7 @@ const railClass = (session: GameSession): string => {
 };
 
 export function GameScreen({ session, dispatch }: Props): JSX.Element {
-  const { game, lastMove } = session;
+  const { game, lastMove, finished } = session;
   const hints = isHinting(session);
   const mistake = mistakeIn(session);
   const latestMoves = latestMovesIn(session);
@@ -184,7 +184,7 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
       </header>
       <div class="seats" ref={seatsRef}>
         {BOTS.map((bot) => (
-          <BotSeat key={bot} bot={bot} game={game} lastMove={lastMove} latestMove={latestMoves[bot]} />
+          <BotSeat key={bot} bot={bot} game={game} lastMove={lastMove} latestMove={latestMoves[bot]} finished={finished} />
         ))}
       </div>
       <section class="table" aria-label="Table">
@@ -199,7 +199,7 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
         ))}
       </section>
       <section class={railClass(session)} aria-label="Your cards" ref={railRef}>
-        <MoveAnnouncement lastMove={lastMove} />
+        <MoveAnnouncement lastMove={lastMove} finished={finished} />
         <div class="prompt">
           <p class={`status ${statusTone(game, { hints, mistake })}`} role="status">
             {/* Screen readers only speak when something is added, so each mistake adds its words again. */}

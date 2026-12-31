@@ -5,7 +5,7 @@ import type { Hands, Player, Table } from '../engine/game';
 import { OPENING_CARD, PLAYERS } from '../engine/game';
 import type { Result } from '../engine/result';
 import type { LastMove, LatestMoves, Session, Settings } from './session';
-import { NO_MOVES } from './session';
+import { isOver, NO_MOVES } from './session';
 
 /** Increase this whenever a change to the game means older saves no longer make sense. The settings are still kept. */
 const SAVE_VERSION = 3;
@@ -77,35 +77,49 @@ const hasWholeDeck = (hands: Hands, table: Table): boolean => {
   return allCards.length === DECK.length && DECK.every((card) => hasCard(allCards, card));
 };
 
-const isPlayingGame = (value: unknown): boolean => {
+const isListOfPlayers = (value: unknown): value is readonly Player[] =>
+  Array.isArray(value) && value.every((player) => isPlayer(player));
+
+/** Everyone who has finished is listed once, and nobody else is out of cards. */
+const matchesHands = (finished: readonly Player[], hands: Hands): boolean => {
+  const withoutCards = PLAYERS.filter((player) => hands[player].length === 0);
+
+  return finished.length === withoutCards.length && withoutCards.every((player) => finished.includes(player));
+};
+
+/** The human can only play on for as long as a bot is still playing too. */
+const isPlayingGame = (value: unknown, finished: unknown): boolean => {
   if (!isFields(value)) {
     return false;
   }
 
   const { status, hands, table, turn } = value;
 
-  if (status !== 'playing' || !isHands(hands) || !isTable(table) || !isPlayer(turn)) {
+  if (status !== 'playing' || !isHands(hands) || !isTable(table) || !isPlayer(turn) || !isListOfPlayers(finished)) {
     return false;
   }
 
-  const everyoneHasCards = PLAYERS.every((player) => hands[player].length > 0);
+  const canStillPlay = !finished.includes('human') && finished.length < PLAYERS.length - 1 && !finished.includes(turn);
   const isOpeningCardReady = isOnTable(table, OPENING_CARD) || hasCard(hands[turn], OPENING_CARD);
 
-  return hasWholeDeck(hands, table) && everyoneHasCards && isOpeningCardReady;
+  return hasWholeDeck(hands, table) && matchesHands(finished, hands) && canStillPlay && isOpeningCardReady;
 };
 
-const isWonGame = (value: unknown): boolean => {
+const isWonGame = (value: unknown, finished: unknown): boolean => {
   if (!isFields(value)) {
     return false;
   }
 
   const { status, hands, table, winner } = value;
 
-  if (status !== 'won' || !isHands(hands) || !isTable(table) || !isPlayer(winner)) {
+  if (status !== 'won' || !isHands(hands) || !isTable(table) || !isPlayer(winner) || !isListOfPlayers(finished)) {
     return false;
   }
 
-  return hasWholeDeck(hands, table) && hands[winner].length === 0;
+  const isHumanLast = !finished.slice(0, -1).includes('human');
+  const isLastToFinish = finished.at(-1) === winner;
+
+  return hasWholeDeck(hands, table) && matchesHands(finished, hands) && isLastToFinish && isHumanLast && isOver(finished);
 };
 
 const isMove = (value: unknown): value is Move => {
@@ -133,16 +147,13 @@ const areLatestMoves = (value: unknown, game: unknown): boolean => {
   return isTable(table) && PLAYERS.every((player) => isLatestMove(value[player], table));
 };
 
-const isListOfPlayers = (value: unknown): value is readonly Player[] =>
-  Array.isArray(value) && value.every((player) => isPlayer(player));
-
 const isSession = (value: unknown): value is Session => {
   if (!isFields(value)) {
     return false;
   }
 
-  const { screen, dialog, hints, fasterBots, sound, animations, seed, game, lastMove, latestMoves, mistake, turnHint } =
-    value;
+  const { screen, dialog, hints, fasterBots, sound, animations, seed, mistake, turnHint } = value;
+  const { game, lastMove, latestMoves, finished } = value;
   const hasSettings = [hints, fasterBots, sound, animations].every((setting) => typeof setting === 'boolean');
 
   if (!hasSettings || !Number.isInteger(seed) || dialog !== null) {
@@ -154,14 +165,14 @@ const isSession = (value: unknown): value is Session => {
       return true;
     case 'playing':
       return (
-        isPlayingGame(game) &&
+        isPlayingGame(game, finished) &&
         (lastMove === null || isLastMove(lastMove)) &&
         areLatestMoves(latestMoves, game) &&
         mistake === null &&
         turnHint === 'none'
       );
     case 'results':
-      return isWonGame(game) && isLastMove(lastMove);
+      return isWonGame(game, finished) && isLastMove(lastMove);
     default:
       return false;
   }
@@ -211,6 +222,23 @@ const addLatestMoves = (session: unknown): unknown => {
   return { ...others, latestMoves: latestMovesFrom(knocked, session['lastMove']) };
 };
 
+/** Games saved before it was possible to play on don't say who has finished. Only the winner can have. */
+const addFinished = (session: unknown): unknown => {
+  if (!isFields(session) || session['finished'] !== undefined) {
+    return session;
+  }
+
+  if (session['screen'] === 'playing') {
+    return { ...session, finished: [] };
+  }
+
+  if (session['screen'] === 'results' && isFields(session['game'])) {
+    return { ...session, finished: [session['game']['winner']] };
+  }
+
+  return session;
+};
+
 /** The session in a save, or why it can't be used. */
 export const readSave = (text: string): Result<Session, SaveError> => {
   const save = parseJson(text);
@@ -224,7 +252,7 @@ export const readSave = (text: string): Result<Session, SaveError> => {
   }
 
   const { version } = save.value;
-  const session = addLatestMoves(addTurnHint(save.value['session']));
+  const session = addFinished(addLatestMoves(addTurnHint(save.value['session'])));
 
   if (version !== SAVE_VERSION) {
     return { ok: false, error: 'outdated' };

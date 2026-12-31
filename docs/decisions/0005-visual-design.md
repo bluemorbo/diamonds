@@ -53,7 +53,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 - Their looks hint at how tough they are.
 - Their faces show their mood, and change smoothly from one to the next:
   - Unhappy from a knock until their next turn, and when somebody else wins. Rusty is tearful, Cog tilts with a wobbly mouth, and Vector scowls.
-  - Happy when they win. Rusty bounces, Cog raises an eyebrow and smiles a little, and Vector cackles with an evil grin.
+  - Happy when they win, and for as long as the player plays on. A bot that finishes second or third looks normal while it waits. Rusty bounces, Cog raises an eyebrow and smiles a little, and Vector cackles with an evil grin.
 
 ### Logo
 

@@ -1,9 +1,13 @@
 import type { JSX } from 'preact';
-import type { Player } from '../engine/game';
-import type { LeftoverHand } from '../session/hands';
-import { leftoverHands } from '../session/hands';
-import type { LastMove, ResultsSession } from '../session/session';
-import { cardName, PLAYER_NAMES } from '../session/wording';
+import { finishingOrder } from '../engine/finishingOrder';
+import type { Card } from '../engine/cards';
+import type { Hands, Player } from '../engine/game';
+import { PLAYERS } from '../engine/game';
+import { sortHand } from '../session/hands';
+import type { Mood } from '../session/mood';
+import type { ResultsSession } from '../session/session';
+import { canPlayOn } from '../session/session';
+import { cardName, PLACE_LABELS, placeName, PLAYER_NAMES } from '../session/wording';
 import { BotFace } from './BotFace';
 import { CardFace } from './CardFace';
 import { Confetti } from './Confetti';
@@ -11,30 +15,45 @@ import { focusOnArrival } from './focusOnArrival';
 import { Menu } from './Menu';
 import type { Dispatch } from './useSession';
 
-const heading = (winner: Player): string => {
+type SessionProps = Readonly<{ session: ResultsSession }>;
+
+const heading = ({ finished, game, seed }: ResultsSession): string => {
+  const [winner] = finished;
+
   if (winner === 'human') {
     return 'You won!';
   }
 
-  return `${PLAYER_NAMES[winner]} won`;
-};
-
-const summary = ({ player, move }: LastMove): string => {
-  const leftovers = 'Here are the cards everyone else had left.';
-
-  if (player === 'human' && move.type === 'play') {
-    return `You finished on the ${cardName(move.card)}. ${leftovers}`;
+  if (finished.length === 1) {
+    return `${PLAYER_NAMES[game.winner]} won`;
   }
 
-  return leftovers;
+  return `You came ${placeName(finishingOrder(finished, game, seed), 'human')}`;
 };
 
-/** The card the human won with, or the face of the bot that beat them. */
-function Winner({ player, move }: LastMove): JSX.Element | null {
-  if (player !== 'human') {
+const summary = (session: ResultsSession): string => {
+  const { player, move } = session.lastMove;
+
+  if (canPlayOn(session)) {
+    return 'Here are the cards everyone else had left.';
+  }
+
+  if (player === 'human' && move.type === 'play') {
+    return `You finished on the ${cardName(move.card)}. Here's what the others had left, and where they finished.`;
+  }
+
+  return 'Everyone else finished first. Here are the cards you had left.';
+};
+
+/** The card the human finished on, or the face of the bot in first place if they didn't. */
+function Winner({ session: { finished, lastMove } }: SessionProps): JSX.Element | null {
+  const [first] = finished;
+  const { player, move } = lastMove;
+
+  if (player !== 'human' && first !== undefined && first !== 'human') {
     return (
       <div class="winner">
-        <BotFace bot={player} mood="happy" />
+        <BotFace bot={first} mood="happy" />
       </div>
     );
   }
@@ -50,31 +69,112 @@ function Winner({ player, move }: LastMove): JSX.Element | null {
   );
 }
 
-function LeftoverFace({ player }: Readonly<{ player: Player }>): JSX.Element | null {
+/** The human has no face. */
+function Face({ player, mood }: Readonly<{ player: Player; mood: Mood }>): JSX.Element | null {
   if (player === 'human') {
     return null;
   }
 
-  return <BotFace bot={player} mood="unhappy" />;
+  return <BotFace bot={player} mood={mood} />;
 }
 
-function Leftovers({ player, cards }: LeftoverHand): JSX.Element {
+type LeftoverCardsProps = Readonly<{ player: Player; cards: readonly Card[] }>;
+
+function LeftoverCards({ player, cards }: LeftoverCardsProps): JSX.Element | null {
+  if (cards.length === 0) {
+    return null;
+  }
+
   return (
-    <div class="leftovers">
-      <h2>
-        <LeftoverFace player={player} />
-        {PLAYER_NAMES[player]}
-      </h2>
-      <ul aria-label={PLAYER_NAMES[player]}>
-        {cards.map((card) => (
-          <li key={cardName(card)}>
-            <span role="img" aria-label={cardName(card)}>
-              <CardFace card={card} />
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul class="leftover-cards" aria-label={PLAYER_NAMES[player]}>
+      {cards.map((card) => (
+        <li key={cardName(card)}>
+          <span role="img" aria-label={cardName(card)}>
+            <CardFace card={card} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const moodInPlace = (index: number): Mood => {
+  if (index === 0) {
+    return 'happy';
+  }
+
+  return 'unhappy';
+};
+
+type PlaceProps = Readonly<{ label: string | undefined }>;
+
+function Place({ label }: PlaceProps): JSX.Element {
+  if (label === undefined) {
+    return (
+      <span class="place">
+        <span aria-hidden="true">–</span>
+        <span class="visually-hidden">Still playing</span>
+      </span>
+    );
+  }
+
+  return <span class="place">{label}</span>;
+}
+
+/** The winner, then everyone else in their usual order, because nobody else has a place yet. */
+const orderSoFar = (winner: Player): readonly Player[] => [winner, ...PLAYERS.filter((player) => player !== winner)];
+
+type OrderProps = Readonly<{ order: readonly Player[]; placeCount: number; hands: Hands }>;
+
+/**
+ * Only the first few players have a place if the game could still be played on. The cards are the ones everyone had left
+ * when the human's game ended, before the bots carried on.
+ */
+function FinishingOrder({ order, placeCount, hands }: OrderProps): JSX.Element {
+  const labels = PLACE_LABELS.slice(0, placeCount);
+
+  return (
+    <ol class="places" aria-label="Finishing order">
+      {order.map((player, index) => (
+        <li key={player}>
+          <Place label={labels[index]} />
+          <Face player={player} mood={moodInPlace(index)} />
+          <span class="place-name">{PLAYER_NAMES[player]}</span>
+          <LeftoverCards player={player} cards={sortHand(hands[player])} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Outcome({ session }: SessionProps): JSX.Element {
+  const { finished, game, seed } = session;
+
+  if (canPlayOn(session)) {
+    return <FinishingOrder order={orderSoFar(game.winner)} placeCount={1} hands={game.hands} />;
+  }
+
+  return (
+    <FinishingOrder order={finishingOrder(finished, game, seed)} placeCount={PLACE_LABELS.length} hands={game.hands} />
+  );
+}
+
+type DispatchProps = SessionProps & Readonly<{ dispatch: Dispatch }>;
+
+function PlayOnButton({ session, dispatch }: DispatchProps): JSX.Element | null {
+  if (!canPlayOn(session)) {
+    return null;
+  }
+
+  return (
+    <button
+      type="button"
+      class="link-button"
+      title="Carry on for second, third or fourth place"
+      onClick={() => dispatch({ type: 'play-on' })}
+    >
+      Play on
+    </button>
   );
 }
 
@@ -86,30 +186,29 @@ function Celebration({ isCelebrating }: Readonly<{ isCelebrating: boolean }>): J
   return <Confetti />;
 }
 
-type Props = Readonly<{ session: ResultsSession; hasJustFinished: boolean; dispatch: Dispatch }>;
+type Props = DispatchProps & Readonly<{ hasJustFinished: boolean }>;
 
 export function ResultsScreen({ session, hasJustFinished, dispatch }: Props): JSX.Element {
-  const { game, lastMove, animations } = session;
+  const { finished, animations } = session;
 
   return (
     <main class="panel-screen results">
       <div class="corner">
         <Menu hasGameToLeave={false} dispatch={dispatch} />
       </div>
-      <Celebration isCelebrating={hasJustFinished && animations && game.winner === 'human'} />
-      <Winner player={lastMove.player} move={lastMove.move} />
+      <Celebration isCelebrating={hasJustFinished && animations && finished[0] === 'human'} />
+      <Winner session={session} />
       <h1 class="title" tabIndex={-1} ref={focusOnArrival}>
-        {heading(game.winner)}
+        {heading(session)}
       </h1>
-      <p>{summary(lastMove)}</p>
-      <div class="leftovers-list">
-        {leftoverHands(game).map(({ player, cards }) => (
-          <Leftovers key={player} player={player} cards={cards} />
-        ))}
+      <p>{summary(session)}</p>
+      <Outcome session={session} />
+      <div class="results-buttons">
+        <button type="button" class="main-button" onClick={() => dispatch({ type: 'deal' })}>
+          New game
+        </button>
+        <PlayOnButton session={session} dispatch={dispatch} />
       </div>
-      <button type="button" class="main-button" onClick={() => dispatch({ type: 'deal' })}>
-        New game
-      </button>
     </main>
   );
 }

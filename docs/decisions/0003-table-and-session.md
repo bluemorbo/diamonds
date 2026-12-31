@@ -93,9 +93,13 @@ A short line beside the player's hand says what is happening or what to do next.
 ### End of the game
 
 - The table stays on the screen for a second after the last card is played, so that everyone sees it land. The game is already saved as finished.
-- Then the player sees the results: who won, and the cards everyone else had left. If a bot won, the player's own leftover cards come first.
+- Then the player sees the results.
+  - If they won, they see the order everyone finished in, and the cards each bot had left at the moment they won, so they can tell a close game from a runaway win. The bots' remaining turns are worked out behind the scenes, so there is nothing to watch or wait for. The order stays the same if the page is refreshed.
+  - If a bot won, they see the same list with the bot in 1st, and a dash instead of a place for everyone still holding cards. The player comes straight after the winner, then the bots in their usual order, so the dashes don't suggest who is ahead. A "Play on" button below "New game" lets them play for the other places. It is a choice, so nobody has to finish a game they have lost.
+  - If they played on, they see where they came, such as "You came second", then the finishing order and any cards that were left.
 - A "New game" button deals again straight away, with the same settings.
-- Confetti falls if the player won. It doesn't fall again if the page is refreshed.
+- While the player plays on, a bot that has finished shows its place, such as "1st", where its last card or "Knocked" would be. The place stays there until the end.
+- Confetti only falls if the player won. It doesn't fall for second or third. It doesn't fall again if the page is refreshed.
 
 ### Games in progress
 

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/preact';
 import { describe, expect, test } from 'vitest';
-import { clubs, diamonds, gameWith, hearts, spades } from '../engine/testHelpers';
+import { diamonds, gameWith, run, spades, tableWith } from '../engine/testHelpers';
 import { act, playingWith } from '../session/testHelpers';
 import { button, LAST_CARD_TIME, LONGEST_THINKING_TIME, openSettings, saveSession, show, wait } from './testHelpers';
 
@@ -9,8 +9,22 @@ const leftovers = (player: string): readonly (string | null)[] =>
     .getAllByRole('img')
     .map((card) => card.getAttribute('aria-label'));
 
+const finishingPlaces = (): readonly string[] =>
+  Array.from(
+    screen.getByRole('list', { name: 'Finishing order' }).children,
+    (row) => `${row.querySelector('.place')?.textContent} ${row.querySelector('.place-name')?.textContent}`,
+  );
+
 const aboutToWin = playingWith({
-  game: gameWith({ hands: { human: [diamonds(8)], rusty: [hearts(3), spades(2)], vector: [clubs(4)] } }),
+  game: gameWith({
+    table: tableWith({ spades: run(1, 13), hearts: run(1, 13), clubs: run(1, 13), diamonds: run(1, 7) }),
+    hands: {
+      human: [diamonds(8)],
+      rusty: [diamonds(9), diamonds(12)],
+      cog: [diamonds(10)],
+      vector: [diamonds(11), diamonds(13)],
+    },
+  }),
 });
 
 const vectorAboutToWin = playingWith({
@@ -25,7 +39,7 @@ describe('the last card', () => {
 
     await user.click(button('8 of Diamonds'));
 
-    expect(screen.getByRole('img', { name: 'Diamonds: 7 to 8' })).toBeDefined();
+    expect(screen.getByRole('img', { name: 'Diamonds: Ace to 8' })).toBeDefined();
     expect(screen.getByRole('status').textContent).toBe("That's your last card!");
 
     await wait(LAST_CARD_TIME - 1);
@@ -95,7 +109,7 @@ describe('confetti', () => {
 });
 
 describe('results', () => {
-  test('congratulate the human and show what everyone else had left', async () => {
+  test('congratulate the human and show where everyone finished and what they had left', async () => {
     const user = show(aboutToWin);
 
     await user.click(button('8 of Diamonds'));
@@ -103,12 +117,14 @@ describe('results', () => {
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('You won!');
     expect(screen.getByText(/^You finished on the 8 of Diamonds\./)).toBeDefined();
-    expect(leftovers('Rusty')).toEqual(['2 of Spades', '3 of Hearts']);
-    expect(leftovers('Vector')).toEqual(['4 of Clubs']);
+    expect(finishingPlaces()).toEqual(['1st You', '2nd Cog', '3rd Rusty', '4th Vector']);
+    expect(leftovers('Cog')).toEqual(['10 of Diamonds']);
+    expect(leftovers('Rusty')).toEqual(['9 of Diamonds', 'Queen of Diamonds']);
+    expect(leftovers('Vector')).toEqual(['Jack of Diamonds', 'King of Diamonds']);
     expect(screen.queryByRole('list', { name: 'You' })).toBeNull();
   });
 
-  test("name the bot that won and show the human's own cards", async () => {
+  test("name the bot that won, and give nobody else a place yet", async () => {
     show(vectorAboutToWin);
 
     await wait(LONGEST_THINKING_TIME);
@@ -116,6 +132,7 @@ describe('results', () => {
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Vector won');
     expect(leftovers('You')).toEqual(['2 of Spades', '3 of Spades']);
+    expect(finishingPlaces()).toEqual(['1st Vector', '–Still playing You', '–Still playing Rusty', '–Still playing Cog']);
   });
 
   test('move the keyboard and screen reader to the result', async () => {
@@ -138,5 +155,70 @@ describe('results', () => {
     await user.click(button('New game'));
 
     expect(screen.getByRole('list', { name: 'Your hand' }).children).toHaveLength(13);
+  });
+});
+
+describe('playing on', () => {
+  const vectorWon = act(
+    playingWith({
+      game: gameWith({
+        table: tableWith({ spades: run(1, 13), hearts: run(1, 13), clubs: run(1, 13), diamonds: run(1, 7) }),
+        hands: {
+          human: [diamonds(9)],
+          rusty: [diamonds(10), diamonds(12)],
+          cog: [diamonds(11), diamonds(13)],
+          vector: [diamonds(8)],
+        },
+        turn: 'vector',
+      }),
+    }),
+    { type: 'take-bot-turn', bot: 'vector' },
+  );
+
+  test('goes back to the table, with the winner marked as first', async () => {
+    const user = show(vectorWon);
+
+    await user.click(button('Play on'));
+
+    const seat = within(screen.getByRole('group', { name: 'Vector' }));
+    expect(seat.getByText('1st')).toBeDefined();
+    expect(seat.queryByText('0 cards left')).toBeNull();
+    expect(screen.getByRole('list', { name: 'Your hand' }).children).toHaveLength(1);
+  });
+
+  test('ends with where the human came, without confetti or another chance to play on', async () => {
+    const user = show(vectorWon);
+
+    await user.click(button('Play on'));
+    await user.click(button('9 of Diamonds'));
+    await wait(LAST_CARD_TIME);
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('You came second');
+    expect(finishingPlaces()).toEqual(['1st Vector', '2nd You', '3rd Rusty', '4th Cog']);
+    expect(confetti()).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Play on' })).toBeNull();
+    expect(button('New game')).toBeDefined();
+  });
+
+  test('says when the human comes fourth, and shows the cards they had left', () => {
+    const session = playingWith({
+      finished: ['vector', 'cog'],
+      game: gameWith({
+        table: tableWith({ spades: run(1, 13), hearts: run(1, 13), clubs: run(1, 13), diamonds: run(1, 7) }),
+        hands: { human: [diamonds(9)], rusty: [diamonds(8)], cog: [], vector: [] },
+        turn: 'rusty',
+      }),
+    });
+    show(act(session, { type: 'take-bot-turn', bot: 'rusty' }));
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('You came fourth');
+    expect(finishingPlaces()).toEqual(['1st Vector', '2nd Cog', '3rd Rusty', '4th You']);
+    expect(leftovers('You')).toEqual(['9 of Diamonds']);
+  });
+
+  test('is not offered when the human wins', () => {
+    show(act(aboutToWin, { type: 'play-card', card: diamonds(8) }));
+
+    expect(screen.queryByRole('button', { name: 'Play on' })).toBeNull();
   });
 });

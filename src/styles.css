@@ -458,7 +458,7 @@ a.main-button {
   }
 
   /* On the results, only the winner moves. */
-  .leftovers .bot-face {
+  .places .bot-face {
     animation: none;
   }
 }
@@ -573,7 +573,9 @@ a.main-button {
   padding-bottom: min(40px, 3dvh);
 }
 
-.results > .main-button {
+.results-buttons {
+  display: grid;
+  gap: min(8px, 0.8dvh);
   width: min(100% - 32px, calc(var(--unit) * 460));
 }
 
@@ -603,61 +605,72 @@ a.main-button {
   }
 }
 
-.leftovers-list {
+.places {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   width: min(100% - 32px, calc(var(--unit) * 460));
 }
 
-.leftovers {
+.leftover-cards {
+  --card-width: calc(var(--unit) * 32);
+  --card-step: calc(var(--unit) * 21);
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: min(8px, 0.8dvh) 12px;
-  border-radius: 12px;
-  background: var(--sunken);
-}
-
-.leftovers h2 {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  width: calc(var(--unit) * 60);
-  font-size: calc(var(--unit) * 15);
-  line-height: 1.2;
-}
-
-.leftovers .bot-face {
-  width: calc(var(--unit) * 36);
-}
-
-.leftovers ul {
-  --card-width: calc(var(--unit) * 40);
-  display: flex;
-  flex: 1;
+  justify-content: flex-end;
   min-width: 0;
-  padding-right: calc(var(--unit) * 18);
+  /* Nothing covers the last card, so it sticks out past its step. */
+  padding-right: calc(var(--card-width) - var(--card-step) + 4px);
 }
 
 /* Cards overlap, and squeeze closer together when there are a lot of them. */
-.leftovers li {
+.leftover-cards li {
   container-type: inline-size;
-  flex: 0 1 calc(var(--unit) * 26);
+  flex: 0 1 var(--card-step);
   min-width: 0;
 }
 
 /* Smaller when the cards are squeezed, so that each 10 fits in the part that shows, even in a wide font. */
-.leftovers .card {
+.leftover-cards .card {
   font-size: min(calc(var(--card-width) * 0.32), 65cqw);
 }
 
-.leftovers .card-corner {
+.leftover-cards .card-corner {
   left: min(7%, 10cqw);
 }
 
-.leftovers .card-symbol {
+.leftover-cards .card-symbol {
   display: none;
+}
+
+.places > li {
+  display: grid;
+  grid-template-columns: calc(var(--unit) * 31) calc(var(--unit) * 32) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: calc(var(--unit) * 46);
+  padding: min(4px, 0.4dvh) 12px;
+  border-radius: 12px;
+  background: var(--sunken);
+  font-size: calc(var(--unit) * 18);
+  font-weight: 600;
+}
+
+.places .bot-face {
+  width: calc(var(--unit) * 32);
+}
+
+.place {
+  font-family: var(--serif);
+  font-size: calc(var(--unit) * 14);
+}
+
+/* Names line up, even though the human has no face. */
+.place-name {
+  grid-column: 3;
 }
 
 /* Confetti.tsx scatters the pieces by giving each its own numbers. */
@@ -866,6 +879,10 @@ a.main-button {
 
 .card-count {
   margin-left: auto;
+}
+
+.card-count.none {
+  visibility: hidden;
 }
 
 .card-fan {
@@ -1765,11 +1782,11 @@ button:enabled:active::after {
     padding: 0;
   }
 
-  .results > .main-button {
+  .results-buttons {
     width: 100%;
   }
 
-  .leftovers-list {
+  .places {
     grid-area: 1 / 2 / span 4;
     align-self: center;
     width: 100%;
@@ -1903,11 +1920,12 @@ button:enabled:active::after {
     display: none;
   }
 
-  /* As wide as 13 cards, so that the box doesn't shrink during the game. */
+  /* As wide as 13 cards and as tall as one, so that the box doesn't shrink during the game. */
   .card-fan {
     display: flex;
     justify-content: center;
     width: calc(var(--unit) * 122);
+    min-height: calc(var(--unit) * 52);
   }
 
   .card-fan .card-back {

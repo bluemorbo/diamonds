@@ -15,6 +15,7 @@ export const playingWith = (changes: Partial<PlayingSession> = {}): PlayingSessi
     game: gameWith({ hands: { human: [diamonds(8), spades(2)] } }),
     lastMove: null,
     latestMoves: NO_MOVES,
+    finished: [],
     mistake: null,
     turnHint: 'none',
     dialog: null,

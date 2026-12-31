@@ -137,7 +137,7 @@ test.describe('contrast', () => {
     await page.getByRole('button', { name: 'Deal the cards' }).click();
     await playToTheEnd(page, () => page.locator('.rail button:enabled').first().click());
 
-    await expectGoodContrast(page, ['h1', 'main > p', '.leftovers h2', '.main-button']);
+    await expectGoodContrast(page, ['h1', 'main > p', '.place', '.place-name', '.main-button']);
   });
 });
 

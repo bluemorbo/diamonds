@@ -1,8 +1,8 @@
 import type { Bot, Move } from '../engine/bots';
-import { chooseMove, viewFor } from '../engine/bots';
+import { applyMove, chooseMove, viewFor } from '../engine/bots';
 import type { Card } from '../engine/cards';
-import type { Game, KnockError, PlayError, Player, PlayingGame, WonGame } from '../engine/game';
-import { knock, newGame, play, whoseTurn } from '../engine/game';
+import type { KnockError, PlayError, Player, PlayingGame, WonGame } from '../engine/game';
+import { newGame, PLAYERS, playOn, whoseTurn } from '../engine/game';
 import type { Seed } from '../engine/random';
 import type { Result } from '../engine/result';
 import { CARD_TRAVEL_TIME, thinkingTime } from './thinkingTime';
@@ -36,6 +36,8 @@ export type PlayingSession = Shared &
     game: PlayingGame;
     lastMove: LastMove | null;
     latestMoves: LatestMoves;
+    /** The bots that have run out of cards, from first place. Empty unless the human is playing on. */
+    finished: readonly Player[];
     /** Since the last valid move. */
     mistake: Mistake | null;
     turnHint: TurnHint;
@@ -43,7 +45,14 @@ export type PlayingSession = Shared &
   }>;
 
 export type ResultsSession = Shared &
-  Readonly<{ screen: 'results'; game: WonGame; lastMove: LastMove; dialog: InfoDialog | null }>;
+  Readonly<{
+    screen: 'results';
+    game: WonGame;
+    lastMove: LastMove;
+    /** Everyone who has run out of cards, from first place. */
+    finished: readonly Player[];
+    dialog: InfoDialog | null;
+  }>;
 
 /** Everything about what the player is currently seeing and doing. */
 export type Session = StartSession | PlayingSession | ResultsSession;
@@ -54,6 +63,7 @@ export type Action =
   | Readonly<{ type: 'set-sound'; sound: boolean }>
   | Readonly<{ type: 'set-animations'; animations: boolean }>
   | Readonly<{ type: 'deal' }>
+  | Readonly<{ type: 'play-on' }>
   | Readonly<{ type: 'play-card'; card: Card }>
   | Readonly<{ type: 'knock' }>
   | Readonly<{ type: 'offer-hint' }>
@@ -105,6 +115,7 @@ const deal = (session: Session): Update => {
       game,
       lastMove: null,
       latestMoves: NO_MOVES,
+      finished: [],
       mistake: null,
       turnHint: 'none',
       dialog: null,
@@ -113,12 +124,28 @@ const deal = (session: Session): Update => {
   };
 };
 
-const applyMove = (game: Game, { player, move }: LastMove): Result<Game, PlayError | KnockError> => {
-  if (move.type === 'play') {
-    return play(game, player, move.card);
+/** Remembers a move, and clears anything that only lasts for one turn. */
+const afterMove = (session: PlayingSession, lastMove: LastMove): PlayingSession => ({
+  ...session,
+  lastMove,
+  latestMoves: { ...session.latestMoves, [lastMove.player]: lastMove.move },
+  mistake: null,
+  turnHint: 'none',
+});
+
+/** The game stops for the first player to finish, and for good once the human finishes or is the only one left. */
+export const isOver = (finished: readonly Player[]): boolean =>
+  finished.length === 1 || finished.includes('human') || finished.length === PLAYERS.length - 1;
+
+/** What happens when somebody plays their last card. */
+const finishPlayer = (session: PlayingSession, game: WonGame, lastMove: LastMove): PlayingSession | ResultsSession => {
+  const finished = [...session.finished, game.winner];
+
+  if (isOver(finished)) {
+    return { ...settingsOf(session), screen: 'results', game, lastMove, finished, dialog: null, seed: session.seed };
   }
 
-  return knock(game, player);
+  return { ...afterMove(session, lastMove), game: playOn(game), finished };
 };
 
 const makeMove = (session: Session, lastMove: LastMove): Update => {
@@ -130,7 +157,7 @@ const makeMove = (session: Session, lastMove: LastMove): Update => {
     return { ok: false, error: 'paused' };
   }
 
-  const result = applyMove(session.game, lastMove);
+  const result = applyMove(session.game, lastMove.player, lastMove.move);
 
   if (!result.ok) {
     return result;
@@ -139,18 +166,33 @@ const makeMove = (session: Session, lastMove: LastMove): Update => {
   const game = result.value;
 
   if (game.status === 'won') {
-    return { ok: true, value: { ...settingsOf(session), screen: 'results', game, lastMove, dialog: null, seed: session.seed } };
+    return { ok: true, value: finishPlayer(session, game, lastMove) };
+  }
+
+  return { ok: true, value: { ...afterMove(session, lastMove), game } };
+};
+
+/** Whether a bot has just won, so the human can choose to play for the other places. */
+export const canPlayOn = ({ finished }: ResultsSession): boolean => finished.length === 1 && finished[0] !== 'human';
+
+const startPlayingOn = (session: Session): Update => {
+  if (session.screen !== 'results' || !canPlayOn(session)) {
+    return NOT_AVAILABLE;
   }
 
   return {
     ok: true,
     value: {
-      ...session,
-      game,
-      lastMove,
-      latestMoves: { ...session.latestMoves, [lastMove.player]: lastMove.move },
+      ...settingsOf(session),
+      screen: 'playing',
+      game: playOn(session.game),
+      lastMove: session.lastMove,
+      latestMoves: NO_MOVES,
+      finished: session.finished,
       mistake: null,
       turnHint: 'none',
+      dialog: null,
+      seed: session.seed,
     },
   };
 };
@@ -241,6 +283,8 @@ export const update = (session: Session, action: Action): Update => {
       return { ok: true, value: { ...session, animations: action.animations } };
     case 'deal':
       return deal(session);
+    case 'play-on':
+      return startPlayingOn(session);
     case 'play-card':
       return makeHumanMove(session, { type: 'play', card: action.card });
     case 'knock':

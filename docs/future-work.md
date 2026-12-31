@@ -24,7 +24,7 @@ It would show visits, countries, devices and where people came from. It would no
 To give players a reason to come back, by showing how they have done over time, as Wordle does.
 
 - Count games won and lost.
-- If playing on is built, also count how often the player came first, second, third and fourth, as a small bar chart like Wordle's. Only first place is a win.
+- Also count how often the player came first, second, third and fourth, as a small bar chart like Wordle's. Only first place is a win.
 - A player who doesn't play on has no finishing place. Decided: count those games as losses in a row of their own, called "Didn't play on", so that the chart still adds up to every finished game. Don't guess a place for them, because they didn't earn it.
 - Show them on the results screen.
 - A button there clears them, after asking the player to confirm.
@@ -40,28 +40,6 @@ Left out:
 This would change [0002](decisions/0002-game-rules.md), which says that no results carry over between games.
 
 The record should be saved separately from the game, so that a crash, a damaged save or a new version of the game never wipes it.
-
-## Second, third and fourth place
-
-To show who came second, third and fourth, not only who won.
-
-When the player wins:
-
-- Their win is celebrated straight away, as it is now.
-- The rest of the game is worked out behind the scenes, with nothing to watch or wait for. The bots follow the same rules and make their own choices, and players who have finished are skipped.
-- The results show the finishing order in place of the cards each bot had left.
-
-When a bot wins:
-
-- The results appear as they do now, with a "Play on" button beside "New game". Playing on is a choice, so nobody has to finish a game they have lost.
-- If the player plays on, the game carries on from the same table, without the bot that won. If another bot finishes, the game carries on without stopping again.
-- Once the player finishes, any places left are worked out behind the scenes. If they are the last one holding cards, they are fourth and the game ends.
-- The results then say where the player came, such as "You came second". Confetti is still only for a win.
-- For the player's record, see [Wins and losses](#wins-and-losses).
-
-The behind-the-scenes part is useful alone, so it can be built first.
-
-This would change [0002](decisions/0002-game-rules.md), which says that the game ends as soon as someone wins and the other players are not ranked. Games that were already saved must still open.
 
 ## Ones to discuss
 

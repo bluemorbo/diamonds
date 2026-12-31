@@ -87,7 +87,7 @@ const PANELS: readonly Panel[] = [
   },
   {
     Picture: LastCardPicture,
-    rules: [{ title: 'Empty your hand first to win.', detail: 'The game ends straight away.' }],
+    rules: [{ title: 'Empty your hand first to win.', detail: 'If a bot gets there first, you can play on for second.' }],
   },
 ];
 

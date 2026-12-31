@@ -1,14 +1,23 @@
 import type { Card } from './cards';
 import { hasCard, RANKS } from './cards';
-import type { Game, Player, Table } from './game';
-import { isValidCard } from './game';
+import type { Game, KnockError, Player, PlayError, Table } from './game';
+import { isValidCard, knock, play } from './game';
 import type { Random, Seed } from './random';
 import { randomInt } from './random';
+import type { Result } from './result';
 
 export const BOTS = ['rusty', 'cog', 'vector'] as const;
 export type Bot = (typeof BOTS)[number];
 
 export type Move = Readonly<{ type: 'play'; card: Card }> | Readonly<{ type: 'knock' }>;
+
+export const applyMove = (game: Game, player: Player, move: Move): Result<Game, PlayError | KnockError> => {
+  if (move.type === 'play') {
+    return play(game, player, move.card);
+  }
+
+  return knock(game, player);
+};
 
 /** Everything a bot is allowed to know when choosing a move. */
 export type BotView = Readonly<{
