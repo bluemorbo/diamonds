@@ -31,6 +31,9 @@ const vectorAboutToWin = playingWith({
   game: gameWith({ hands: { human: [spades(3), spades(2)], vector: [diamonds(8)] }, turn: 'vector' }),
 });
 
+const humanFace = (): string | null | undefined =>
+  document.querySelector('.places .human-face')?.getAttribute('class');
+
 const confetti = (): Element | null => document.querySelector('.confetti');
 
 describe('the last card', () => {
@@ -122,6 +125,9 @@ describe('results', () => {
     expect(leftovers('Rusty')).toEqual(['9 of Diamonds', 'Queen of Diamonds']);
     expect(leftovers('Vector')).toEqual(['Jack of Diamonds', 'King of Diamonds']);
     expect(screen.queryByRole('list', { name: 'You' })).toBeNull();
+    expect(humanFace()).toBe('human-face happy');
+    expect(document.querySelector('.winner .card')).not.toBeNull();
+    expect(document.querySelector('.winner svg.human-face')).toBeNull();
   });
 
   test("name the bot that won, and give nobody else a place yet", async () => {
@@ -133,6 +139,7 @@ describe('results', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Vector won');
     expect(leftovers('You')).toEqual(['2 of Spades', '3 of Spades']);
     expect(finishingPlaces()).toEqual(['1st Vector', '–Still playing You', '–Still playing Rusty', '–Still playing Cog']);
+    expect(humanFace()).toBe('human-face unhappy');
   });
 
   test('move the keyboard and screen reader to the result', async () => {
@@ -195,6 +202,7 @@ describe('playing on', () => {
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('You came second');
     expect(finishingPlaces()).toEqual(['1st Vector', '2nd You', '3rd Rusty', '4th Cog']);
+    expect(humanFace()).toBe('human-face normal');
     expect(confetti()).toBeNull();
     expect(screen.queryByRole('button', { name: 'Play on' })).toBeNull();
     expect(button('New game')).toBeDefined();
@@ -213,6 +221,7 @@ describe('playing on', () => {
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('You came fourth');
     expect(finishingPlaces()).toEqual(['1st Vector', '2nd Cog', '3rd Rusty', '4th You']);
+    expect(humanFace()).toBe('human-face unhappy');
     expect(leftovers('You')).toEqual(['9 of Diamonds']);
   });
 

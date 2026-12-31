@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { WonGame } from '../../src/engine/game';
-import { moodOf } from '../../src/session/mood';
+import { moodAtEnd, moodOf } from '../../src/session/mood';
 import { diamonds, gameWith } from '../engine/testHelpers';
 
 const KNOCK = { type: 'knock' } as const;
@@ -39,5 +39,27 @@ describe("a bot's mood", () => {
     expect(moodOf('vector', game, null, ['vector', 'cog'])).toBe('happy');
     expect(moodOf('cog', game, null, ['vector', 'cog'])).toBe('normal');
     expect(moodOf('rusty', game, KNOCK, ['vector', 'cog'])).toBe('unhappy');
+  });
+});
+
+describe('moodAtEnd', () => {
+  test('is happy for whoever came first', () => {
+    expect(moodAtEnd('human', ['human'])).toBe('happy');
+    expect(moodAtEnd('cog', ['cog', 'human'])).toBe('happy');
+  });
+
+  test('is normal for a human who played on and finished', () => {
+    expect(moodAtEnd('human', ['cog', 'human'])).toBe('normal');
+    expect(moodAtEnd('human', ['cog', 'rusty', 'human'])).toBe('normal');
+  });
+
+  test('is unhappy for a human who has not finished', () => {
+    expect(moodAtEnd('human', ['cog'])).toBe('unhappy');
+    expect(moodAtEnd('human', ['cog', 'rusty', 'vector'])).toBe('unhappy');
+  });
+
+  test('is unhappy for every bot that did not win', () => {
+    expect(moodAtEnd('rusty', ['cog', 'rusty', 'human'])).toBe('unhappy');
+    expect(moodAtEnd('vector', ['human'])).toBe('unhappy');
   });
 });

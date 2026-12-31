@@ -114,10 +114,11 @@ const smallestGap = (page: Page): Promise<number> =>
   page.locator('.places > li').evaluateAll((rows) => {
     const gaps = rows.slice(1).flatMap((row) => {
       const words = document.createRange();
-      words.selectNodeContents(row.querySelector('.place') ?? row);
+      // A player without a place has a dash, and hidden words for screen readers that would be measured too.
+      words.selectNodeContents(row.querySelector('.place [aria-hidden]') ?? row.querySelector('.place') ?? row);
       const parts = [
         words.getBoundingClientRect(),
-        ...['.bot-face', '.place-name', '.card'].map((part) => (row.querySelector(part) ?? row).getBoundingClientRect()),
+        ...['.bot-face, .human-face', '.place-name', '.card'].map((part) => (row.querySelector(part) ?? row).getBoundingClientRect()),
       ];
 
       return parts.slice(1).map((part, index) => part.left - (parts[index]?.right ?? Infinity));
@@ -131,10 +132,13 @@ const FONTS = [
   ['a wide font', true],
 ] as const;
 
-FONTS.forEach(([name, isWide]) => {
+FONTS.flatMap(([name, isWide]) => [
+  [`${name}, when a bot wins`, isWide, manyLeftovers] as const,
+  [`${name}, when the human wins`, isWide, runawayWin] as const,
+]).forEach(([name, isWide, session]) => {
   test(`places, faces, names and cards never touch on the smallest phone, in ${name}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
-    await openSavedGame(page, runawayWin);
+    await openSavedGame(page, session);
 
     if (isWide) {
       await useWideFont(page);
@@ -204,6 +208,18 @@ const vectorWon: ResultsSession = {
     },
   },
 };
+
+test("the human's face is the same size as the bots' and lines up with them", async ({ page }) => {
+  await openSavedGame(page, humanWon);
+
+  const human = await page.locator('.places .human-face').boundingBox();
+  // Not Cog, whose face tilts when it is unhappy.
+  const bot = await page.locator('.places .rusty-face').boundingBox();
+
+  expect(human?.x).toBeCloseTo(bot?.x ?? 0, 0);
+  expect(human?.width).toBeCloseTo(bot?.width ?? 0, 0);
+  expect(human?.height).toBeCloseTo(bot?.height ?? 0, 0);
+});
 
 test('only the big face moves on the results', async ({ page }) => {
   await openSavedGame(page, vectorWon);

@@ -5,6 +5,7 @@ import type { Hands, Player } from '../engine/game';
 import { PLAYERS } from '../engine/game';
 import { sortHand } from '../session/hands';
 import type { Mood } from '../session/mood';
+import { moodAtEnd } from '../session/mood';
 import type { ResultsSession } from '../session/session';
 import { canPlayOn } from '../session/session';
 import { cardName, PLACE_LABELS, placeName, PLAYER_NAMES } from '../session/wording';
@@ -12,6 +13,7 @@ import { BotFace } from './BotFace';
 import { CardFace } from './CardFace';
 import { Confetti } from './Confetti';
 import { focusOnArrival } from './focusOnArrival';
+import { HumanFace } from './HumanFace';
 import { Menu } from './Menu';
 import type { Dispatch } from './useSession';
 
@@ -69,10 +71,9 @@ function Winner({ session: { finished, lastMove } }: SessionProps): JSX.Element 
   );
 }
 
-/** The human has no face. */
-function Face({ player, mood }: Readonly<{ player: Player; mood: Mood }>): JSX.Element | null {
+function Face({ player, mood }: Readonly<{ player: Player; mood: Mood }>): JSX.Element {
   if (player === 'human') {
-    return null;
+    return <HumanFace mood={mood} />;
   }
 
   return <BotFace bot={player} mood={mood} />;
@@ -98,14 +99,6 @@ function LeftoverCards({ player, cards }: LeftoverCardsProps): JSX.Element | nul
   );
 }
 
-const moodInPlace = (index: number): Mood => {
-  if (index === 0) {
-    return 'happy';
-  }
-
-  return 'unhappy';
-};
-
 type PlaceProps = Readonly<{ label: string | undefined }>;
 
 function Place({ label }: PlaceProps): JSX.Element {
@@ -124,13 +117,18 @@ function Place({ label }: PlaceProps): JSX.Element {
 /** The winner, then everyone else in their usual order, because nobody else has a place yet. */
 const orderSoFar = (winner: Player): readonly Player[] => [winner, ...PLAYERS.filter((player) => player !== winner)];
 
-type OrderProps = Readonly<{ order: readonly Player[]; placeCount: number; hands: Hands }>;
+type OrderProps = Readonly<{
+  order: readonly Player[];
+  finished: readonly Player[];
+  placeCount: number;
+  hands: Hands;
+}>;
 
 /**
  * Only the first few players have a place if the game could still be played on. The cards are the ones everyone had left
  * when the human's game ended, before the bots carried on.
  */
-function FinishingOrder({ order, placeCount, hands }: OrderProps): JSX.Element {
+function FinishingOrder({ order, finished, placeCount, hands }: OrderProps): JSX.Element {
   const labels = PLACE_LABELS.slice(0, placeCount);
 
   return (
@@ -138,7 +136,7 @@ function FinishingOrder({ order, placeCount, hands }: OrderProps): JSX.Element {
       {order.map((player, index) => (
         <li key={player}>
           <Place label={labels[index]} />
-          <Face player={player} mood={moodInPlace(index)} />
+          <Face player={player} mood={moodAtEnd(player, finished)} />
           <span class="place-name">{PLAYER_NAMES[player]}</span>
           <LeftoverCards player={player} cards={sortHand(hands[player])} />
         </li>
@@ -151,11 +149,18 @@ function Outcome({ session }: SessionProps): JSX.Element {
   const { finished, game, seed } = session;
 
   if (canPlayOn(session)) {
-    return <FinishingOrder order={orderSoFar(game.winner)} placeCount={1} hands={game.hands} />;
+    return (
+      <FinishingOrder order={orderSoFar(game.winner)} finished={finished} placeCount={1} hands={game.hands} />
+    );
   }
 
   return (
-    <FinishingOrder order={finishingOrder(finished, game, seed)} placeCount={PLACE_LABELS.length} hands={game.hands} />
+    <FinishingOrder
+      order={finishingOrder(finished, game, seed)}
+      finished={finished}
+      placeCount={PLACE_LABELS.length}
+      hands={game.hands}
+    />
   );
 }
 

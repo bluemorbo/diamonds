@@ -305,7 +305,8 @@ a.main-button {
   outline: none;
 }
 
-.bot-face {
+.bot-face,
+.human-face {
   display: block;
   flex: none;
   width: 26px;
@@ -659,18 +660,13 @@ a.main-button {
   font-weight: 600;
 }
 
-.places .bot-face {
+.places :is(.bot-face, .human-face) {
   width: calc(var(--unit) * 32);
 }
 
 .place {
   font-family: var(--serif);
   font-size: calc(var(--unit) * 14);
-}
-
-/* Names line up, even though the human has no face. */
-.place-name {
-  grid-column: 3;
 }
 
 /* Confetti.tsx scatters the pieces by giving each its own numbers. */

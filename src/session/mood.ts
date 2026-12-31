@@ -23,3 +23,16 @@ export const moodOf = (bot: Bot, game: Game, latestMove: Move | null, finished: 
 
   return 'normal';
 };
+
+/** How a player feels on the results. A human who played on and finished hasn't won, but has nothing to be sad about. */
+export const moodAtEnd = (player: Player, finished: readonly Player[]): Mood => {
+  if (finished[0] === player) {
+    return 'happy';
+  }
+
+  if (player === 'human' && finished.includes(player)) {
+    return 'normal';
+  }
+
+  return 'unhappy';
+};

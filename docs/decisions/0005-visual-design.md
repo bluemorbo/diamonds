@@ -55,6 +55,12 @@ The finished game should look polished and feel like sitting at a real card tabl
   - Unhappy from a knock until their next turn, and when somebody else wins. Rusty is tearful, Cog tilts with a wobbly mouth, and Vector scowls.
   - Happy when they win, and for as long as the player plays on. A bot that finishes second or third looks normal while it waits. Rusty bounces, Cog raises an eyebrow and smiles a little, and Vector cackles with an evil grin.
 
+### Player
+
+- On the results screen, the player is an astronaut's helmet with a face behind the visor, beside "You" in the finishing order. It isn't recognisably a person, so it doesn't suggest a gender, age or skin tone, and it is drawn in the same style as the bots.
+- It is happy when the player wins, and unhappy when they haven't finished. If they play on and finish second or third, it looks normal. It doesn't move.
+- The helmet isn't shown large. When the player finishes, the card they finished on is at the top of the results instead. A big face there always means that a bot won.
+
 ### Logo
 
 - "Diamonds" in ivory art deco lettering, between fine brass lines with a cut red gem in the middle. Light crosses the gem once as the start screen opens.
