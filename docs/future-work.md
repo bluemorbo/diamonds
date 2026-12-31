@@ -62,3 +62,15 @@ When a bot wins:
 The behind-the-scenes part is useful alone, so it can be built first.
 
 This would change [0002](decisions/0002-game-rules.md), which says that the game ends as soon as someone wins and the other players are not ranked. Games that were already saved must still open.
+
+## Ones to discuss
+
+Smaller ideas that have come up. We haven't talked them through, so some may not be worth doing.
+
+- **Home screen:** an icon and full-screen mode when the game is added to a phone's home screen. It would need to keep clear of the notch.
+- **Playing offline:** let the game open without an internet connection.
+- **Larger text:** respect a bigger text size set in the browser.
+- **No JavaScript:** show a message, instead of an empty page, when JavaScript is turned off.
+- **Keyboard shortcuts:** ignore arrow keys pressed with Ctrl, Alt or Cmd, so that the browser's own shortcuts still work.
+- **Editor settings:** remove the `.idea/` folder from the repository.
+- **Comparing screenshots:** [0004](decisions/0004-stack.md) says that Playwright will do this, to catch accidental changes to the look, but it was never built. Build it, or remove it from 0004.

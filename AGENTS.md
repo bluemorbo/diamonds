@@ -6,6 +6,34 @@ All code must follow the readability, functional style and strictness rules in [
 
 Aim for 100 in all four [Lighthouse](https://developer.chrome.com/docs/lighthouse/overview) scores (performance, accessibility, best practices and SEO), on both mobile and desktop. See [docs/decisions/0004-stack.md](docs/decisions/0004-stack.md#lighthouse) for when and how to check.
 
+## How I like to work
+
+This section isn't specific to this project, so it can be copied to others.
+
+### Deciding
+
+- Settle the important decisions before building, and write them down in `docs/decisions/`. Update them when a decision changes.
+- When something is unclear, interview me: one question at a time, with suggested answers and your recommendation. Don't ask about things you can check yourself or that have an obvious answer.
+- Keep things simple. Tell me if you think an idea of mine is a mistake, and suggest an alternative.
+- If I ask a question, answer it. Don't take it as a request to change anything.
+- Put ideas for later in `docs/future-work.md`, and don't start on them unless I ask.
+
+### Building
+
+- Work in this order: update the decisions, write failing tests, then write the code that makes them pass.
+- Focus tests on important behaviour, not on a coverage number. When you fix a bug, add a test that would have caught it.
+- Prefer readable code over short code, with strict types and proper error handling. Where a rule matters, enforce it with the linter.
+- Justify every new dependency and download. Smaller is better.
+- Interfaces should look polished, work on phones and desktops, and be accessible.
+
+### Reviewing
+
+- Build in stages I can review. Finish the stage we agreed on, then stop.
+- Before you call something finished, run every check. For changes to how it looks, also check screenshots at several screen sizes.
+- Leave changes uncommitted for me to review. Commit or push only when I ask, and treat that as permission for that one time.
+- Keep reports short and in plain English: what changed, what I should look at, and anything that failed or wasn't checked.
+- If another session is working in the same folder, don't touch its changes or stop its programs. Test in a separate copy or git worktree.
+
 ## Commands
 
 Run `npm install` first. Requires Node 24 or later.
@@ -39,5 +67,3 @@ Run `npm install` first. Requires Node 24 or later.
 - `.env`: the site's address, used in shared links. It has no secrets, and is committed.
 - `scripts/`: development scripts.
 - `.github/workflows/checks.yml`: runs `check` and the browser tests on every push to `main` and every pull request.
-
-Work test-first: write a failing test before the code that makes it pass. Focus tests on important behaviour, such as the rules and the bots, not on a coverage number.
