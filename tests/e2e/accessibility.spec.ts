@@ -128,7 +128,7 @@ test.describe('contrast', () => {
     await page.clock.runFor(ROUND_OF_BOTS + 20_000);
     await expect(page.locator('.hint-button')).toHaveCSS('opacity', '1');
 
-    await expectGoodContrast(page, ['.hint-button', '.status.your-turn']);
+    await expectGoodContrast(page, ['.hint-button', '.status.your-turn', '.knock-button:enabled']);
   });
 
   test('is good on the results', async ({ page }) => {

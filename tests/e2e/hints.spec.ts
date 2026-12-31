@@ -209,6 +209,27 @@ test('hints mark Knock when there is no card to play', async ({ page }) => {
   const knock = page.getByRole('button', { name: 'Knock' });
   await expect(knock).toHaveCSS('outline-style', 'solid');
   await expect(knock).toHaveCSS('outline-color', GOLD);
+  await expect(knock).toHaveCSS('background-image', /gradient/);
+});
+
+test('Knock is only an outline without hints, whether or not there is a card to play', async ({ page }) => {
+  const knock = page.getByRole('button', { name: 'Knock' });
+  const turns = [true, false].map((canPlay) =>
+    humanTurns.find(({ game }) => game.table.diamonds !== null && validCards(game).length > 0 === canPlay),
+  );
+
+  await turns.reduce(async (previous, turn) => {
+    await previous;
+
+    if (turn === undefined) {
+      throw new Error('None of the games have a turn like that');
+    }
+
+    await openSavedGame(page, { ...turn, hints: false });
+    await expect(knock).toBeEnabled();
+    await expect(knock).toHaveCSS('background-image', 'none');
+    await expect(knock).toHaveCSS('border-top-color', 'rgb(224, 183, 95)');
+  }, Promise.resolve());
 });
 
 test('"Your turn" is larger than "Waiting for…", and starts in the same place', async ({ page }) => {
@@ -254,4 +275,23 @@ test('the offer of a hint looks like the other secondary buttons, and lines up w
   await expect(offer).toBeVisible();
   expect(await styleOf(offer)).toEqual(secondary);
   expect(await startOfWords(offer)).toBeCloseTo(await startOfWords(page.locator('.status span')), 0);
+});
+
+test('Knock stays the same size whether it is waiting, ready or needed', async ({ page }) => {
+  const knock = page.getByRole('button', { name: 'Knock' });
+  const widthOf = () => knock.evaluate((button) => button.getBoundingClientRect().width);
+
+  await page.setViewportSize({ width: 390, height: 664 });
+  await openGame(page);
+  await page.getByRole('button', { name: 'Deal the cards' }).click();
+  await expect(knock).toBeDisabled();
+  const waiting = await widthOf();
+
+  await page.clock.runFor(ROUND_OF_BOTS);
+  await expect(knock).toBeEnabled();
+  expect(await widthOf()).toBe(waiting);
+
+  await openTurn(page, ({ game }) => validCards(game).length === 0);
+  await expect(knock).toHaveCSS('outline-color', GOLD);
+  expect(await widthOf()).toBe(waiting);
 });

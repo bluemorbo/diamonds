@@ -37,11 +37,12 @@ The finished game should look polished and feel like sitting at a real card tabl
 ### Look
 
 - The background is calm and doesn't compete with the cards. The felt has only a faint texture.
-- The wooden rail is the richest part: visible grain, a brass edge and a brass Knock button.
+- The wooden rail is the richest part: visible grain and a brass edge.
 - The felt and wood are two small repeating images, about 3 KB and 4 KB. They were generated from random noise, so there is no artist's licence to follow. They are grey, and darken the colour behind them, so the colours can be changed in the CSS.
 - Bots sit in flat, plain boxes. Card backs are blue with a muted border, not red or white. The number of cards left is on the card back on phones, and on the front one of the fan on desktop.
 - There are two styles of button: brass for the main action, and underlined text for anything secondary, such as "How to play" and "Back".
-- "Need a hint?" is underlined text that fades in on the rail. It is plainer than the brass Knock button, so it doesn't look like the next thing to press.
+- Knock is a brass outline on the player's turn, because it is only for when they are stuck. It is flat and faded when it can't be pressed. It only turns solid brass when hints are showing and there is no card to play. Without hints it looks the same on every turn, so it doesn't give anything away.
+- "Need a hint?" is underlined text that fades in on the rail. It is plainer than Knock, so it doesn't look like the next thing to press.
 - Whose turn it is shows in the status line. "Your turn" is the largest and boldest, and "Waiting for…" is lighter and thinner, so they are easy to tell apart without relying on colour. The words always start in the same place. On a bot's turn, that bot also has a gold outline and three dots.
 - Buttons, switches and cards that can be chosen get lighter under the cursor. When pressed, buttons and cards shrink and darken, as if pushed away from the player. Switches slide instead.
 

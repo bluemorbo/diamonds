@@ -137,14 +137,27 @@ h1 {
 .knock-button {
   min-height: calc(var(--unit) * 48);
   padding: 0 24px;
-  border: 1px solid #6d4c12;
   border-radius: 12px;
+  font-weight: 700;
+}
+
+/* Knock is only solid brass when hints say that it is the next thing to press. */
+.main-button,
+.hinting .knock-button:enabled {
+  border: 1px solid #6d4c12;
   background: var(--brass);
   box-shadow:
     inset 0 1px 0 #fff3c8,
     1px 4px 6px rgb(0 0 0 / 45%);
   color: #2b1a05;
-  font-weight: 700;
+}
+
+.knock-button {
+  border: 1px solid #e0b75f;
+  background: rgb(0 0 0 / 22%);
+  /* Thickens the outline without changing the size of the button. */
+  box-shadow: inset 0 0 0 1px #e0b75f;
+  color: #fffbea;
 }
 
 a.main-button {
@@ -154,10 +167,10 @@ a.main-button {
 }
 
 .knock-button:disabled {
-  border-color: #a98a4a;
-  background: #1f120a;
-  box-shadow: inset 1px 3px 6px rgb(0 0 0 / 70%);
-  color: #f6ebcf;
+  border-color: rgb(169 138 74 / 45%);
+  background: rgb(0 0 0 / 38%);
+  box-shadow: none;
+  color: #e0d3b4;
 }
 
 .link-button {
