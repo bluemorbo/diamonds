@@ -3,11 +3,11 @@ import { useRef, useState } from 'preact/hooks';
 import { BOTS } from '../engine/bots';
 import type { Card } from '../engine/cards';
 import { hasCard, isSameCard, SUITS } from '../engine/cards';
-import type { Game, Player } from '../engine/game';
+import type { Game } from '../engine/game';
 import { canKnock, validCards, whoseTurn } from '../engine/game';
 import { sortHand } from '../session/hands';
-import type { LastMove, Mistake, PlayingSession, ResultsSession } from '../session/session';
-import { isHinting } from '../session/session';
+import type { LastMove, LatestMoves, Mistake, PlayingSession, ResultsSession } from '../session/session';
+import { isHinting, NO_MOVES } from '../session/session';
 import { statusLine, statusTone } from '../session/statusLine';
 import { cardName, cardTip, knockTip, moveText } from '../session/wording';
 import { BotSeat } from './BotSeat';
@@ -126,12 +126,13 @@ const humansTurn = ({ game, dialog }: GameSession): Game | null => {
   return game;
 };
 
-const knockedIn = (session: GameSession): readonly Player[] => {
+/** Once the game is won, only the winning card still matters. */
+const latestMovesIn = (session: GameSession): LatestMoves => {
   if (session.screen === 'results') {
-    return [];
+    return { ...NO_MOVES, [session.lastMove.player]: session.lastMove.move };
   }
 
-  return session.knocked;
+  return session.latestMoves;
 };
 
 const mistakeIn = (session: GameSession): Mistake | null => {
@@ -161,7 +162,7 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
   const { game, lastMove } = session;
   const hints = isHinting(session);
   const mistake = mistakeIn(session);
-  const knocked = knockedIn(session);
+  const latestMoves = latestMovesIn(session);
   const railRef = useRef<HTMLElement>(null);
   const seatsRef = useRef<HTMLDivElement>(null);
   const [chosenFrom, setChosenFrom] = useState<DOMRect | null>(null);
@@ -183,7 +184,7 @@ export function GameScreen({ session, dispatch }: Props): JSX.Element {
       </header>
       <div class="seats" ref={seatsRef}>
         {BOTS.map((bot) => (
-          <BotSeat key={bot} bot={bot} game={game} lastMove={lastMove} knocked={knocked} />
+          <BotSeat key={bot} bot={bot} game={game} lastMove={lastMove} latestMove={latestMoves[bot]} />
         ))}
       </div>
       <section class="table" aria-label="Table">

@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest';
 import type { Player } from '../../src/engine/game';
 import { PLAYERS } from '../../src/engine/game';
 import type { Session } from '../../src/session/session';
-import { isHinting, newSession, nextBotTurn, update } from '../../src/session/session';
-import { thinkingTime } from '../../src/session/thinkingTime';
+import { isHinting, newSession, nextBotTurn, NO_MOVES, update } from '../../src/session/session';
+import { CARD_TRAVEL_TIME, thinkingTime } from '../../src/session/thinkingTime';
 import { diamonds, gameWith, seeds, spades } from '../engine/testHelpers';
 import { act, playingWith, playToResults } from './testHelpers';
 
@@ -12,6 +12,8 @@ const results: Session = act(playingWith({ game: gameWith({ hands: { human: [dia
   type: 'play-card',
   card: diamonds(8),
 });
+
+const KNOCK = { type: 'knock' } as const;
 
 const botsTurn = playingWith({ game: gameWith({ hands: { rusty: [diamonds(8), spades(2)] }, turn: 'rusty' }) });
 
@@ -114,6 +116,15 @@ describe("the human's turn", () => {
 describe("a bot's turn", () => {
   test('is announced with how long the bot will think', () => {
     expect(nextBotTurn(botsTurn)).toEqual({ bot: 'rusty', delay: thinkingTime('rusty', false, botsTurn.seed).value });
+  });
+
+  test('starts once the last card has landed, or straight away after a knock', () => {
+    const { value: thinking } = thinkingTime('rusty', false, botsTurn.seed);
+    const afterCard = { ...botsTurn, lastMove: { player: 'human', move: { type: 'play', card: diamonds(9) } } } as const;
+    const afterKnock = { ...botsTurn, lastMove: { player: 'human', move: { type: 'knock' } } } as const;
+
+    expect(nextBotTurn(afterCard)?.delay).toBe(CARD_TRAVEL_TIME + thinking);
+    expect(nextBotTurn(afterKnock)?.delay).toBe(thinking);
   });
 
   test('is quicker with faster bots', () => {
@@ -260,25 +271,29 @@ describe('remembering knocks', () => {
   test('lasts while the other players take their turns', () => {
     const session = act(vectorKnocked, { type: 'play-card', card: diamonds(8) }, { type: 'take-bot-turn', bot: 'rusty' });
 
-    expect(session).toMatchObject({ knocked: ['vector', 'rusty'] });
+    expect(session).toMatchObject({
+      latestMoves: { human: { type: 'play', card: diamonds(8) }, rusty: KNOCK, cog: null, vector: KNOCK },
+    });
   });
 
-  test('ends when that player plays a card', () => {
+  test('is replaced when that player plays a card', () => {
     const session = act(
       playingWith({
         game: gameWith({ hands: { vector: [diamonds(8), spades(9)] }, turn: 'vector' }),
-        knocked: ['vector', 'cog'],
+        latestMoves: { ...NO_MOVES, vector: KNOCK, cog: KNOCK },
       }),
       { type: 'take-bot-turn', bot: 'vector' },
     );
 
-    expect(session).toMatchObject({ knocked: ['cog'] });
+    expect(session).toMatchObject({
+      latestMoves: { human: null, rusty: null, cog: KNOCK, vector: { type: 'play', card: diamonds(8) } },
+    });
   });
 
   test('does not carry over to the next game', () => {
-    const lastCard = playingWith({ game: gameWith({ hands: { human: [diamonds(8)] } }), knocked: ['cog'] });
+    const lastCard = playingWith({ game: gameWith({ hands: { human: [diamonds(8)] } }), latestMoves: { ...NO_MOVES, cog: KNOCK } });
 
-    expect(act(lastCard, { type: 'play-card', card: diamonds(8) }, { type: 'deal' })).toMatchObject({ knocked: [] });
+    expect(act(lastCard, { type: 'play-card', card: diamonds(8) }, { type: 'deal' })).toMatchObject({ latestMoves: NO_MOVES });
   });
 });
 

@@ -1,6 +1,7 @@
 import { act, screen, within } from '@testing-library/preact';
 import { describe, expect, test } from 'vitest';
-import type { Session } from '../../src/session/session';
+import type { PlayingSession } from '../../src/session/session';
+import { NO_MOVES } from '../../src/session/session';
 import { clubs, diamonds, gameWith, hearts, run, spades, tableWith } from '../engine/testHelpers';
 import { playingWith } from '../session/testHelpers';
 import { button, LONGEST_THINKING_TIME, openSettings, playKnock, show, wait } from './testHelpers';
@@ -25,7 +26,7 @@ const humanTurn = playingWith({
 const stuck = playingWith({ game: gameWith({ hands: { human: [spades(2), spades(3)] } }) });
 
 /** Rusty plays the 8 of Diamonds, then nobody else can go. */
-const botsTurn: Session = playingWith({
+const botsTurn: PlayingSession = playingWith({
   game: gameWith({ hands: { human: [spades(2), hearts(7)], rusty: [diamonds(8), spades(9)] }, turn: 'rusty' }),
 });
 
@@ -254,6 +255,28 @@ describe("a bot's turn", () => {
     expect(status()).toBe('Play a card');
     expect(within(seat('Cog')).getByText('Knocked')).toBeDefined();
     expect(within(seat('Vector')).getByText('Knocked')).toBeDefined();
+  });
+});
+
+describe('the last card a bot played', () => {
+  test('stays on its box while the others take their turns', async () => {
+    show(botsTurn);
+
+    await wait(LONGEST_THINKING_TIME);
+    expect(within(seat('Rusty')).getByText('Played the 8 of Diamonds')).toBeDefined();
+
+    await wait(LONGEST_THINKING_TIME);
+    await wait(LONGEST_THINKING_TIME);
+    expect(status()).toBe('Play a card');
+    expect(within(seat('Rusty')).getByText('Played the 8 of Diamonds')).toBeDefined();
+    expect(within(seat('Cog')).queryByText(/^Played/)).toBeNull();
+  });
+
+  test('goes when its next turn starts', () => {
+    show({ ...botsTurn, latestMoves: { ...NO_MOVES, rusty: { type: 'play', card: diamonds(7) } } });
+
+    expect(within(seat('Rusty')).getByText('Thinking')).toBeDefined();
+    expect(within(seat('Rusty')).queryByText(/^Played/)).toBeNull();
   });
 });
 

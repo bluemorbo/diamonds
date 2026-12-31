@@ -119,7 +119,7 @@ test.describe('contrast', () => {
     await expectGoodContrast(page, ['h1', '.seat-name', '.status.waiting', '.knock-button', '.thinking .badge', RED_CARD]);
 
     await page.clock.runFor(ROUND_OF_BOTS);
-    await expectGoodContrast(page, ['.badge.knocked', '.empty-place', SHADED_RED_CARD]);
+    await expectGoodContrast(page, ['.badge.knocked', '.badge.played', '.empty-place', SHADED_RED_CARD]);
   });
 
   test('is good on the offer of a hint', async ({ page }) => {

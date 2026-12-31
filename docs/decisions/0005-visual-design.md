@@ -39,6 +39,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 - The background is calm and doesn't compete with the cards. The felt has only a faint texture.
 - The wooden rail is the richest part: visible grain and a brass edge.
 - The felt and wood are two small repeating images, about 3 KB and 4 KB. They were generated from random noise, so there is no artist's licence to follow. They are grey, and darken the colour behind them, so the colours can be changed in the CSS.
+- The last card a bot played is a small paper label on the bottom edge of its box, such as "K♣". It looks like a card, so it isn't confused with the gold "Knocked" label.
 - Bots sit in flat, plain boxes. Card backs are blue with a muted border, not red or white. The number of cards left is on the card back on phones, and on the front one of the fan on desktop.
 - There are two styles of button: brass for the main action, and underlined text for anything secondary, such as "How to play" and "Back".
 - Knock is a brass outline on the player's turn, because it is only for when they are stuck. It is flat and faded when it can't be pressed. It only turns solid brass when hints are showing and there is no card to play. Without hints it looks the same on every turn, so it doesn't give anything away.
@@ -67,7 +68,7 @@ The finished game should look polished and feel like sitting at a real card tabl
 - When a suit is finished, its cards slide together into a pile once the last one has landed.
 - A knock is two quick bumps, in time with the sound: a bot's box, or the human's hand and Knock button.
 - A card or Knock button that can't be used shakes quickly from side to side, like a shake of the head.
-- Movement is unhurried and easy to follow. A card takes about half a second to reach the table, to be tuned by eye. The next player's thinking time starts straight away, so the movement never slows the game down.
+- Movement is unhurried and easy to follow. A card takes 0.625 seconds to reach the table, to be tuned by eye. The next bot's gold outline, dots and thinking time only start once it has landed (see [0001](0001-bots.md)). The player never has to wait for a card to land.
 - When the player wins, confetti falls once over the results, for about five seconds. Some pieces are diamonds. It never blocks a click.
 - Cards already on the table stay still when a saved game is reopened.
 - The "fast" option shortens the bots' thinking time, not the movement.

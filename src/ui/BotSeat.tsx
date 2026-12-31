@@ -1,11 +1,13 @@
 import type { JSX } from 'preact';
-import type { Bot } from '../engine/bots';
-import type { Game, Player } from '../engine/game';
+import type { Bot, Move } from '../engine/bots';
+import type { Card } from '../engine/cards';
+import type { Game } from '../engine/game';
 import { whoseTurn } from '../engine/game';
 import { moodOf } from '../session/mood';
 import type { LastMove } from '../session/session';
-import { PLAYER_NAMES } from '../session/wording';
+import { cardName, PLAYER_NAMES, rankLabel } from '../session/wording';
 import { BotFace } from './BotFace';
+import { SuitIcon } from './CardFace';
 
 const countText = (count: number): string => {
   if (count === 1) {
@@ -48,7 +50,20 @@ function CardsLeft({ count }: Readonly<{ count: number }>): JSX.Element {
 const isKnock = (bot: Bot, lastMove: LastMove | null): boolean =>
   lastMove?.player === bot && lastMove.move.type === 'knock';
 
-function Badge({ isThinking, hasKnocked }: Readonly<{ isThinking: boolean; hasKnocked: boolean }>): JSX.Element | null {
+function PlayedCard({ card }: Readonly<{ card: Card }>): JSX.Element {
+  return (
+    <span class={`badge played ${card.suit}`}>
+      <span class="visually-hidden">{`Played the ${cardName(card)}`}</span>
+      <span aria-hidden="true">{rankLabel(card.rank)}</span>
+      <SuitIcon suit={card.suit} />
+    </span>
+  );
+}
+
+type BadgeProps = Readonly<{ isThinking: boolean; latestMove: Move | null }>;
+
+/** What the bot is doing, or what it did on its latest turn. */
+function Badge({ isThinking, latestMove }: BadgeProps): JSX.Element | null {
   if (isThinking) {
     return (
       <span class="badge">
@@ -58,16 +73,24 @@ function Badge({ isThinking, hasKnocked }: Readonly<{ isThinking: boolean; hasKn
     );
   }
 
-  if (hasKnocked) {
-    return <span class="badge knocked">Knocked</span>;
+  if (latestMove === null) {
+    return null;
   }
 
-  return null;
+  if (latestMove.type === 'play') {
+    return <PlayedCard card={latestMove.card} />;
+  }
+
+  return <span class="badge knocked">Knocked</span>;
 }
 
-const seatClass = (bot: Bot, isThinking: boolean, isKnocking: boolean): string => {
-  if (isKnocking) {
+const seatClass = (bot: Bot, isThinking: boolean, lastMove: LastMove | null): string => {
+  if (isKnock(bot, lastMove)) {
     return `seat ${bot} knocking`;
+  }
+
+  if (isThinking && lastMove?.move.type === 'play') {
+    return `seat ${bot} thinking after-card`;
   }
 
   if (isThinking) {
@@ -77,24 +100,24 @@ const seatClass = (bot: Bot, isThinking: boolean, isKnocking: boolean): string =
   return `seat ${bot}`;
 };
 
-type Props = Readonly<{ bot: Bot; game: Game; lastMove: LastMove | null; knocked: readonly Player[] }>;
+type Props = Readonly<{ bot: Bot; game: Game; lastMove: LastMove | null; latestMove: Move | null }>;
 
-export function BotSeat({ bot, game, lastMove, knocked }: Props): JSX.Element {
+export function BotSeat({ bot, game, lastMove, latestMove }: Props): JSX.Element {
   const isThinking = whoseTurn(game) === bot;
   const count = game.hands[bot].length;
   const name = PLAYER_NAMES[bot];
 
   return (
     <div
-      class={seatClass(bot, isThinking, isKnock(bot, lastMove))}
+      class={seatClass(bot, isThinking, lastMove)}
       role="group"
       aria-label={name}
       title={`${name} has ${countText(count)}`}
     >
-      <BotFace bot={bot} mood={moodOf(bot, game, knocked)} />
+      <BotFace bot={bot} mood={moodOf(bot, game, latestMove)} />
       <span class="seat-name">{name}</span>
       <CardsLeft count={count} />
-      <Badge isThinking={isThinking} hasKnocked={knocked.includes(bot)} />
+      <Badge isThinking={isThinking} latestMove={latestMove} />
     </div>
   );
 }

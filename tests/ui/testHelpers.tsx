@@ -47,5 +47,5 @@ export const button = (name: string): HTMLElement => screen.getByRole('button', 
 /** How long the table stays on the screen after the last card is played. */
 export const LAST_CARD_TIME = 1000;
 
-/** The bots' longest thinking time, with none of the randomness left to chance. */
-export const LONGEST_THINKING_TIME = 1875;
+/** The bots' longest thinking time, with none of the randomness left to chance, after a card has landed. */
+export const LONGEST_THINKING_TIME = 2500;

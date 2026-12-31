@@ -5,9 +5,14 @@ import type { Game, KnockError, PlayError, Player, PlayingGame, WonGame } from '
 import { knock, newGame, play, whoseTurn } from '../engine/game';
 import type { Seed } from '../engine/random';
 import type { Result } from '../engine/result';
-import { thinkingTime } from './thinkingTime';
+import { CARD_TRAVEL_TIME, thinkingTime } from './thinkingTime';
 
 export type LastMove = Readonly<{ player: Player; move: Move }>;
+
+/** What each player did on their latest turn, or null if they haven't had one. */
+export type LatestMoves = Readonly<Record<Player, Move | null>>;
+
+export const NO_MOVES: LatestMoves = { human: null, rusty: null, cog: null, vector: null };
 
 /** A move the human tried that the rules don't allow. The attempts are counted, so that each one can be shown. */
 export type Mistake = Readonly<{ move: Move; attempt: number }>;
@@ -30,8 +35,7 @@ export type PlayingSession = Shared &
     screen: 'playing';
     game: PlayingGame;
     lastMove: LastMove | null;
-    /** Everyone whose latest move was a knock. */
-    knocked: readonly Player[];
+    latestMoves: LatestMoves;
     /** Since the last valid move. */
     mistake: Mistake | null;
     turnHint: TurnHint;
@@ -100,7 +104,7 @@ const deal = (session: Session): Update => {
       screen: 'playing',
       game,
       lastMove: null,
-      knocked: [],
+      latestMoves: NO_MOVES,
       mistake: null,
       turnHint: 'none',
       dialog: null,
@@ -115,16 +119,6 @@ const applyMove = (game: Game, { player, move }: LastMove): Result<Game, PlayErr
   }
 
   return knock(game, player);
-};
-
-const updateKnocked = (knocked: readonly Player[], { player, move }: LastMove): readonly Player[] => {
-  const others = knocked.filter((other) => other !== player);
-
-  if (move.type === 'knock') {
-    return [...others, player];
-  }
-
-  return others;
 };
 
 const makeMove = (session: Session, lastMove: LastMove): Update => {
@@ -154,7 +148,7 @@ const makeMove = (session: Session, lastMove: LastMove): Update => {
       ...session,
       game,
       lastMove,
-      knocked: updateKnocked(session.knocked, lastMove),
+      latestMoves: { ...session.latestMoves, [lastMove.player]: lastMove.move },
       mistake: null,
       turnHint: 'none',
     },
@@ -270,14 +264,23 @@ export const update = (session: Session, action: Action): Update => {
   }
 };
 
-/** The bot due to play and how long it should think first, in milliseconds. Null if no bot is due or the game is paused. */
+/** How long until the last card played lands on the table, in milliseconds. */
+const landingTime = (lastMove: LastMove | null): number => {
+  if (lastMove?.move.type === 'play') {
+    return CARD_TRAVEL_TIME;
+  }
+
+  return 0;
+};
+
+/** The bot due to play and how long to wait for its move, in milliseconds. It starts thinking once the last card has landed. Null if no bot is due or the game is paused. */
 export const nextBotTurn = (session: Session): Readonly<{ bot: Bot; delay: number }> | null => {
   if (session.screen !== 'playing' || session.dialog !== null || session.game.turn === 'human') {
     return null;
   }
 
   const bot = session.game.turn;
-  const { value: delay } = thinkingTime(bot, session.fasterBots, session.seed);
+  const { value: thinking } = thinkingTime(bot, session.fasterBots, session.seed);
 
-  return { bot, delay };
+  return { bot, delay: landingTime(session.lastMove) + thinking };
 };

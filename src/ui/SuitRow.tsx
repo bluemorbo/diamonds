@@ -54,9 +54,17 @@ function TableCard({ card, isArriving, findStart }: TableCardProps): JSX.Element
   );
 }
 
-function Pile({ suit }: Readonly<{ suit: Suit }>): JSX.Element {
+const pileClass = (isGathering: boolean): string => {
+  if (isGathering) {
+    return 'row-place pile gathering';
+  }
+
+  return 'row-place pile';
+};
+
+function Pile({ suit, isGathering }: Readonly<{ suit: Suit; isGathering: boolean }>): JSX.Element {
   return (
-    <span class="row-place pile" style={placeFor(7)}>
+    <span class={pileClass(isGathering)} style={placeFor(7)}>
       <CardFace card={{ suit, rank: 13 }} />
     </span>
   );
@@ -68,7 +76,7 @@ function FinishedPile({ suit, run }: Readonly<{ suit: Suit; run: Run }>): JSX.El
     return null;
   }
 
-  return <Pile suit={suit} />;
+  return <Pile suit={suit} isGathering={true} />;
 }
 
 type RowCardsProps = Readonly<{ suit: Suit; run: Run; findStart: FindStart }>;
@@ -80,7 +88,7 @@ function RowCards({ suit, run, findStart }: RowCardsProps): JSX.Element {
   const firstRanks = ranksIn(firstRun);
 
   if (isComplete(firstRun)) {
-    return <Pile suit={suit} />;
+    return <Pile suit={suit} isGathering={false} />;
   }
 
   return (

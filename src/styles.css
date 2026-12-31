@@ -898,7 +898,42 @@ a.main-button {
   color: #2b1a05;
 }
 
+/* The card a bot last played looks like a small piece of a card. */
+.badge.played {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 8px;
+  border-color: #b9b19c;
+  border-radius: 6px;
+  background: #fffefa;
+  box-shadow: 1px 2px 4px rgb(0 0 0 / 45%);
+  color: #17191c;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.badge.played.hearts,
+.badge.played.diamonds {
+  color: #b3151f;
+}
+
+.badge.played .suit-icon {
+  width: 0.8em;
+  height: 0.8em;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* A bot is only marked as thinking once the last card has landed. */
+  .seat.after-card {
+    animation: wait-for-landing var(--arrive-time);
+  }
+
+  .seat.after-card .badge {
+    animation: wait-to-think var(--arrive-time);
+  }
+
   .seat.knocking,
   .rail.knocking .hand,
   .rail.knocking .knock-button {
@@ -912,6 +947,20 @@ a.main-button {
   .mistaken .card,
   .mistaken .knock-label {
     animation: shake 0.35s;
+  }
+}
+
+@keyframes wait-for-landing {
+  from,
+  to {
+    outline-color: transparent;
+  }
+}
+
+@keyframes wait-to-think {
+  from,
+  to {
+    opacity: 0;
   }
 }
 
@@ -1069,8 +1118,9 @@ a.main-button {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .table {
-    --arrive-time: 0.5s;
+  .game {
+    /* The same as CARD_TRAVEL_TIME in thinkingTime.ts. */
+    --arrive-time: 0.625s;
     --gather-time: 0.3s;
   }
 
@@ -1088,7 +1138,8 @@ a.main-button {
       gather var(--gather-time) var(--arrive-time) ease-in-out both;
   }
 
-  .finished .pile {
+  /* A pile that was already there when the game was opened has nothing to wait for. */
+  .pile.gathering {
     animation: wait-for-cards calc(var(--arrive-time) + var(--gather-time));
   }
 }
@@ -1870,6 +1921,12 @@ button:enabled:active::after {
 
   .card-fan .card-back + .card-back {
     margin-left: calc(var(--unit) * -31);
+  }
+
+  .badge.played {
+    bottom: calc(var(--unit) * -14);
+    font-size: calc(var(--unit) * 19);
+    line-height: calc(var(--unit) * 24);
   }
 
   .seat.rusty {

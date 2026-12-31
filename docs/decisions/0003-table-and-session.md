@@ -57,6 +57,7 @@ With "Show hints" off, a player who seems stuck is offered a hint, so that nobod
 - Tooltips on hover, such as how far a suit has got, or how many cards a bot has left
 - Whose turn it is, including while a bot is thinking
 - When a player knocks. A bot's box bumps twice, and a bright "Knocked" label stays on it until its next turn. There is also a short knocking sound for every player's knock, including the human's.
+- The last card each bot played. It stays on the bot's box, in the same place as "Knocked", until its next turn. It is always in the same place so that players can quickly check what a bot did.
 - Each bot's name and face. Difficulty is not shown, but the faces hint at it.
 
 ### Status line

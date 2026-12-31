@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 import type { Card } from '../../src/engine/cards';
 import { DECK } from '../../src/engine/cards';
 import type { PlayingSession } from '../../src/session/session';
+import { NO_MOVES } from '../../src/session/session';
+import { CARD_TRAVEL_TIME } from '../../src/session/thinkingTime';
 import { openGame, openSavedGame, ROUND_OF_BOTS, scrollableDistance, turnOnHints } from './helpers';
 
 /** Every Spade but the King is on the table, and the human can finish the suit. */
@@ -25,7 +27,7 @@ const almostCompleteSuit = (): PlayingSession => {
     animations: true,
     seed: 1,
     lastMove: { player: 'vector', move: { type: 'play', card: { suit: 'spades', rank: 12 } } },
-    knocked: [],
+    latestMoves: NO_MOVES,
     mistake: null,
     turnHint: 'none',
     game: {
@@ -130,6 +132,24 @@ test('cards already on the table stay still when a game is reopened', async ({ p
 
   await expect(page.getByRole('img', { name: 'Spades: Ace to Queen' })).toBeVisible();
   await expect(page.locator('.table .arriving')).toHaveCount(0);
+});
+
+test('a finished pile is there straight away when a game is reopened', async ({ page }) => {
+  const session = almostCompleteSuit();
+  const { hands, table } = session.game;
+  await openSavedGame(page, {
+    ...session,
+    lastMove: null,
+    game: {
+      ...session.game,
+      table: { ...table, spades: { low: 1, high: 13 } },
+      hands: { ...hands, human: [{ suit: 'clubs', rank: 2 }] },
+    },
+  });
+
+  const pile = page.getByRole('img', { name: 'Spades: complete' }).locator('.pile');
+  await expect(pile).toBeVisible();
+  await expect(pile).toHaveCSS('animation-name', 'none');
 });
 
 test('a finished suit gathers into a pile once its last card lands', async ({ page }) => {
@@ -256,4 +276,40 @@ test("a bot's face changes smoothly when it knocks", async ({ page }) => {
   expect(await movingParts()).toBeGreaterThan(0);
 
   await expect.poll(movingParts).toBe(0);
+});
+
+test('the next bot is only marked as thinking once the last card has landed', async ({ page }) => {
+  await openSavedGame(page, almostCompleteSuit());
+  await page.addStyleTag({ content: HOLD_MOVEMENTS });
+  await page.getByRole('button', { name: 'King of Spades' }).click();
+
+  const rusty = page.getByRole('group', { name: 'Rusty' });
+  await expect(rusty).toHaveCSS('outline-color', 'rgba(0, 0, 0, 0)');
+  await expect(rusty.locator('.badge')).toHaveCSS('opacity', '0');
+
+  await page.evaluate(() => {
+    document.getAnimations().forEach((animation) => {
+      animation.finish();
+    });
+  });
+  await expect(rusty).toHaveCSS('outline-color', 'rgb(255, 211, 77)');
+  await expect(rusty.locator('.badge')).toHaveCSS('opacity', '1');
+});
+
+test('a card takes as long to land as the bots wait for it', async ({ page }) => {
+  await openSavedGame(page, almostCompleteSuit());
+  await page.addStyleTag({ content: HOLD_MOVEMENTS });
+  await page.getByRole('button', { name: 'King of Spades' }).click();
+
+  const landingTimes = await page.evaluate(() =>
+    document.getAnimations().flatMap((animation) => {
+      if (animation instanceof CSSAnimation && animation.animationName === 'arrive') {
+        return [Number(animation.effect?.getComputedTiming().duration)];
+      }
+
+      return [];
+    }),
+  );
+
+  expect(landingTimes).toEqual([CARD_TRAVEL_TIME]);
 });

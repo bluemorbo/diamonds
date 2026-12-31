@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import type { Card } from '../../src/engine/cards';
 import { hasCard, isSameCard } from '../../src/engine/cards';
-import { OPENING_CARD, PLAYERS } from '../../src/engine/game';
+import { OPENING_CARD, PLAYERS, whoseTurn } from '../../src/engine/game';
 import { readSave, readSettings, writeSave } from '../../src/session/save';
 import type { Session } from '../../src/session/session';
-import { newSession } from '../../src/session/session';
+import { newSession, NO_MOVES } from '../../src/session/session';
 import { clubs, seeds } from '../engine/testHelpers';
 import { act, playingWith, playThrough, playToResults } from './testHelpers';
 
@@ -67,6 +67,22 @@ test('games saved before hints could be offered still open', () => {
   expect(readSave(saveWith(midGame, { turnHint: undefined }))).toEqual({ ok: true, value: midGame });
 });
 
+test('games saved before the last card of each bot was remembered still open', () => {
+  const opened = playThrough(dealt)[1] ?? dealt;
+  const opening = { type: 'play', card: OPENING_CARD };
+  const others = PLAYERS.filter((player) => player !== whoseTurn(gameIn(dealt)));
+  const [knocker = 'cog'] = others;
+  const older = saveWith(opened, { latestMoves: undefined, knocked: [knocker] });
+
+  expect(readSave(older)).toEqual({
+    ok: true,
+    value: {
+      ...opened,
+      latestMoves: { ...NO_MOVES, [whoseTurn(gameIn(dealt)) ?? 'human']: opening, [knocker]: { type: 'knock' } },
+    },
+  });
+});
+
 describe('a save that cannot be used', () => {
   test.each([
     ['empty text', ''],
@@ -89,7 +105,10 @@ describe('a save that cannot be used', () => {
     ['a last move that is not a move', saveWith(midGame, { lastMove: { player: 'cog', move: { type: 'fly' } } })],
     ['a last move with nothing in it', saveWith(midGame, { lastMove: { player: 'cog', move: null } })],
     ['a hint that makes no sense', saveWith(midGame, { turnHint: 'maybe' })],
-    ['a knock by a stranger', saveWith(midGame, { knocked: ['bob'] })],
+    ['a player with no latest move', saveWith(midGame, { latestMoves: { ...NO_MOVES, cog: undefined } })],
+    ['a latest move that is not a move', saveWith(midGame, { latestMoves: { ...NO_MOVES, cog: { type: 'fly' } } })],
+    ['a latest card that is not on the table', saveWith(dealt, { latestMoves: { ...NO_MOVES, cog: { type: 'play', card: clubs(2) } } })],
+    ['an older game with a knock by a stranger', saveWith(midGame, { latestMoves: undefined, knocked: ['bob'] })],
     ['results with no game', saveWith(results, { game: null })],
     ['results won by a stranger', saveWith(results, { game: { ...gameIn(results), winner: 'bob' } })],
     ['results with a missing hand', saveWith(results, { game: { ...gameIn(results), hands: {} } })],

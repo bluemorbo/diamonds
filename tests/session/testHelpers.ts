@@ -1,7 +1,7 @@
 import type { Move } from '../../src/engine/bots';
 import { chooseMove, viewFor } from '../../src/engine/bots';
 import type { Action, PlayingSession, Session } from '../../src/session/session';
-import { nextBotTurn, update } from '../../src/session/session';
+import { nextBotTurn, NO_MOVES, update } from '../../src/session/session';
 import { deepFreeze, diamonds, gameWith, spades, unwrap } from '../engine/testHelpers';
 
 /** The session after each action in turn. Fails the test if any are refused. */
@@ -14,7 +14,7 @@ export const playingWith = (changes: Partial<PlayingSession> = {}): PlayingSessi
     screen: 'playing',
     game: gameWith({ hands: { human: [diamonds(8), spades(2)] } }),
     lastMove: null,
-    knocked: [],
+    latestMoves: NO_MOVES,
     mistake: null,
     turnHint: 'none',
     dialog: null,

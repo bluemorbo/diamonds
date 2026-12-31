@@ -1,9 +1,11 @@
 import { DECK, hasCard, RANKS, SUITS } from '../engine/cards';
+import type { Move } from '../engine/bots';
 import type { Card } from '../engine/cards';
 import type { Hands, Player, Table } from '../engine/game';
 import { OPENING_CARD, PLAYERS } from '../engine/game';
 import type { Result } from '../engine/result';
-import type { Session, Settings } from './session';
+import type { LastMove, LatestMoves, Session, Settings } from './session';
+import { NO_MOVES } from './session';
 
 /** Increase this whenever a change to the game means older saves no longer make sense. The settings are still kept. */
 const SAVE_VERSION = 3;
@@ -106,7 +108,7 @@ const isWonGame = (value: unknown): boolean => {
   return hasWholeDeck(hands, table) && hands[winner].length === 0;
 };
 
-const isMove = (value: unknown): boolean => {
+const isMove = (value: unknown): value is Move => {
   if (!isFields(value)) {
     return false;
   }
@@ -114,10 +116,24 @@ const isMove = (value: unknown): boolean => {
   return value['type'] === 'knock' || (value['type'] === 'play' && isCard(value['card']));
 };
 
-const isLastMove = (value: unknown): boolean =>
+const isLastMove = (value: unknown): value is LastMove =>
   isFields(value) && isPlayer(value['player']) && isMove(value['move']);
 
-const isListOfPlayers = (value: unknown): boolean =>
+/** Every card that was played is still on the table. */
+const isLatestMove = (value: unknown, table: Table): boolean =>
+  value === null || (isMove(value) && (value.type === 'knock' || isOnTable(table, value.card)));
+
+const areLatestMoves = (value: unknown, game: unknown): boolean => {
+  if (!isFields(value) || !isFields(game)) {
+    return false;
+  }
+
+  const { table } = game;
+
+  return isTable(table) && PLAYERS.every((player) => isLatestMove(value[player], table));
+};
+
+const isListOfPlayers = (value: unknown): value is readonly Player[] =>
   Array.isArray(value) && value.every((player) => isPlayer(player));
 
 const isSession = (value: unknown): value is Session => {
@@ -125,7 +141,7 @@ const isSession = (value: unknown): value is Session => {
     return false;
   }
 
-  const { screen, dialog, hints, fasterBots, sound, animations, seed, game, lastMove, knocked, mistake, turnHint } =
+  const { screen, dialog, hints, fasterBots, sound, animations, seed, game, lastMove, latestMoves, mistake, turnHint } =
     value;
   const hasSettings = [hints, fasterBots, sound, animations].every((setting) => typeof setting === 'boolean');
 
@@ -140,7 +156,7 @@ const isSession = (value: unknown): value is Session => {
       return (
         isPlayingGame(game) &&
         (lastMove === null || isLastMove(lastMove)) &&
-        isListOfPlayers(knocked) &&
+        areLatestMoves(latestMoves, game) &&
         mistake === null &&
         turnHint === 'none'
       );
@@ -170,6 +186,31 @@ const addTurnHint = (session: unknown): unknown => {
   return { ...session, turnHint: 'none' };
 };
 
+const latestMovesFrom = (knocked: readonly Player[], lastMove: unknown): LatestMoves => {
+  const knocks: Partial<LatestMoves> = Object.fromEntries(knocked.map((player) => [player, { type: 'knock' }]));
+
+  if (!isLastMove(lastMove)) {
+    return { ...NO_MOVES, ...knocks };
+  }
+
+  return { ...NO_MOVES, ...knocks, [lastMove.player]: lastMove.move };
+};
+
+/** Games saved before each player's latest move was remembered only say who knocked, and what the very last move was. */
+const addLatestMoves = (session: unknown): unknown => {
+  if (!isFields(session) || session['latestMoves'] !== undefined) {
+    return session;
+  }
+
+  const { knocked, ...others } = session;
+
+  if (session['screen'] !== 'playing' || !isListOfPlayers(knocked)) {
+    return session;
+  }
+
+  return { ...others, latestMoves: latestMovesFrom(knocked, session['lastMove']) };
+};
+
 /** The session in a save, or why it can't be used. */
 export const readSave = (text: string): Result<Session, SaveError> => {
   const save = parseJson(text);
@@ -183,7 +224,7 @@ export const readSave = (text: string): Result<Session, SaveError> => {
   }
 
   const { version } = save.value;
-  const session = addTurnHint(save.value['session']);
+  const session = addLatestMoves(addTurnHint(save.value['session']));
 
   if (version !== SAVE_VERSION) {
     return { ok: false, error: 'outdated' };

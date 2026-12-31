@@ -5,6 +5,9 @@ import { randomInt } from '../engine/random';
 const USUAL_MILLISECONDS: Readonly<Record<Bot, number>> = { rusty: 500, cog: 1000, vector: 1500 };
 const FASTER_MILLISECONDS = 500;
 
+/** How long a card takes to reach the table, in milliseconds. The same as --arrive-time in the styles. */
+export const CARD_TRAVEL_TIME = 625;
+
 /** How much shorter or longer than usual a pause can be, as a share of the usual time. */
 const VARIATION = 0.25;
 
